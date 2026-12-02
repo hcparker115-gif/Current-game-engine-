@@ -270,6 +270,17 @@ if r.get("runtime_connected"):
         check("screenshot returns a PNG of the live game", len(imgs) == 1 and imgs[0]["mimeType"] == "image/png", ss)
     else:
         check("headless screenshot gives a clear reason", ss["_isError"] and "headless" in ss["error"], ss)
+    r = call("game", action="get", node=".", properties=["get_children"])
+    check("live get: method name -> error, not garbage", r["_isError"] and "method" in r["error"], r)
+    r = call("game", action="get", node="Player", properties=["position:x", "velocity:y"])
+    check("live get: sub-properties", not r["_isError"] and isinstance(r["values"]["position:x"], (int, float)), r)
+    r = call("game", action="set", time_scale=2)
+    check("live set time_scale", r.get("time_scale") == 2, r)
+    call("game", action="set", time_scale=1)
+    r = call("game", action="input", events=[{"click": [100, 100], "button": "right"}, {"drag": [[10, 10], [200, 200]]}, {"key": "Space", "hold_ms": 50}])
+    check("right-click, drag, held key", not r["_isError"] and len(r["done"]) == 3, r)
+    errs = call("logs", since=0, levels=["script_error"])
+    check("compile checks don't pollute the project log", not any("gdscript://" in str(e.get("file", "")) for e in errs["entries"]), errs)
     r = call("stop")
     check("stop", r.get("stopped") is True, r)
 

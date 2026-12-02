@@ -38,11 +38,15 @@ func add(source: String, level: String, message: String, file: String = "", line
 		e["line"] = line
 	if function != "":
 		e["function"] = function
+	if _capturing_check and source == "editor":
+		# Errors from a compile check belong to that check's result, not the project log.
+		_check_errors.append(e)
+		_seq -= 1
+		_mutex.unlock()
+		return
 	_entries.append(e)
 	if _entries.size() > MAX_ENTRIES:
 		_entries = _entries.slice(_entries.size() - MAX_ENTRIES)
-	if _capturing_check:
-		_check_errors.append(e)
 	_mutex.unlock()
 
 

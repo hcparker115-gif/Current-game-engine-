@@ -17,7 +17,7 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
   "run arbitrary code" tool.
 - **Grounded in your engine version.** The `api` tool reads the live ClassDB, so the AI checks real APIs instead of
   guessing Godot 3 names.
-- **Small toolset.** 17 tools, with batch editing, so it fits every client.
+- **Small toolset.** 18 tools, with batch editing, so it fits every client.
 
 ## Tools
 
@@ -30,9 +30,10 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
 | `scene_create`, `scene_open`, `scene_save` | Scene files |
 | `undo` | Revert the last change, but only if the AI made it |
 | `script_read`, `script_edit`, `script_write`, `script_check` | sha-guarded file edits; GDScript compile-checked before saving |
+| `project` | Project settings and input map (type-checked, verified) |
 | `run`, `stop` | Play the game, waiting until the in-game runtime connects |
 | `logs` | Cursor-based editor and game logs (errors include file:line) |
-| `game` | Live game: `tree`, `get`, `input` (actions/keys/clicks), `wait`, `screenshot` |
+| `game` | Live game: `tree`, `get`, `set` (incl. time_scale), `input` (actions, keys, left/right clicks, drags), `wait`, `screenshot` |
 
 ## Install
 
@@ -50,7 +51,7 @@ Any MCP client that speaks Streamable HTTP with a bearer header works. The token
 
 ## Tests
 
-`tests/run_e2e.sh` starts a headless editor on `test_project/` and runs 55 end-to-end checks over real MCP:
+`tests/run_e2e.sh` starts a headless editor on `test_project/` and runs 65 end-to-end checks over real MCP:
 security, protocol, API grounding, atomic edits, undo, scripts, and a full play-test loop. The play-test loop
 launches the game, checks live physics, injects a jump, reads game logs and takes a screenshot.
 

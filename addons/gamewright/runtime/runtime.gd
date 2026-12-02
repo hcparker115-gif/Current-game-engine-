@@ -106,9 +106,60 @@ func _get_props(args: Dictionary) -> Dictionary:
 		return {"error": "node '%s' not found in the running game" % args.get("node")}
 	var out := {}
 	for p in args.get("properties", []):
-		var v: Variant = n.get_indexed(NodePath(p))
-		out[p] = v if typeof(v) in [TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING] else var_to_str(v)
+		var r := _read_path(n, str(p))
+		if r.has("error"):
+			return {"error": "%s: %s" % [p, r.error], "node": str(n.get_path()), "values": out}
+		out[p] = r.value
 	return {"node": str(n.get_path()), "type": n.get_class(), "values": out}
+
+
+## Strictly walk "prop:sub:sub". Arrays/dicts support ":size" and integer indices.
+func _read_path(n: Object, path: String) -> Dictionary:
+	var parts := path.split(":")
+	var cur: Variant = n
+	for i in parts.size():
+		var key := parts[i]
+		if cur is Object:
+			var names := (cur as Object).get_property_list().map(func(q): return q.name)
+			if not names.has(key):
+				if (cur as Object).has_method(key):
+					return {"error": "'%s' is a method, not a property" % key}
+				return {"error": "no property '%s' on %s" % [key, (cur as Object).get_class()]}
+			cur = (cur as Object).get(key)
+		elif cur is Array:
+			if key == "size":
+				cur = (cur as Array).size()
+			elif key.is_valid_int() and int(key) < (cur as Array).size():
+				cur = cur[int(key)]
+			else:
+				return {"error": "arrays support ':size' or an index (got '%s')" % key}
+		elif cur is Dictionary:
+			if key == "size":
+				cur = (cur as Dictionary).size()
+			elif (cur as Dictionary).has(key):
+				cur = cur[key]
+			else:
+				return {"error": "dictionary has no key '%s'" % key}
+		elif typeof(cur) in [TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR4, TYPE_COLOR] and key in ["x", "y", "z", "w", "r", "g", "b", "a"]:
+			cur = cur[key]
+		else:
+			return {"error": "can't read '%s' of a %s" % [key, type_string(typeof(cur))]}
+	return {"value": _jsonable(cur)}
+
+
+func _jsonable(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING:
+			return v
+		TYPE_ARRAY:
+			return "<Array size=%d>" % v.size() if v.size() > 20 else v.map(_jsonable)
+		TYPE_DICTIONARY:
+			return "<Dictionary size=%d>" % v.size() if v.size() > 20 else var_to_str(v)
+		TYPE_OBJECT:
+			return "<%s>" % v.get_class() if v else null
+		TYPE_CALLABLE:
+			return "<Callable>"
+	return var_to_str(v)
 
 
 func _send_input(args: Dictionary) -> Dictionary:
