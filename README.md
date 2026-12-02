@@ -1,0 +1,128 @@
+# Forge (working name)
+
+Native performance modules for Godot 4.5+, delivered as a GDExtension. No engine fork.
+
+Game rules stay in GDScript, where they're easy to change and where the AI tooling (Gamewright) can read and edit
+them. Hot loops that GDScript can't run fast enough move here, behind small, explicit interfaces.
+
+The first module is **CrowdSim**: thousands of hostile agents that path, target, attack and keep apart.
+
+## Layout
+
+```
+src/core/     engine-free C++17: no Godot headers, unit-tested and benchmarked on their own
+src/godot/    thin bindings: Godot types in, Godot types out, ERR_FAIL_* on bad input
+tests/        test_crowd.cpp (unit tests), bench_crowd.cpp (microbenchmark)
+addons/forge/ drop-in addon: forge.gdextension + built libraries in bin/
+```
+
+Each new feature follows the same three rules:
+
+- The algorithm lives in `core/` and can be tested without the engine.
+- The binding validates its inputs, so a scripting mistake gives an error with a GDScript backtrace instead of a
+  crash.
+- It ships with a benchmark against what it replaces.
+
+## Build
+
+```bash
+./bootstrap.sh
+```
+
+```bash
+scons -j4
+```
+
+```bash
+scons tests
+```
+
+`bootstrap.sh` fetches godot-cpp pinned at `godot-4.5-stable`. `scons -j4` builds the addon into
+`addons/forge/bin/`. `scons tests` runs the unit tests (669 checks) and builds the benchmark.
+
+godot-cpp `master` tracks the next engine release (4.8 at the time of writing) and its bindings crashed the 4.7.1
+editor, so the build pins the 4.5 bindings. These are forward compatible and load on 4.5, 4.6 and 4.7.
+
+## CrowdSim
+
+A `Node2D`. The script side gives it three things:
+
+- **The map:** `configure`, `set_terrain`, `set_walls` (cell → handle of a breakable structure), `set_goal`,
+  `rebuild_field`.
+- **What it can attack each frame:** `set_targets(handles, kinds, rects, radii)`, where kinds are 0 soldier,
+  1 civilian, 2 structure. Handles are opaque `int`s; Sentinel Rise uses `get_instance_id()`.
+- **Time:** `advance(delta)`.
+
+It gives back:
+
+- **What it hit:** `take_attacks()` returns packed arrays of agent, kind, target (0 = the goal), damage, ranged,
+  from and to.
+- **What died:** `take_deaths()`.
+- **Queries for the game's weapons:** `nearest`, `query_radius`, `query_segment` (nearest-first, pierce limit),
+  `damage`, `damage_radius`, `push_radius`, `slow_radius`, `get_positions`.
+
+### Inside
+
+- **Storage:** agents are stored as a structure of arrays. Ids are generational, so a stale id held by a soldier
+  never hits a new agent that reuses the slot.
+- **Pathing:** a Dijkstra flow field toward the goal. Breakable walls are passable at a cost, and agents attack the
+  wall when it's next on their path. A precomputed per-cell "next step" table makes path following O(1).
+- **Neighbour lookup:** a counting-sort spatial hash rebuilt every step. Separation uses Jacobi updates, which are
+  order-independent and ready for threading. Exactly stacked agents are split along a direction derived from their
+  ids.
+- **Clock:** a fixed 60 Hz timestep with its own RNG, so identical inputs give identical state (tested by
+  checksum).
+- **Dropped time:** time beyond `max_steps` per frame (default 64) is dropped to avoid a death spiral, and is counted
+  in `dropped_seconds`.
+- **Rendering:** three RenderingServer MultiMeshes (outline, body, health bars) with per-instance colour. That's
+  three draw commands for any crowd size. `add_to_canvas_item()` lets a parent draw the crowd between its own
+  layers.
+
+## Benchmarks
+
+### Sentinel Rise
+
+The same scene and harness (`bench/baseline.py` driven through Gamewright `game perf`), with combat frozen so crowd
+size stays constant.
+
+| Hive | GDScript, sim ms / frame | Forge, sim ms / step |
+|---:|---:|---:|
+| 250 | 6.3 | ~0.1 |
+| 1,000 | 28.9 | 0.31 |
+| 2,000 | 73.4 | 0.68 |
+| 5,000 | — (≈ 180 est.) | **2.09** |
+| 10,000 | — | 5.9 |
+
+- **What moves the needle:** sim cost drops by roughly 90–100×.
+- **Hive drawing:** about 18 ms at 2,000 Hive with GDScript `draw_*` calls, against a flat 0.8 ms for the whole
+  world pass with Forge's batched draw.
+- **Target:** 5,000 Hive needs 2.1 ms of a 16.7 ms frame.
+- **Measurement caveat:** the container uses software rendering (llvmpipe), so FPS figures from it aren't
+  meaningful. An empty scene runs at only 40–50 FPS there. The CPU costs above transfer to real hardware; the
+  frame rate does not.
+
+### Engine-free microbenchmark
+
+`build/bench_crowd`, Xeon 2.1 GHz, one thread:
+
+| agents | mean ms / step | ns / agent |
+|---:|---:|---:|
+| 1,000 | 0.29 | 288 |
+| 5,000 | 1.82 | 364 |
+| 10,000 | 5.22 | 522 |
+| 20,000 | 14.5 | 727 |
+
+Cost per agent rises with density because packed crowds have more neighbours per cell. The next steps are a
+WorkerThreadPool split of the per-agent loop, which already has no cross-agent writes, and density-capped
+separation.
+
+## Known issues
+
+- `godot --headless --import` on a project that has never loaded any GDExtension aborts on shutdown. A trivial
+  extension class reproduces it, so it isn't specific to Forge. Normal editor sessions, fresh or not, and game runs
+  are unaffected. Tracked for a debug-build investigation.
+
+## License
+
+MIT. Written from public descriptions of the techniques (flow fields, spatial hashing, steering), not from any
+engine's source.

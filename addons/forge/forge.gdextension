@@ -1,0 +1,14 @@
+[configuration]
+
+entry_symbol = "forge_library_init"
+compatibility_minimum = "4.5"
+reloadable = true
+
+[libraries]
+
+linux.debug.x86_64 = "res://addons/forge/bin/libforge.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://addons/forge/bin/libforge.linux.template_release.x86_64.so"
+windows.debug.x86_64 = "res://addons/forge/bin/libforge.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/forge/bin/libforge.windows.template_release.x86_64.dll"
+macos.debug = "res://addons/forge/bin/libforge.macos.template_debug.framework"
+macos.release = "res://addons/forge/bin/libforge.macos.template_release.framework"
