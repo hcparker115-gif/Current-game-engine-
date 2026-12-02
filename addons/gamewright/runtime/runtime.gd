@@ -51,7 +51,8 @@ func _handle(id: int, action: String, args: Dictionary) -> void:
 	match action:
 		"tree": result = _tree(args)
 		"get": result = _get_props(args)
-		"input": result = _send_input(args)
+		"input": result = await _send_input(args)
+		"set": result = _set_props(args)
 		"screenshot": result = await _screenshot(args)
 		"wait": result = await _wait(args)
 		_: result = {"error": "unknown action '%s'" % action}
@@ -116,32 +117,107 @@ func _send_input(args: Dictionary) -> Dictionary:
 		if e.has("action"):
 			var a := str(e.action)
 			if not InputMap.has_action(a):
-				return {"error": "input action '%s' is not defined. Defined: %s" % [a, InputMap.get_actions().filter(func(x): return not String(x).begins_with("ui_"))]}
+				return {"error": "input action '%s' is not defined. Defined: %s" % [a, InputMap.get_actions().filter(func(x): return not String(x).begins_with("ui_"))], "done": done}
 			Input.action_press(a, float(e.get("strength", 1.0)))
 			_held.append({"action": a, "release_at": Time.get_ticks_msec() + int(e.get("hold_ms", 100))})
 			done.append("pressed %s for %d ms" % [a, int(e.get("hold_ms", 100))])
 		elif e.has("click"):
 			var pos := Vector2(e.click[0], e.click[1])
-			for pressed in [true, false]:
-				var ev := InputEventMouseButton.new()
-				ev.button_index = MOUSE_BUTTON_LEFT
-				ev.pressed = pressed
-				ev.position = pos
-				ev.global_position = pos
-				Input.parse_input_event(ev)
-			done.append("clicked %s" % pos)
+			var btn: int = {"left": MOUSE_BUTTON_LEFT, "right": MOUSE_BUTTON_RIGHT, "middle": MOUSE_BUTTON_MIDDLE}.get(str(e.get("button", "left")), MOUSE_BUTTON_LEFT)
+			_mouse_move(pos)
+			await get_tree().process_frame
+			_mouse_button(pos, btn, true, e.get("shift", false))
+			await get_tree().process_frame
+			_mouse_button(pos, btn, false, e.get("shift", false))
+			await get_tree().process_frame
+			done.append("%s-clicked %s" % [e.get("button", "left"), pos])
+		elif e.has("drag"):
+			var a2 := Vector2(e.drag[0][0], e.drag[0][1])
+			var b2 := Vector2(e.drag[1][0], e.drag[1][1])
+			_mouse_move(a2)
+			await get_tree().process_frame
+			_mouse_button(a2, MOUSE_BUTTON_LEFT, true, false)
+			var steps := 6
+			for i in range(1, steps + 1):
+				await get_tree().process_frame
+				_mouse_move(a2.lerp(b2, float(i) / steps), MOUSE_BUTTON_MASK_LEFT)
+			await get_tree().process_frame
+			_mouse_button(b2, MOUSE_BUTTON_LEFT, false, false)
+			await get_tree().process_frame
+			done.append("dragged %s -> %s" % [a2, b2])
+		elif e.has("move"):
+			_mouse_move(Vector2(e.move[0], e.move[1]))
+			await get_tree().process_frame
+			done.append("moved mouse to %s" % [e.move])
 		elif e.has("key"):
 			var code := OS.find_keycode_from_string(str(e.key))
 			if code == KEY_NONE:
-				return {"error": "unknown key '%s'" % e.key}
-			for pressed in [true, false]:
-				var k := InputEventKey.new()
-				k.keycode = code
-				k.physical_keycode = code
-				k.pressed = pressed
-				Input.parse_input_event(k)
-			done.append("tapped key %s" % e.key)
+				return {"error": "unknown key '%s'" % e.key, "done": done}
+			var hold := int(e.get("hold_ms", 0))
+			_key(code, true)
+			if hold > 0:
+				await get_tree().create_timer(hold / 1000.0, true, false, true).timeout
+			else:
+				await get_tree().process_frame
+			_key(code, false)
+			await get_tree().process_frame
+			done.append("key %s%s" % [e.key, (" held %d ms" % hold) if hold > 0 else ""])
 	return {"done": done}
+
+
+func _mouse_move(pos: Vector2, mask: int = 0) -> void:
+	get_viewport().warp_mouse(pos)
+	var m := InputEventMouseMotion.new()
+	m.position = pos
+	m.global_position = pos
+	m.button_mask = mask
+	Input.parse_input_event(m)
+
+
+func _mouse_button(pos: Vector2, btn: int, pressed: bool, shift: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = btn
+	ev.pressed = pressed
+	ev.position = pos
+	ev.global_position = pos
+	ev.shift_pressed = shift
+	Input.parse_input_event(ev)
+
+
+func _key(code: int, pressed: bool) -> void:
+	var k := InputEventKey.new()
+	k.keycode = code & KEY_CODE_MASK
+	k.physical_keycode = code & KEY_CODE_MASK
+	k.shift_pressed = bool(code & KEY_MASK_SHIFT)
+	k.pressed = pressed
+	Input.parse_input_event(k)
+
+
+func _set_props(args: Dictionary) -> Dictionary:
+	if args.has("time_scale"):
+		Engine.time_scale = clampf(float(args.time_scale), 0.0, 16.0)
+	var out := {"time_scale": Engine.time_scale}
+	if args.has("node"):
+		var n := _find(str(args.node))
+		if n == null:
+			return {"error": "node '%s' not found in the running game" % args.node}
+		var applied := {}
+		for p in args.get("values", {}):
+			var cur: Variant = n.get_indexed(NodePath(p))
+			var v: Variant = args.values[p]
+			if v is String and typeof(cur) not in [TYPE_STRING, TYPE_STRING_NAME, TYPE_NIL]:
+				var parsed: Variant = str_to_var(v)
+				if parsed != null:
+					v = parsed
+			if cur != null and typeof(cur) != typeof(v):
+				v = type_convert(v, typeof(cur))
+			n.set_indexed(NodePath(p), v)
+			var back: Variant = n.get_indexed(NodePath(p))
+			applied[p] = var_to_str(back)
+			if back != v:
+				return {"error": "%s did not accept %s (holds %s)" % [p, var_to_str(v), var_to_str(back)], "applied": applied}
+		out["applied"] = applied
+	return out
 
 
 func _wait(args: Dictionary) -> Dictionary:

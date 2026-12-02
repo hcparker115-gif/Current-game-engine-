@@ -221,6 +221,18 @@ txt = open(os.path.join(PROJ, "player.tscn")).read()
 check("saved .tscn has nodes, script, connection, group",
       all(s in txt for s in ['name="Muzzle"', 'player.gd', '[connection signal="timeout"', 'groups=["player"]']), txt)
 
+print("== project settings + input map")
+r = call("project", action="set", settings={"application/config/name": "Gamewright Test"})
+check("project set + verify", not r["_isError"], r)
+r = call("project", action="set", settings={"display/window/size/viewport_widht": 1280})
+check("unknown setting -> did you mean, nothing changed", r["_isError"] and "viewport_width" in r["error"], r)
+r = call("project", action="set_inputs", inputs={"jump": ["Space", "W"], "e2e_select": ["mouse:left"]})
+check("set_inputs", not r["_isError"] and r["actions"]["jump"] == ["Space", "W"], r)
+r = call("project", action="set_inputs", inputs={"bad": ["NotAKey"]})
+check("bad key rejected", r["_isError"], r)
+r = call("project", action="inputs")
+check("inputs lists actions", "e2e_select" in r["actions"], r)
+
 print("== play-test loop")
 r = call("scene_open", path="res://main.tscn")
 check("scene_open main", not r["_isError"], r)

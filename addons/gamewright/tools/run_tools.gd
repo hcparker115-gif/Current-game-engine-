@@ -42,17 +42,22 @@ func tools() -> Array[Dictionary]:
 		},
 		{
 			"name": "game",
-			"description": "Interact with the RUNNING game. action=tree (live node tree with positions/text), get (read live properties of a node), input (press actions / click / tap keys), wait (physics frames and/or ms), screenshot (PNG image).",
+			"description": "Interact with the RUNNING game. action=tree (live node tree with positions/text), get (read live properties), set (change live properties for testing, and/or time_scale to fast-forward), input (actions, keys, left/right clicks, drags, mouse moves — coordinates are window pixels), wait (physics frames and/or ms), screenshot (PNG image).",
 			"inputSchema": {"type": "object", "properties": {
-				"action": {"type": "string", "enum": ["tree", "get", "input", "wait", "screenshot"]},
+				"action": {"type": "string", "enum": ["tree", "get", "set", "input", "wait", "screenshot"]},
 				"node": {"type": "string", "description": "get: path relative to the current scene, or /root/..."},
 				"properties": {"type": "array", "items": {"type": "string"}, "description": "get: property names (sub-properties like 'velocity:x' ok)"},
 				"root": {"type": "string", "description": "tree: subtree to list"},
 				"max_depth": {"type": "integer"},
-				"events": {"type": "array", "description": "input: e.g. [{\"action\":\"jump\",\"hold_ms\":200}, {\"click\":[320,240]}, {\"key\":\"Space\"}]",
+				"events": {"type": "array", "description": "input, run in order: {\"action\":\"jump\",\"hold_ms\":200}, {\"click\":[320,240],\"button\":\"right\"}, {\"drag\":[[x1,y1],[x2,y2]]}, {\"move\":[x,y]}, {\"key\":\"Space\",\"hold_ms\":500}",
 					"items": {"type": "object", "properties": {
 						"action": {"type": "string"}, "hold_ms": {"type": "integer"}, "strength": {"type": "number"},
-						"click": {"type": "array", "items": {"type": "number"}}, "key": {"type": "string"}}}},
+						"click": {"type": "array", "items": {"type": "number"}}, "button": {"type": "string", "enum": ["left", "right", "middle"]},
+						"shift": {"type": "boolean"},
+						"drag": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+						"move": {"type": "array", "items": {"type": "number"}}, "key": {"type": "string"}}}},
+				"values": {"type": "object", "description": "set: property -> value on `node`"},
+				"time_scale": {"type": "number", "description": "set: game speed multiplier (e.g. 4 to fast-forward)"},
 				"physics_frames": {"type": "integer"},
 				"ms": {"type": "integer"},
 				"max_width": {"type": "integer", "description": "screenshot: downscale to this width. Default 960"},
@@ -111,6 +116,9 @@ func game(args: Dictionary) -> Dictionary:
 	var timeout := 5000
 	if action == "wait":
 		timeout = int(args.get("ms", 0)) + int(args.get("physics_frames", 0)) * 50 + 5000
+	elif action == "input":
+		for e in args.get("events", []):
+			timeout += int(e.get("hold_ms", 0)) if e is Dictionary else 0
 	var payload := args.duplicate()
 	payload.erase("action")
 	var r: Dictionary = await ctx.bridge.request(ctx.plugin.get_tree(), action, payload, timeout)

@@ -52,7 +52,7 @@ func _enter_tree() -> void:
 
 	mcp = McpServer.new()
 	mcp.version = ctx.version
-	for path in ["inspect_tools.gd", "edit_tools.gd", "script_tools.gd", "run_tools.gd"]:
+	for path in ["inspect_tools.gd", "edit_tools.gd", "script_tools.gd", "run_tools.gd", "project_tools.gd"]:
 		var mod = load("res://addons/gamewright/tools/" + path).new(ctx)
 		_tool_modules.append(mod)
 		for t in mod.tools():
