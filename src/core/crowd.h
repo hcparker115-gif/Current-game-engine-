@@ -14,6 +14,7 @@
 #include "grid_field.h"
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,14 @@ class Crowd {
 public:
 	static constexpr uint32_t INVALID = 0xffffffffu;
 	static constexpr float FIXED_DT = 1.0f / 60.0f;
+
+	// Runs fn(0..count-1), possibly in parallel. The crowd always splits work
+	// into the same fixed chunks and merges results in chunk order, so results
+	// are identical whether this runs on one thread or many.
+	using ParallelFor = std::function<void(int count, const std::function<void(int)> &fn)>;
+	void set_parallel(ParallelFor pf) { parallel_ = std::move(pf); }
+	static constexpr int CHUNKS = 64;
+	static constexpr size_t PARALLEL_MIN = 1024;  // below this, threading costs more than it saves
 
 	GridField &grid() { return grid_; }
 	const GridField &grid() const { return grid_; }
@@ -132,6 +141,9 @@ public:
 
 private:
 	float rand01();
+	float agent_rand(size_t i, uint32_t salt) const;
+	void step_agent(size_t i, float dt, std::vector<AttackEvent> &out);
+	void run_chunks(const std::function<void(size_t begin, size_t end, int chunk)> &fn);
 	void compact();
 	void build_hash();
 	void ensure_hash() { if (hash_dirty_) build_hash(); }
@@ -174,6 +186,9 @@ private:
 	Vec2 recycle_pos_, recycle_size_;
 	bool frozen_ = false;
 	float accum_ = 0.0f;
+	uint64_t step_count_ = 0;
+	ParallelFor parallel_;
+	std::vector<AttackEvent> chunk_attacks_[CHUNKS];
 	int max_steps_ = 64;  // 64 steps = ~1 s of game time per frame (covers 4x speed at 15 fps)
 	double dropped_ = 0.0;
 

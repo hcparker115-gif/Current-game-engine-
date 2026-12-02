@@ -38,7 +38,7 @@ scons tests
 ```
 
 `bootstrap.sh` fetches godot-cpp pinned at `godot-4.5-stable`. `scons -j4` builds the addon into
-`addons/forge/bin/`. `scons tests` runs the unit tests (669 checks) and builds the benchmark.
+`addons/forge/bin/`. `scons tests` runs the unit tests (671 checks) and builds the benchmark.
 
 godot-cpp `master` tracks the next engine release (4.8 at the time of writing) and its bindings crashed the 4.7.1
 editor, so the build pins the 4.5 bindings. These are forward compatible and load on 4.5, 4.6 and 4.7.

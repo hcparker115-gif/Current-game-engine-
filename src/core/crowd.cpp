@@ -383,85 +383,116 @@ void Crowd::move(size_t i, Vec2 dir, float dist) {
 	hy_[i] = dir.y;
 }
 
+float Crowd::agent_rand(size_t i, uint32_t salt) const {
+	// Stateless per-agent random: same value whatever thread runs the agent.
+	uint64_t h = rng_ ^ (uint64_t(id_[i]) * 0x9e3779b97f4a7c15ull) ^ (step_count_ * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(salt) << 56);
+	h ^= h >> 30; h *= 0xbf58476d1ce4e5b9ull;
+	h ^= h >> 27; h *= 0x94d049bb133111ebull;
+	h ^= h >> 31;
+	return float(h >> 40) / float(1ull << 24);
+}
+
+void Crowd::run_chunks(const std::function<void(size_t, size_t, int)> &fn) {
+	auto chunk = [&](int c) {
+		const size_t b = n_ * size_t(c) / CHUNKS, e = n_ * size_t(c + 1) / CHUNKS;
+		fn(b, e, c);
+	};
+	if (parallel_ && n_ >= PARALLEL_MIN) {
+		parallel_(CHUNKS, chunk);
+	} else {
+		for (int c = 0; c < CHUNKS; c++) chunk(c);
+	}
+}
+
 void Crowd::step(float dt) {
 	if (needs_compact_) compact();
-	const float t = grid_.tile();
-	const Vec2 goal_c = goal_pos_ + goal_size_ * 0.5f;
-	for (size_t i = 0; i < n_; i++) {
-		if (hp_[i] <= 0.0f) continue;
-		const CrowdKind &k = kinds_[kind_[i]];
-		cd_[i] = std::max(0.0f, cd_[i] - dt);
-		slow_[i] = std::max(0.0f, slow_[i] - dt);
-		const float speed = k.speed * t * (slow_[i] > 0.0f ? 0.5f : 1.0f);
-		Vec2 p(px_[i], py_[i]);
-		for (size_t z = 0; z + 2 < push_zones_.size(); z += 3) {
-			const Vec2 zc(push_zones_[z], push_zones_[z + 1]);
-			const float r = push_zones_[z + 2];
-			if ((p - zc).length_sq() < r * r) {
-				p = p + normalized(p - zc) * (t * 2.0f * dt);
-			}
-		}
-		px_[i] = p.x;
-		py_[i] = p.y;
-
-		retarget_[i] -= dt;
-		if (retarget_[i] <= 0.0f) {
-			retarget_[i] = 0.3f + rand01() * 0.2f;
-			target_[i] = pick_target(i);
-		}
-		const float reach = k.range * t;
-		const float melee_r = k.radius * t + 10.0f;
-		const int ti = target_index(target_[i]);
-		if (ti >= 0) {
-			const CrowdTarget &tg = targets_[ti];
-			const Vec2 tp = tg.closest_point(p);
-			const float d = std::sqrt((tp - p).length_sq());
-			const float attack_r = reach > 0.0f ? reach : melee_r + tg.radius;
-			if (d <= attack_r) {
-				if (cd_[i] <= 0.0f && !frozen_) {
-					cd_[i] = rate_[i];
-					attacks_.push_back({id_[i], kind_[i], tg.handle, dmg_[i], reach > 0.0f, p, tp});
-				}
-				const Vec2 h = normalized(tp - p);
-				if (h.length_sq() > 0.0f) { hx_[i] = h.x; hy_[i] = h.y; }
-				continue;
-			}
-			Vec2 dir = normalized(tp - p);
-			// Follow the flow field when the straight line is blocked, or toward walls.
-			if (grid_.solid_at(p + dir * (t * 0.6f)) || tg.kind == TARGET_STRUCTURE) {
-				const int ci = grid_.cell_index_of(p);
-				if (ci >= 0) dir = normalized(grid_.center_of(grid_.next(ci)) - p);
-			}
-			move(i, dir, speed * dt);
-			continue;
-		}
-		target_[i] = 0;
-		if (rect_has(goal_pos_, goal_size_, p, melee_r)) {
-			if (recycle_) {
-				const Vec2 rp(recycle_pos_.x + rand01() * recycle_size_.x, recycle_pos_.y + rand01() * recycle_size_.y);
-				if (!grid_.solid_at(rp)) { px_[i] = rp.x; py_[i] = rp.y; }
-			} else if (cd_[i] <= 0.0f && !frozen_) {
-				cd_[i] = rate_[i];
-				attacks_.push_back({id_[i], kind_[i], 0, dmg_[i], false, p, goal_c});
-			}
-			continue;
-		}
-		const int ci = grid_.cell_index_of(p);
-		Vec2 dir;
-		if (ci < 0) {
-			dir = normalized(goal_c - p);
-		} else {
-			const int nx = grid_.next(ci);
-			const int64_t wall = grid_.wall_at(nx);
-			if (wall != 0) {
-				target_[i] = wall;  // break through
-				continue;
-			}
-			dir = normalized((nx != ci ? grid_.center_of(nx) : goal_c) - p);
-		}
-		move(i, dir, speed * dt);
+	run_chunks([&](size_t b, size_t e, int c) {
+		std::vector<AttackEvent> &out = chunk_attacks_[c];
+		out.clear();
+		for (size_t i = b; i < e; i++) step_agent(i, dt, out);
+	});
+	for (int c = 0; c < CHUNKS; c++) {
+		attacks_.insert(attacks_.end(), chunk_attacks_[c].begin(), chunk_attacks_[c].end());
 	}
 	separate();
+	step_count_++;
+}
+
+void Crowd::step_agent(size_t i, float dt, std::vector<AttackEvent> &out) {
+	const float t = grid_.tile();
+	const Vec2 goal_c = goal_pos_ + goal_size_ * 0.5f;
+	if (hp_[i] <= 0.0f) return;
+	const CrowdKind &k = kinds_[kind_[i]];
+	cd_[i] = std::max(0.0f, cd_[i] - dt);
+	slow_[i] = std::max(0.0f, slow_[i] - dt);
+	const float speed = k.speed * t * (slow_[i] > 0.0f ? 0.5f : 1.0f);
+	Vec2 p(px_[i], py_[i]);
+	for (size_t z = 0; z + 2 < push_zones_.size(); z += 3) {
+		const Vec2 zc(push_zones_[z], push_zones_[z + 1]);
+		const float r = push_zones_[z + 2];
+		if ((p - zc).length_sq() < r * r) {
+			p = p + normalized(p - zc) * (t * 2.0f * dt);
+		}
+	}
+	px_[i] = p.x;
+	py_[i] = p.y;
+
+	retarget_[i] -= dt;
+	if (retarget_[i] <= 0.0f) {
+		retarget_[i] = 0.3f + agent_rand(i, 1) * 0.2f;
+		target_[i] = pick_target(i);
+	}
+	const float reach = k.range * t;
+	const float melee_r = k.radius * t + 10.0f;
+	const int ti = target_index(target_[i]);
+	if (ti >= 0) {
+		const CrowdTarget &tg = targets_[ti];
+		const Vec2 tp = tg.closest_point(p);
+		const float d = std::sqrt((tp - p).length_sq());
+		const float attack_r = reach > 0.0f ? reach : melee_r + tg.radius;
+		if (d <= attack_r) {
+			if (cd_[i] <= 0.0f && !frozen_) {
+				cd_[i] = rate_[i];
+				out.push_back({id_[i], kind_[i], tg.handle, dmg_[i], reach > 0.0f, p, tp});
+			}
+			const Vec2 h = normalized(tp - p);
+			if (h.length_sq() > 0.0f) { hx_[i] = h.x; hy_[i] = h.y; }
+			return;
+		}
+		Vec2 dir = normalized(tp - p);
+		// Follow the flow field when the straight line is blocked, or toward walls.
+		if (grid_.solid_at(p + dir * (t * 0.6f)) || tg.kind == TARGET_STRUCTURE) {
+			const int ci = grid_.cell_index_of(p);
+			if (ci >= 0) dir = normalized(grid_.center_of(grid_.next(ci)) - p);
+		}
+		move(i, dir, speed * dt);
+		return;
+	}
+	target_[i] = 0;
+	if (rect_has(goal_pos_, goal_size_, p, melee_r)) {
+		if (recycle_) {
+			const Vec2 rp(recycle_pos_.x + agent_rand(i, 2) * recycle_size_.x, recycle_pos_.y + agent_rand(i, 3) * recycle_size_.y);
+			if (!grid_.solid_at(rp)) { px_[i] = rp.x; py_[i] = rp.y; }
+		} else if (cd_[i] <= 0.0f && !frozen_) {
+			cd_[i] = rate_[i];
+			out.push_back({id_[i], kind_[i], 0, dmg_[i], false, p, goal_c});
+		}
+		return;
+	}
+	const int ci = grid_.cell_index_of(p);
+	Vec2 dir;
+	if (ci < 0) {
+		dir = normalized(goal_c - p);
+	} else {
+		const int nx = grid_.next(ci);
+		const int64_t wall = grid_.wall_at(nx);
+		if (wall != 0) {
+			target_[i] = wall;  // break through
+			return;
+		}
+		dir = normalized((nx != ci ? grid_.center_of(nx) : goal_c) - p);
+	}
+	move(i, dir, speed * dt);
 }
 
 void Crowd::separate() {
@@ -471,7 +502,8 @@ void Crowd::separate() {
 		push_x_.resize(n_);
 		push_y_.resize(n_);
 	}
-	for (size_t i = 0; i < n_; i++) {
+	run_chunks([&](size_t b, size_t e, int) {
+	for (size_t i = b; i < e; i++) {
 		push_x_[i] = 0.0f;
 		push_y_[i] = 0.0f;
 		const float ri = kinds_[kind_[i]].radius;
@@ -506,7 +538,9 @@ void Crowd::separate() {
 			}
 		}
 	}
-	for (size_t i = 0; i < n_; i++) {
+	});
+	run_chunks([&](size_t b, size_t e, int) {
+	for (size_t i = b; i < e; i++) {
 		if (push_x_[i] == 0.0f && push_y_[i] == 0.0f) continue;
 		const Vec2 np(px_[i] + push_x_[i], py_[i] + push_y_[i]);
 		if (!grid_.solid_at(np)) {
@@ -514,6 +548,7 @@ void Crowd::separate() {
 			py_[i] = np.y;
 		}
 	}
+	});
 	hash_dirty_ = true;
 }
 

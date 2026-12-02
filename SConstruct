@@ -14,7 +14,7 @@ lib = env.SharedLibrary(f"addons/forge/bin/libforge{suffix}{env['SHLIBSUFFIX']}"
 Default(lib)
 
 # Engine-free tests: plain C++, no Godot needed.
-test_env = Environment(CXX=env["CXX"], CXXFLAGS=["-std=c++17", "-O2", "-Wall", "-Wextra"], CPPPATH=["src/core"])
+test_env = Environment(CXX=env["CXX"], CXXFLAGS=["-std=c++17", "-O2", "-Wall", "-Wextra", "-pthread"], LINKFLAGS=["-pthread"], CPPPATH=["src/core"])
 core_objs = [test_env.Object(f"build/obj/{os.path.splitext(os.path.basename(str(s)))[0]}", s) for s in core_sources]
 test_bin = test_env.Program("build/test_crowd", ["tests/test_crowd.cpp"] + core_objs)
 bench_bin = test_env.Program("build/bench_crowd", ["tests/bench_crowd.cpp"] + core_objs)

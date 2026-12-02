@@ -7,21 +7,38 @@
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
+#include <atomic>
+#include <thread>
+#include <functional>
 
 using namespace forge;
 
 int main(int argc, char **argv) {
-	std::vector<int> sizes = {1000, 2000, 5000, 10000, 20000};
+	std::vector<int> sizes = {1000, 2000, 5000, 10000, 20000, 50000};
+	int threads = 1;
 	if (argc > 1) {
-		sizes.clear();
-		for (int i = 1; i < argc; i++) sizes.push_back(std::atoi(argv[i]));
+		threads = std::atoi(argv[1]);
 	}
+	if (argc > 2) {
+		sizes.clear();
+		for (int i = 2; i < argc; i++) sizes.push_back(std::atoi(argv[i]));
+	}
+	std::printf("threads: %d\n", threads);
 	const int W = 60, H = 34;
 	const float T = 32.0f;
 	std::printf("%8s %10s %10s %12s\n", "agents", "mean ms", "p95 ms", "ns/agent");
 	for (int n : sizes) {
 		Crowd c;
 		c.seed(7);
+		if (threads > 1) {
+			c.set_parallel([threads](int count, const std::function<void(int)> &fn) {
+				std::atomic<int> next{0};
+				std::vector<std::thread> ts;
+				for (int t = 0; t < threads; t++)
+					ts.emplace_back([&] { for (int k; (k = next.fetch_add(1)) < count;) fn(k); });
+				for (auto &t : ts) t.join();
+			});
+		}
 		GridField &g = c.grid();
 		g.resize(W, H, T);
 		std::vector<uint8_t> b(W * H, 0);

@@ -2,6 +2,7 @@
 
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/worker_thread_pool.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
@@ -45,9 +46,33 @@ inline void put(float *w, float cx, float cy, float sx, float sy, float ox, floa
 }
 } // namespace
 
+namespace {
+struct GroupJob {
+	const std::function<void(int)> *fn;
+};
+void run_group_job(void *userdata, uint32_t index) {
+	(*static_cast<GroupJob *>(userdata)->fn)(int(index));
+}
+} // namespace
+
+// Crowd work runs on Godot's WorkerThreadPool (shared with the engine's own jobs).
+void CrowdSim::set_threaded(bool on) {
+	threaded_ = on;
+	if (!on) {
+		crowd_.set_parallel(nullptr);
+		return;
+	}
+	crowd_.set_parallel([](int count, const std::function<void(int)> &fn) {
+		GroupJob job{&fn};
+		WorkerThreadPool *pool = WorkerThreadPool::get_singleton();
+		const int64_t id = pool->add_native_group_task(&run_group_job, &job, count, -1, true, "CrowdSim");
+		pool->wait_for_group_task_completion(id);
+	});
+}
+
 // Nothing touches the RenderingServer in the constructor: the editor instantiates
 // classes to read default property values and frees them after the renderer is gone.
-CrowdSim::CrowdSim() {}
+CrowdSim::CrowdSim() { set_threaded(true); }
 
 void CrowdSim::ensure_meshes() {
 	if (body_mesh_.is_valid()) return;
@@ -441,6 +466,9 @@ void CrowdSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_dropped_seconds"), &CrowdSim::get_dropped_seconds);
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "max_steps", PROPERTY_HINT_RANGE, "1,1024"), "set_max_steps", "get_max_steps");
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "dropped_seconds", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "", "get_dropped_seconds");
+	ClassDB::bind_method(D_METHOD("set_threaded", "on"), &CrowdSim::set_threaded);
+	ClassDB::bind_method(D_METHOD("is_threaded"), &CrowdSim::is_threaded);
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "threaded"), "set_threaded", "is_threaded");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "frozen"), "set_frozen", "is_frozen");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "self_draw"), "set_self_draw", "get_self_draw");
 	ADD_PROPERTY(PropertyInfo(Variant::RECT2, "recycle_rect"), "set_recycle_rect", "get_recycle_rect");

@@ -68,6 +68,8 @@ public:
 	int64_t get_checksum() const { return int64_t(crowd_.checksum()); }
 
 	void update_render();
+	void set_threaded(bool on);
+	bool is_threaded() const { return threaded_; }
 	void add_to_canvas_item(const godot::RID &canvas_item);
 	void set_self_draw(bool on);
 	bool get_self_draw() const { return self_draw_; }
@@ -93,6 +95,7 @@ private:
 	Layer outline_, body_, bars_;
 	bool frozen_ = false;
 	bool self_draw_ = true;
+	bool threaded_ = false;
 	godot::Rect2 recycle_rect_;
 	float sim_ms_ = 0.0f, render_ms_ = 0.0f;
 	std::vector<uint32_t> ids_scratch_;

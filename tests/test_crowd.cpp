@@ -8,6 +8,19 @@
 
 using namespace forge;
 
+#include <atomic>
+#include <thread>
+// Test-side parallel-for: N std::threads pulling chunk indices.
+static Crowd::ParallelFor thread_pool(int threads) {
+	return [threads](int count, const std::function<void(int)> &fn) {
+		std::atomic<int> next{0};
+		std::vector<std::thread> ts;
+		for (int t = 0; t < threads; t++)
+			ts.emplace_back([&] { for (int c; (c = next.fetch_add(1)) < count;) fn(c); });
+		for (auto &t : ts) t.join();
+	};
+}
+
 static int failures = 0;
 static int checks = 0;
 #define CHECK(cond, msg)                                              \
@@ -237,7 +250,33 @@ static void test_advance_time() {
 	CHECK(c.dropped_seconds() > 0.9, "time beyond the cap is reported, not silently lost");
 }
 
+static void test_threads_deterministic() {
+	std::printf("threading is deterministic\n");
+	auto run = [](int threads, int *attacks) {
+		Crowd c;
+		c.seed(9);
+		make_map(c);
+		if (threads > 1) c.set_parallel(thread_pool(threads));
+		std::vector<CrowdTarget> t = {{55, TARGET_SOLDIER, {12 * T, 5 * T}, {0, 0}, 12}};
+		c.set_targets(t);
+		for (int k = 0; k < 3000; k++) c.spawn(k % 3, {(12.0f + (k % 7)) * T + (k % 13), (1.0f + (k % 8)) * T + (k % 5)}, 14, 5, 0.9f, k % 9 == 0);
+		*attacks = 0;
+		for (int s = 0; s < 300; s++) {
+			c.step(Crowd::FIXED_DT);
+			*attacks += int(c.attacks().size());
+			c.attacks().clear();
+			if (s % 50 == 0) c.damage_radius({14 * T, 4 * T}, 2 * T, 6);
+		}
+		return c.checksum();
+	};
+	int a1 = 0, a4 = 0, a7 = 0;
+	uint64_t s1 = run(1, &a1), s4 = run(4, &a4), s7 = run(7, &a7);
+	CHECK(s1 == s4 && s1 == s7, "1, 4 and 7 threads give bit-identical state");
+	CHECK(a1 == a4 && a1 == a7 && a1 > 0, "and identical attack streams");
+}
+
 int main() {
+	test_threads_deterministic();
 	test_advance_time();
 	test_flow_field();
 	test_walls();
