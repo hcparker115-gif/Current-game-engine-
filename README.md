@@ -33,7 +33,7 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
 | `project` | Project settings and input map (type-checked, verified) |
 | `run`, `stop` | Play the game, waiting until the in-game runtime connects |
 | `logs` | Cursor-based editor and game logs (errors include file:line) |
-| `game` | Live game: `tree`, `get`, `set` (incl. time_scale), `input` (actions, keys, left/right clicks, drags), `wait`, `screenshot` |
+| `game` | Live game: `tree`, `get`, `set` (incl. time_scale), `input` (actions, keys, left/right clicks, drags), `wait`, `screenshot`, `perf` (frame-time percentiles + custom monitors) |
 
 ## Install
 
@@ -51,7 +51,7 @@ Any MCP client that speaks Streamable HTTP with a bearer header works. The token
 
 ## Tests
 
-`tests/run_e2e.sh` starts a headless editor on `test_project/` and runs 65 end-to-end checks over real MCP:
+`tests/run_e2e.sh` starts a headless editor on `test_project/` and runs 66 end-to-end checks over real MCP:
 security, protocol, API grounding, atomic edits, undo, scripts, and a full play-test loop. The play-test loop
 launches the game, checks live physics, injects a jump, reads game logs and takes a screenshot.
 

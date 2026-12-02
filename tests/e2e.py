@@ -281,6 +281,8 @@ if r.get("runtime_connected"):
     check("right-click, drag, held key", not r["_isError"] and len(r["done"]) == 3, r)
     errs = call("logs", since=0, levels=["script_error"])
     check("compile checks don't pollute the project log", not any("gdscript://" in str(e.get("file", "")) for e in errs["entries"]), errs)
+    r = call("game", action="perf", ms=800)
+    check("perf: frame-time percentiles", not r["_isError"] and r["frames"] > 5 and r["frame_ms"]["p95"] >= r["frame_ms"]["p50"], r)
     r = call("stop")
     check("stop", r.get("stopped") is True, r)
 

@@ -53,6 +53,7 @@ func _handle(id: int, action: String, args: Dictionary) -> void:
 		"get": result = _get_props(args)
 		"input": result = await _send_input(args)
 		"set": result = _set_props(args)
+		"perf": result = await _perf(args)
 		"screenshot": result = await _screenshot(args)
 		"wait": result = await _wait(args)
 		_: result = {"error": "unknown action '%s'" % action}
@@ -269,6 +270,65 @@ func _set_props(args: Dictionary) -> Dictionary:
 				return {"error": "%s did not accept %s (holds %s)" % [p, var_to_str(v), var_to_str(back)], "applied": applied}
 		out["applied"] = applied
 	return out
+
+
+## Sample real frame timings over a window. Percentiles, not just averages:
+## a smooth 60 FPS average can hide 50 ms hitches.
+func _perf(args: Dictionary) -> Dictionary:
+	var ms := clampi(int(args.get("ms", 2000)), 200, 30000)
+	var frames: PackedFloat64Array = []
+	var process: PackedFloat64Array = []
+	var physics: PackedFloat64Array = []
+	var custom := {}
+	for n in Performance.get_custom_monitor_names():
+		custom[String(n)] = PackedFloat64Array()
+	var start := Time.get_ticks_usec()
+	var last := start
+	while Time.get_ticks_usec() - start < ms * 1000:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		frames.append((now - last) / 1000.0)
+		last = now
+		process.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		physics.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		for n in custom:
+			custom[n].append(float(Performance.get_custom_monitor(StringName(n))))
+	if frames.size() > 1:
+		frames.remove_at(0)  # first sample includes the request's own frame
+	var out := {
+		"window_ms": ms, "frames": frames.size(),
+		"fps": snappedf(1000.0 / maxf(_mean(frames), 0.001), 0.1),
+		"frame_ms": _stats(frames), "process_ms": _stats(process), "physics_ms": _stats(physics),
+		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		"static_memory_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
+		"time_scale": Engine.time_scale,
+		"renderer": RenderingServer.get_video_adapter_name(),
+	}
+	if not custom.is_empty():
+		var c := {}
+		for n in custom:
+			c[n] = _stats(custom[n])
+		out["custom"] = c
+	return out
+
+
+static func _mean(a: PackedFloat64Array) -> float:
+	var t := 0.0
+	for v in a:
+		t += v
+	return t / maxf(a.size(), 1)
+
+
+static func _stats(a: PackedFloat64Array) -> Dictionary:
+	if a.is_empty():
+		return {}
+	var s := a.duplicate()
+	s.sort()
+	var pick := func(q: float) -> float: return s[clampi(int(q * (s.size() - 1)), 0, s.size() - 1)]
+	return {"avg": snappedf(_mean(a), 0.001), "p50": snappedf(pick.call(0.5), 0.001),
+		"p95": snappedf(pick.call(0.95), 0.001), "max": snappedf(s[s.size() - 1], 0.001)}
 
 
 func _wait(args: Dictionary) -> Dictionary:

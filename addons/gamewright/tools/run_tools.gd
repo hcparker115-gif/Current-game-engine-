@@ -42,9 +42,9 @@ func tools() -> Array[Dictionary]:
 		},
 		{
 			"name": "game",
-			"description": "Interact with the RUNNING game. action=tree (live node tree with positions/text), get (read live properties), set (change live properties for testing, and/or time_scale to fast-forward), input (actions, keys, left/right clicks, drags, mouse moves — coordinates are window pixels), wait (physics frames and/or ms), screenshot (PNG image).",
+			"description": "Interact with the RUNNING game. action=tree (live node tree with positions/text), get (read live properties), set (change live properties for testing, and/or time_scale to fast-forward), input (actions, keys, left/right clicks, drags, mouse moves — coordinates are window pixels), wait (physics frames and/or ms), screenshot (PNG image), perf (sample frame-time avg/p50/p95/max, process/physics time, draw calls, memory, and every Performance custom monitor the game registers, over `ms`).",
 			"inputSchema": {"type": "object", "properties": {
-				"action": {"type": "string", "enum": ["tree", "get", "set", "input", "wait", "screenshot"]},
+				"action": {"type": "string", "enum": ["tree", "get", "set", "input", "wait", "screenshot", "perf"]},
 				"node": {"type": "string", "description": "get: path relative to the current scene, or /root/..."},
 				"properties": {"type": "array", "items": {"type": "string"}, "description": "get: property names (sub-properties like 'velocity:x' ok)"},
 				"root": {"type": "string", "description": "tree: subtree to list"},
@@ -116,6 +116,8 @@ func game(args: Dictionary) -> Dictionary:
 	var timeout := 5000
 	if action == "wait":
 		timeout = int(args.get("ms", 0)) + int(args.get("physics_frames", 0)) * 50 + 5000
+	elif action == "perf":
+		timeout = int(args.get("ms", 2000)) + 5000
 	elif action == "input":
 		for e in args.get("events", []):
 			timeout += int(e.get("hold_ms", 0)) if e is Dictionary else 0
