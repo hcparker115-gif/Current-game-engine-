@@ -1,0 +1,193 @@
+extends Node
+## Game side of the bridge, registered as the "GamewrightRuntime" autoload.
+## It does NOTHING unless the game was launched from the editor with the
+## debugger attached — in exported games it frees itself on the first frame.
+
+var _logger: _GameLogger
+var _held: Array[Dictionary] = []  # actions to release later
+
+
+func _ready() -> void:
+	if not EngineDebugger.is_active() or OS.has_feature("template"):
+		queue_free()
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	EngineDebugger.register_message_capture("gamewright", _on_message)
+	_logger = _GameLogger.new()
+	OS.add_logger(_logger)
+	EngineDebugger.send_message("gamewright:hello", [Engine.get_version_info().string])
+
+
+func _exit_tree() -> void:
+	if _logger:
+		OS.remove_logger(_logger)
+		EngineDebugger.unregister_message_capture("gamewright")
+
+
+func _process(_delta: float) -> void:
+	if _logger:
+		var batch := _logger.drain()
+		if not batch.is_empty():
+			EngineDebugger.send_message("gamewright:log", batch)
+	var now := Time.get_ticks_msec()
+	for h in _held.duplicate():
+		if now >= h.release_at:
+			Input.action_release(h.action)
+			_held.erase(h)
+
+
+func _on_message(message: String, data: Array) -> bool:
+	if message != "request":
+		return false
+	var id: int = data[0]
+	var action: String = data[1]
+	var args: Dictionary = data[2]
+	_handle.call_deferred(id, action, args)
+	return true
+
+
+func _handle(id: int, action: String, args: Dictionary) -> void:
+	var result: Dictionary
+	match action:
+		"tree": result = _tree(args)
+		"get": result = _get_props(args)
+		"input": result = _send_input(args)
+		"screenshot": result = await _screenshot(args)
+		"wait": result = await _wait(args)
+		_: result = {"error": "unknown action '%s'" % action}
+	EngineDebugger.send_message("gamewright:reply", [id, result])
+
+
+func _scene_root() -> Node:
+	return get_tree().current_scene if get_tree().current_scene else get_tree().root
+
+
+func _find(path: String) -> Node:
+	if path == "" or path == ".":
+		return _scene_root()
+	if path.begins_with("/root"):
+		return get_node_or_null(path)
+	return _scene_root().get_node_or_null(path)
+
+
+func _tree(args: Dictionary) -> Dictionary:
+	var start := _find(str(args.get("root", ".")))
+	if start == null:
+		return {"error": "node '%s' not found in the running game" % args.get("root")}
+	var max_depth := int(args.get("max_depth", 6))
+	return {"current_scene": get_tree().current_scene.scene_file_path if get_tree().current_scene else null,
+		"fps": Engine.get_frames_per_second(), "tree": _walk(start, 0, max_depth)}
+
+
+func _walk(n: Node, depth: int, max_depth: int) -> Dictionary:
+	var d := {"name": String(n.name), "type": n.get_class()}
+	if n is Node2D:
+		d["global_position"] = var_to_str(n.global_position)
+	elif n is Node3D:
+		d["global_position"] = var_to_str(n.global_position)
+	elif n is Control:
+		d["rect"] = var_to_str(n.get_global_rect())
+		if n is Button or n is Label:
+			d["text"] = n.text
+	if n is CanvasItem and not n.is_visible_in_tree():
+		d["visible"] = false
+	if n.get_child_count() > 0:
+		if depth >= max_depth:
+			d["children_omitted"] = n.get_child_count()
+		else:
+			d["children"] = n.get_children().slice(0, 100).map(func(c): return _walk(c, depth + 1, max_depth))
+	return d
+
+
+func _get_props(args: Dictionary) -> Dictionary:
+	var n := _find(str(args.get("node", ".")))
+	if n == null:
+		return {"error": "node '%s' not found in the running game" % args.get("node")}
+	var out := {}
+	for p in args.get("properties", []):
+		var v: Variant = n.get_indexed(NodePath(p))
+		out[p] = v if typeof(v) in [TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING] else var_to_str(v)
+	return {"node": str(n.get_path()), "type": n.get_class(), "values": out}
+
+
+func _send_input(args: Dictionary) -> Dictionary:
+	var done := []
+	for e in args.get("events", []):
+		if e.has("action"):
+			var a := str(e.action)
+			if not InputMap.has_action(a):
+				return {"error": "input action '%s' is not defined. Defined: %s" % [a, InputMap.get_actions().filter(func(x): return not String(x).begins_with("ui_"))]}
+			Input.action_press(a, float(e.get("strength", 1.0)))
+			_held.append({"action": a, "release_at": Time.get_ticks_msec() + int(e.get("hold_ms", 100))})
+			done.append("pressed %s for %d ms" % [a, int(e.get("hold_ms", 100))])
+		elif e.has("click"):
+			var pos := Vector2(e.click[0], e.click[1])
+			for pressed in [true, false]:
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = pressed
+				ev.position = pos
+				ev.global_position = pos
+				Input.parse_input_event(ev)
+			done.append("clicked %s" % pos)
+		elif e.has("key"):
+			var code := OS.find_keycode_from_string(str(e.key))
+			if code == KEY_NONE:
+				return {"error": "unknown key '%s'" % e.key}
+			for pressed in [true, false]:
+				var k := InputEventKey.new()
+				k.keycode = code
+				k.physical_keycode = code
+				k.pressed = pressed
+				Input.parse_input_event(k)
+			done.append("tapped key %s" % e.key)
+	return {"done": done}
+
+
+func _wait(args: Dictionary) -> Dictionary:
+	var frames := clampi(int(args.get("physics_frames", 0)), 0, 3600)
+	var ms := clampi(int(args.get("ms", 0)), 0, 30000)
+	for i in frames:
+		await get_tree().physics_frame
+	if ms > 0:
+		await get_tree().create_timer(ms / 1000.0, true, false, true).timeout
+	return {"waited_physics_frames": frames, "waited_ms": ms}
+
+
+func _screenshot(args: Dictionary) -> Dictionary:
+	await RenderingServer.frame_post_draw
+	var tex := get_viewport().get_texture()
+	var img := tex.get_image() if tex else null
+	if img == null or img.is_empty():
+		return {"error": "no image available (the game may be running headless or with a dummy renderer)"}
+	var max_w := int(args.get("max_width", 960))
+	if img.get_width() > max_w:
+		img.resize(max_w, int(img.get_height() * float(max_w) / img.get_width()), Image.INTERPOLATE_BILINEAR)
+	return {"width": img.get_width(), "height": img.get_height(), "png_base64": Marshalls.raw_to_base64(img.save_png_to_buffer())}
+
+
+class _GameLogger extends Logger:
+	var _mutex := Mutex.new()
+	var _buf: Array[Dictionary] = []
+	const TYPES := ["error", "warning", "script_error", "shader_error"]
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _bt: Array[ScriptBacktrace]) -> void:
+		_push({"level": TYPES[error_type] if error_type < TYPES.size() else "error",
+			"message": rationale if rationale != "" else code, "file": file, "line": line, "function": function})
+
+	func _log_message(message: String, error: bool) -> void:
+		_push({"level": "stderr" if error else "info", "message": message.strip_edges(false, true)})
+
+	func _push(e: Dictionary) -> void:
+		_mutex.lock()
+		if _buf.size() < 500:
+			_buf.append(e)
+		_mutex.unlock()
+
+	func drain() -> Array[Dictionary]:
+		_mutex.lock()
+		var out := _buf
+		_buf = []
+		_mutex.unlock()
+		return out

@@ -1,0 +1,142 @@
+@tool
+extends EditorPlugin
+## Gamewright: safe, undoable AI control of the Godot editor over MCP.
+
+const HttpServer := preload("res://addons/gamewright/server/http_server.gd")
+const McpServer := preload("res://addons/gamewright/server/mcp_server.gd")
+const LogCapture := preload("res://addons/gamewright/core/log_capture.gd")
+const Journal := preload("res://addons/gamewright/core/journal.gd")
+const Bridge := preload("res://addons/gamewright/runtime/debugger_bridge.gd")
+const Dock := preload("res://addons/gamewright/ui/dock.gd")
+
+const AUTOLOAD_NAME := "GamewrightRuntime"
+const AUTOLOAD_PATH := "res://addons/gamewright/runtime/runtime.gd"
+const DEFAULT_PORT := 7820
+const SETTING_PORT := "gamewright/server/port"
+
+## Shared state handed to every tool module.
+class Context:
+	var plugin: EditorPlugin
+	var undo: EditorUndoRedoManager
+	var logs
+	var journal
+	var bridge
+	var version := "0.1.0"
+
+var ctx := Context.new()
+var http: HttpServer
+var mcp: McpServer
+var dock: Control
+var _tool_modules := []
+
+
+func _enable_plugin() -> void:
+	if not ProjectSettings.has_setting("autoload/" + AUTOLOAD_NAME):
+		add_autoload_singleton(AUTOLOAD_NAME, AUTOLOAD_PATH)
+
+
+func _disable_plugin() -> void:
+	if ProjectSettings.has_setting("autoload/" + AUTOLOAD_NAME):
+		remove_autoload_singleton(AUTOLOAD_NAME)
+
+
+func _enter_tree() -> void:
+	ctx.plugin = self
+	ctx.undo = get_undo_redo()
+	ctx.logs = LogCapture.new()
+	OS.add_logger(ctx.logs)
+	ctx.journal = Journal.new()
+	ctx.bridge = Bridge.new()
+	ctx.bridge.logs = ctx.logs
+	add_debugger_plugin(ctx.bridge)
+
+	mcp = McpServer.new()
+	mcp.version = ctx.version
+	for path in ["inspect_tools.gd", "edit_tools.gd", "script_tools.gd", "run_tools.gd"]:
+		var mod = load("res://addons/gamewright/tools/" + path).new(ctx)
+		_tool_modules.append(mod)
+		for t in mod.tools():
+			mcp.register(t)
+
+	http = HttpServer.new()
+	http.token = _load_or_create_token()
+	var port := _setting(SETTING_PORT, DEFAULT_PORT)
+	if http.start(port) != OK:
+		push_error("Gamewright: could not listen on 127.0.0.1:%d-%d" % [port, port + 9])
+	else:
+		print("Gamewright: MCP server on http://127.0.0.1:%d/mcp (%d tools)" % [http.port, mcp.tool_order.size()])
+		_write_connection_file()
+	http.request_received.connect(func(req, respond): mcp.handle_http(req, respond))
+
+	dock = Dock.new()
+	dock.name = "Gamewright"
+	dock.setup(self)
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)
+
+
+func _exit_tree() -> void:
+	if dock:
+		remove_control_from_docks(dock)
+		dock.queue_free()
+	if http:
+		http.stop()
+	if ctx.bridge:
+		remove_debugger_plugin(ctx.bridge)
+	if ctx.logs:
+		OS.remove_logger(ctx.logs)
+	_tool_modules.clear()
+
+
+func _process(_delta: float) -> void:
+	if http:
+		http.poll()
+
+
+func _setting(key: String, default: Variant) -> Variant:
+	var es := EditorInterface.get_editor_settings()
+	if not es.has_setting(key):
+		es.set_setting(key, default)
+		es.set_initial_value(key, default, false)
+	return es.get_setting(key)
+
+
+## The token lives in .godot/ (git-ignored by default), never in versioned files.
+func _token_path() -> String:
+	return EditorInterface.get_editor_paths().get_project_settings_dir().path_join("gamewright_token")
+
+
+func _load_or_create_token() -> String:
+	var p := _token_path()
+	if FileAccess.file_exists(p):
+		var t := FileAccess.get_file_as_string(p).strip_edges()
+		if t.length() >= 32:
+			return t
+	return regenerate_token()
+
+
+func regenerate_token() -> String:
+	var t := Crypto.new().generate_random_bytes(32).hex_encode()
+	var f := FileAccess.open(_token_path(), FileAccess.WRITE)
+	if f:
+		f.store_string(t)
+		f.close()
+	if http:
+		http.token = t
+		_write_connection_file()
+	return t
+
+
+func endpoint() -> String:
+	return "http://127.0.0.1:%d/mcp" % http.port
+
+
+func claude_command() -> String:
+	return "claude mcp add --transport http gamewright %s --header \"Authorization: Bearer %s\"" % [endpoint(), http.token]
+
+
+func _write_connection_file() -> void:
+	var p := EditorInterface.get_editor_paths().get_project_settings_dir().path_join("gamewright_connection.json")
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"url": endpoint(), "token": http.token, "pid": OS.get_process_id()}, "  "))
+		f.close()
