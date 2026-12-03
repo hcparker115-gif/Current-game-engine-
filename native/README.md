@@ -82,6 +82,26 @@ It gives back:
   three draw commands for any crowd size. `add_to_canvas_item()` lets a parent draw the crowd between its own
   layers.
 
+## FlowField
+
+Full reference: [docs/api/FlowField.md](../docs/api/FlowField.md). The crowd's pathing on its own, for any game
+where many units share destinations. One `rebuild()` searches outward from the goal cells. After that, each unit's
+`direction_at(position)` is a lookup.
+
+```gdscript
+var field := FlowField.new()
+field.configure(Vector2i(120, 80), 16.0)
+field.set_blocked(walls)            # one byte per cell
+field.set_costs(mud)                # optional: extra cost per cell, in tenths of a cell
+field.set_goals([Vector2i(5, 40)])
+field.rebuild()
+unit.velocity = field.direction_at(unit.position) * unit.speed
+```
+
+It searches with a bucket queue (Dial's algorithm), since every step costs a small integer. The distances are
+exactly those of a heap-based Dijkstra (the unit tests compare the two on random grids), and it is about 1.75×
+faster. `max_distance` stops the search early on big maps.
+
 ## Benchmarks
 
 ### Sentinel Rise
@@ -117,8 +137,8 @@ size stays constant.
 | 50,000 agents | 53.6 | 1,071 |
 | 20,000 agents, 4 threads | 3.61 | 181 |
 | 50,000 agents, 4 threads | 15.2 | 304 |
-| Flow field rebuild, 64×64 | 0.54 | 132 per cell |
-| Flow field rebuild, 256×256 | 8.8 | 135 per cell |
+| Flow field rebuild, 64×64 | 0.32 | 78 per cell |
+| Flow field rebuild, 256×256 | 4.9 | 75 per cell |
 
 CI runs these at every commit and at the one before it on the same machine, and fails if the geometric mean of
 the per-case changes is more than 10% slower (`tools/perf_gate.py`; the table goes in the job summary).

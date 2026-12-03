@@ -1,5 +1,5 @@
-// Grid navigation: blocked cells, breakable walls, and a Dijkstra flow field
-// toward a goal region. Engine-independent (no Godot headers) so it can be
+// Grid navigation: blocked cells, breakable walls, per-cell costs, and a
+// Dijkstra flow field toward a goal region. Engine-independent (no Godot headers) so it can be
 // unit-tested and benchmarked on its own.
 #pragma once
 
@@ -35,6 +35,17 @@ public:
 	void set_blocked(const std::vector<uint8_t> &blocked);
 	void set_walls(const std::vector<int64_t> &walls);
 	void set_goal(const std::vector<int32_t> &goal_cells);
+	// Extra cost to enter each cell, in the same units as STRAIGHT (10 = one
+	// more tile of walking). Empty or all zero: every open cell costs the same.
+	void set_costs(const std::vector<uint8_t> &costs);
+	void set_blocked_cell(int i, bool b) { blocked_[i] = b ? 1 : 0; }
+	void set_cost_cell(int i, uint8_t c);
+	// false: four neighbours only.
+	void set_diagonals(bool on) { diagonals_ = on; }
+	bool diagonals() const { return diagonals_; }
+	// Stop the search at this distance; cells further away stay UNREACHABLE.
+	void set_max_distance(int32_t d) { max_distance_ = d > 0 ? d : UNREACHABLE; }
+	int32_t max_distance() const { return max_distance_; }
 
 	// Recompute distances and the per-cell "next step" table.
 	void rebuild();
@@ -64,6 +75,10 @@ private:
 	std::vector<int32_t> goal_;
 	std::vector<int32_t> dist_;
 	std::vector<int32_t> next_;
+	std::vector<uint8_t> costs_;  // empty when every cell costs the same
+	bool diagonals_ = true;
+	int32_t max_distance_ = UNREACHABLE;
+	std::vector<std::vector<int32_t>> buckets_;  // scratch for rebuild()
 };
 
 } // namespace current

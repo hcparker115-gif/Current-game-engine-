@@ -8,7 +8,7 @@
 #   godot --headless --path native/tests/godot -s fuzz.gd [-- --rounds=N --seed=S]
 extends SceneTree
 
-const CLASSES := ["CrowdSim", "DeterministicMath", "GoldenTrace"]
+const CLASSES := ["CrowdSim", "DeterministicMath", "GoldenTrace", "FlowField"]
 # Methods that legitimately take a long time with a large state are still called,
 # just with bounded sizes; nothing is skipped.
 var rng := RandomNumberGenerator.new()
@@ -66,6 +66,16 @@ func _setup(o: Object, life: int) -> void:
 		return
 	var w := 24 + life * 8
 	var h := 16 + life * 4
+	if o is FlowField:
+		o.configure(Vector2i(w, h), 8.0)
+		var b := PackedByteArray()
+		b.resize(w * h)
+		for i in b.size():
+			b[i] = 1 if rng.randf() < 0.2 else 0
+		o.set_blocked(b)
+		o.set_goals([Vector2i(w - 2, h / 2), Vector2i(1, 1)])
+		o.rebuild()
+		return
 	o.configure(w, h, 8.0, life + 1)
 	o.add_kind({"name": "a", "speed": 2.0, "radius": 0.3})
 	o.add_kind({"name": "b", "speed": 4.0, "radius": 0.25, "range": 3.0})
@@ -119,6 +129,7 @@ func _value(t: int) -> Variant:
 		TYPE_FLOAT: return _num()
 		TYPE_STRING: return ["", "x", "\u0000", "🙂".repeat(50)][rng.randi() % 4]
 		TYPE_VECTOR2: return Vector2(_num(), _num())
+		TYPE_VECTOR2I: return Vector2i(_int() if rng.randf() < 0.3 else rng.randi_range(-3, 80), _int() if rng.randf() < 0.3 else rng.randi_range(-3, 60))
 		TYPE_RECT2: return Rect2(_num(), _num(), _num(), _num())
 		TYPE_COLOR: return Color(_num(), _num(), _num(), _num())
 		TYPE_DICTIONARY:
@@ -127,7 +138,13 @@ func _value(t: int) -> Variant:
 				if rng.randf() < 0.5:
 					d[k] = [_num(), _int(), "s", null, Color.RED][rng.randi() % 5]
 			return d
-		TYPE_ARRAY: return [_num(), null, "x"]
+		TYPE_ARRAY:
+			if rng.randf() < 0.5:
+				return [_num(), null, "x"]
+			var cells: Array[Vector2i] = []
+			for i in rng.randi_range(0, 40):
+				cells.append(_value(TYPE_VECTOR2I) if rng.randf() < 0.9 else Vector2i(-1, 99999))
+			return cells
 		TYPE_OBJECT: return null if rng.randf() < 0.5 else root
 		TYPE_PACKED_BYTE_ARRAY:
 			var a := PackedByteArray()

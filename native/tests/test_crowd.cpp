@@ -1,9 +1,11 @@
 // Unit tests for the engine-free crowd core. Build: see SConstruct `tests` target
 // or: g++ -std=c++17 -O2 -Isrc/core tests/test_crowd.cpp src/core/*.cpp
 #include "crowd.h"
+#include "drandom.h"
 
 #include <cmath>
 #include <cstdio>
+#include <queue>
 #include <set>
 
 using namespace current;
@@ -275,10 +277,111 @@ static void test_threads_deterministic() {
 	CHECK(a1 == a4 && a1 == a7 && a1 > 0, "and identical attack streams");
 }
 
+// Plain heap Dijkstra with the same rules, to check the bucket queue against.
+static std::vector<int32_t> reference_distances(const GridField &g, const std::vector<int32_t> &goal,
+		const std::vector<int64_t> &walls, const std::vector<uint8_t> &costs, int32_t cap) {
+	static const int DX[8] = {1, -1, 0, 0, 1, 1, -1, -1};
+	static const int DY[8] = {0, 0, 1, -1, 1, -1, 1, -1};
+	const int w = g.width(), n = g.width() * g.height();
+	std::vector<int32_t> d(n, GridField::UNREACHABLE);
+	using Item = std::pair<int32_t, int32_t>;
+	std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+	for (int32_t c : goal) { d[c] = 0; open.push({0, c}); }
+	while (!open.empty()) {
+		auto [dd, i] = open.top();
+		open.pop();
+		if (dd > d[i]) continue;
+		for (int k = 0; k < (g.diagonals() ? 8 : 4); k++) {
+			const int x = i % w + DX[k], y = i / w + DY[k];
+			if (g.blocked(x, y) || (k >= 4 && (g.blocked(i % w + DX[k], i / w) || g.blocked(i % w, i / w + DY[k])))) continue;
+			const int ni = y * w + x;
+			const int32_t nd = dd + (k < 4 ? 10 : 14) + (walls[ni] ? 160 : 0) + (costs.empty() ? 0 : costs[ni]);
+			if (nd < d[ni] && nd <= cap) { d[ni] = nd; open.push({nd, ni}); }
+		}
+	}
+	return d;
+}
+
+static void test_field_options() {
+	std::printf("flow field options (costs, four-way, distance cap)\n");
+	// The bucket queue gives exactly the distances of a heap Dijkstra.
+	Rng rng;
+	rng.seed(5);
+	bool all_same = true;
+	for (int trial = 0; trial < 60; trial++) {
+		GridField g;
+		const int w = 5 + int(rng.below(40)), h = 5 + int(rng.below(40));
+		g.resize(w, h, 16.0f);
+		std::vector<uint8_t> b(w * h), costs(trial % 3 ? w * h : 0);
+		std::vector<int64_t> walls(w * h);
+		for (int i = 0; i < w * h; i++) {
+			b[i] = rng.below(100) < 20;
+			walls[i] = rng.below(100) < 5 ? 1 : 0;
+		}
+		for (auto &c : costs) c = rng.below(100) < 30 ? uint8_t(rng.below(256)) : 0;
+		std::vector<int32_t> goal = {int32_t(rng.below(w * h)), int32_t(rng.below(w * h))};
+		if (goal[0] == goal[1]) goal.pop_back();
+		g.set_blocked(b);
+		g.set_walls(walls);
+		g.set_costs(costs);
+		g.set_goal(goal);
+		g.set_diagonals(trial % 4 != 0);
+		const int32_t cap = trial % 5 == 0 ? 10 * int32_t(1 + rng.below(20)) : GridField::UNREACHABLE;
+		g.set_max_distance(cap);
+		g.rebuild();
+		if (g.distances() != reference_distances(g, goal, walls, costs, cap)) all_same = false;
+	}
+	CHECK(all_same, "bucket queue matches heap Dijkstra on 60 random grids");
+
+	// Four-way: a diagonal neighbour is two straight steps away.
+	GridField g;
+	g.resize(5, 5, 10.0f);
+	g.set_goal({g.index(2, 2)});
+	g.rebuild();
+	CHECK(g.distance(g.index(3, 3)) == GridField::DIAGONAL, "diagonals on by default");
+	g.set_diagonals(false);
+	g.rebuild();
+	CHECK(g.distance(g.index(3, 3)) == 2 * GridField::STRAIGHT, "four-way: diagonal is two steps");
+	const int n = g.next(g.index(3, 3));
+	CHECK(n == g.index(2, 3) || n == g.index(3, 2), "four-way: next is a straight neighbour");
+
+	// Costs steer around expensive cells; single-cell edits work.
+	g.set_diagonals(true);
+	g.resize(5, 3, 10.0f);
+	g.set_goal({g.index(0, 1)});
+	for (int y = 0; y < 3; y++) g.set_cost_cell(g.index(2, y), y == 0 ? 0 : 200);  // mud except the top row
+	g.rebuild();
+	int i = g.index(4, 1), guard = 0;
+	bool through_top = false;
+	while (g.distance(i) != 0 && guard++ < 20) {
+		i = g.next(i);
+		if (i % 5 == 2) through_top = (i / 5 == 0);
+	}
+	CHECK(through_top, "path detours through the cheap cell");
+	g.set_costs({});
+	g.rebuild();
+	CHECK(g.distance(g.index(4, 1)) == 4 * GridField::STRAIGHT, "clearing costs restores plain distances");
+	g.set_blocked_cell(g.index(1, 1), true);
+	g.rebuild();
+	CHECK(g.distance(g.index(1, 1)) == GridField::UNREACHABLE, "set_blocked_cell blocks one cell");
+
+	// The cap leaves far cells unreachable and stalls them in the next table.
+	g.resize(30, 1, 10.0f);
+	g.set_goal({0});
+	g.set_max_distance(50);
+	g.rebuild();
+	CHECK(g.distance(5) == 50 && g.distance(6) == GridField::UNREACHABLE, "distance cap");
+	CHECK(g.next(20) == 20, "beyond the cap, next stays put");
+	g.set_max_distance(0);
+	g.rebuild();
+	CHECK(g.distance(29) == 290, "cap 0 means no cap");
+}
+
 int main() {
 	test_threads_deterministic();
 	test_advance_time();
 	test_flow_field();
+	test_field_options();
 	test_walls();
 	test_reach_goal_and_determinism();
 	test_separation();

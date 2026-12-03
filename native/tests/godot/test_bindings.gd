@@ -18,6 +18,7 @@ func check(ok: bool, what: String) -> void:
 func _init() -> void:
 	_deterministic_math()
 	_golden_trace()
+	_flow_field()
 	print("%d checks, %d failed" % [checks, failed])
 	print("BINDINGS OK" if failed == 0 else "BINDINGS FAILED")
 	quit(1 if failed else 0)
@@ -76,3 +77,63 @@ func _run(bump: int) -> GoldenTrace:
 		t.put(pos).put(i)
 		t.checkpoint(i * 10, "world", "x=%.2f" % pos.x)
 	return t
+
+
+func _flow_field() -> void:
+	# A 10x5 grid of 10 px cells with a wall down column 5, open only at row 4.
+	var f := FlowField.new()
+	f.configure(Vector2i(10, 5), 10.0)
+	check(f.get_size() == Vector2i(10, 5) and f.get_cell_size() == 10.0, "FlowField size")
+	var b := PackedByteArray()
+	b.resize(50)
+	for y in 4:
+		b[y * 10 + 5] = 1
+	f.set_blocked(b)
+	f.set_goals([Vector2i(0, 0)])
+	f.rebuild()
+	check(f.rebuild_ms >= 0.0, "rebuild_ms set")
+	check(f.get_cell_distance(Vector2i(0, 0)) == 0.0, "goal distance 0")
+	check(f.get_cell_distance(Vector2i(1, 0)) == 1.0, "one straight step is 1 cell")
+	check(is_equal_approx(f.get_cell_distance(Vector2i(1, 1)), 1.4), "one diagonal step is 1.4 cells")
+	check(f.get_cell_distance(Vector2i(5, 0)) == INF, "blocked cell unreachable")
+	check(f.is_cell_blocked(Vector2i(5, 0)) and not f.is_cell_blocked(Vector2i(5, 4)), "is_cell_blocked")
+	check(f.cell_at(Vector2(15, 25)) == Vector2i(1, 2) and f.cell_at(Vector2(-1, 0)) == Vector2i(-1, -1), "cell_at")
+	check(f.cell_center(Vector2i(1, 2)) == Vector2(15, 25), "cell_center")
+	var path := f.get_path(Vector2(95, 5))
+	check(path.size() > 0 and path[0] == Vector2(95, 5) and path[-1] == Vector2(5, 5), "path runs from start cell to goal")
+	var through_gap := false
+	for p in path:
+		if f.cell_at(p) == Vector2i(5, 4):
+			through_gap = true
+		check(not f.is_cell_blocked(f.cell_at(p)), "path avoids blocked cells")
+	check(through_gap, "path goes through the gap")
+	check(f.direction_at(Vector2(5, 5)) == Vector2.ZERO, "no direction at the goal")
+	var d := f.direction_at(Vector2(15, 5))
+	check(is_equal_approx(d.length(), 1.0) and d.x < 0, "direction points toward the goal")
+	check(f.get_distances().size() == 50, "get_distances covers every cell")
+	# Four-way and costs.
+	f.diagonals = false
+	f.rebuild()
+	check(f.get_cell_distance(Vector2i(1, 1)) == 2.0, "four-way: diagonal is two steps")
+	f.diagonals = true
+	f.set_cell_cost(Vector2i(1, 0), 30)
+	f.rebuild()
+	check(f.get_cell_distance(Vector2i(1, 0)) == 4.0, "cell cost adds tenths of a cell")
+	f.set_costs(PackedByteArray())
+	# Distance cap.
+	f.max_distance = 3.0
+	f.rebuild()
+	check(f.max_distance == 3.0 and f.get_cell_distance(Vector2i(3, 0)) == 3.0 and f.get_cell_distance(Vector2i(4, 0)) == INF, "max_distance cap")
+	check(not f.is_reachable(Vector2(45, 5)) and f.get_path(Vector2(45, 5)).is_empty(), "beyond the cap: unreachable, no path")
+	f.max_distance = 0.0
+	# Bad input gives errors and leaves the field alone.
+	f.configure(Vector2i(0, 5), 10.0)
+	f.configure(Vector2i(100000, 100000), 10.0)
+	f.set_blocked(PackedByteArray([1, 2, 3]))
+	f.set_goals([Vector2i(99, 99)])
+	f.set_cell_cost(Vector2i(0, 0), 999)
+	check(f.get_size() == Vector2i(10, 5), "bad configure ignored")
+	f.rebuild()
+	check(f.get_cell_distance(Vector2i(1, 0)) == 1.0, "bad calls left the field unchanged")
+	var empty := FlowField.new()
+	check(empty.direction_at(Vector2.ZERO) == Vector2.ZERO and empty.get_path(Vector2.ZERO).is_empty(), "unconfigured field returns safe values")

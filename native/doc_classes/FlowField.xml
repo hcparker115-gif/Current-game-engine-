@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FlowField" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Grid pathfinding for many units at once: one search from the goals gives every cell its way there.
+	</brief_description>
+	<description>
+		A flow field is the answer to "how do I get to the nearest goal?" for every cell of a grid at once. [method rebuild] runs one Dijkstra search outward from the goal cells; after that, any number of units can ask [method direction_at] for the way to go, at the cost of a lookup. It suits many units sharing destinations: a horde heading for a base, workers returning to the nearest depot, a tower-defence wave.
+		[codeblock]
+		var field := FlowField.new()
+		field.configure(Vector2i(120, 80), 16.0)   # 120x80 cells of 16 px
+		field.set_blocked(walls)                   # PackedByteArray, one byte per cell, row by row
+		field.set_goals([Vector2i(5, 40)])
+		field.rebuild()
+
+		func _physics_process(delta):
+		    for unit in units:
+		        unit.velocity = field.direction_at(unit.position) * unit.speed
+		        unit.move_and_slide()
+		[/codeblock]
+		Cells are indexed row by row ([code]y * width + x[/code]) in the arrays. Moves go to the eight neighbours (four with [member diagonals] off), never cut corners past a blocked cell, and cost 1 cell straight and 1.4 diagonally plus the cell's extra cost ([method set_costs]). Distances are reported in cells.
+		Changes (blocked cells, costs, goals, [member diagonals], [member max_distance]) take effect at the next [method rebuild]. Rebuilds take about 75 ns per cell on a 2.1 GHz Xeon, so a 256x256 map rebuilds in about 5 ms; check [member rebuild_ms] on your own maps. Results are deterministic: the same inputs give the same field on every platform.
+		The grid is capped at 8192 cells on a side and about 4 million cells in total. [CrowdSim] uses the same field internally.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="cell_at" qualifiers="const">
+			<return type="Vector2i" />
+			<param index="0" name="position" type="Vector2" />
+			<description>
+				Returns the cell containing [param position], or [code]Vector2i(-1, -1)[/code] if it is outside the grid.
+			</description>
+		</method>
+		<method name="cell_center" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Returns the position of the centre of [param cell].
+			</description>
+		</method>
+		<method name="configure">
+			<return type="void" />
+			<param index="0" name="size" type="Vector2i" />
+			<param index="1" name="cell_size" type="float" default="32.0" />
+			<description>
+				Sets the grid to [param size] cells of [param cell_size] units each, all open, with no costs and no goals. Call this first. A size of zero or below, over 8192 on a side or over about 4 million cells gives an error and changes nothing.
+			</description>
+		</method>
+		<method name="direction_at" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="position" type="Vector2" />
+			<description>
+				Returns the unit vector from [param position] toward the centre of the next cell on the way to the nearest goal. Returns [code]Vector2.ZERO[/code] at a goal, outside the grid, or where no goal can be reached; check [method is_reachable] to tell these apart.
+			</description>
+		</method>
+		<method name="distance_at" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="position" type="Vector2" />
+			<description>
+				Returns the travel distance from [param position]'s cell to the nearest goal, in cells (costs included). Returns [constant @GDScript.INF] if no goal can be reached or [param position] is outside the grid.
+			</description>
+		</method>
+		<method name="get_cell_distance" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Like [method distance_at], for a cell.
+			</description>
+		</method>
+		<method name="get_cell_size" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the size of one cell, as given to [method configure].
+			</description>
+		</method>
+		<method name="get_distances" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns every cell's distance in cells, row by row, with [constant @GDScript.INF] where no goal can be reached. Useful for drawing the field while debugging, or for AI that wants the whole picture.
+			</description>
+		</method>
+		<method name="get_path" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="from" type="Vector2" />
+			<param index="1" name="max_points" type="int" default="4096" />
+			<description>
+				Returns the centres of the cells from [param from]'s cell to the nearest goal, both included, at most [param max_points] of them. Empty if no goal can be reached. Units following the field don't need this; it is for drawing a route or for a single unit that wants waypoints.
+			</description>
+		</method>
+		<method name="get_size" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the grid size in cells.
+			</description>
+		</method>
+		<method name="is_cell_blocked" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Returns [code]true[/code] if [param cell] is blocked. Cells outside the grid return [code]false[/code].
+			</description>
+		</method>
+		<method name="is_reachable" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="position" type="Vector2" />
+			<description>
+				Returns [code]true[/code] if a goal can be reached from [param position] (within [member max_distance], if set).
+			</description>
+		</method>
+		<method name="next_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Returns the neighbour of [param cell] that is one step closer to the nearest goal. Returns [param cell] itself at a goal or where no goal can be reached, and [code]Vector2i(-1, -1)[/code] outside the grid.
+			</description>
+		</method>
+		<method name="rebuild">
+			<return type="void" />
+			<description>
+				Recomputes the field from the current blocked cells, costs and goals. Queries before the first rebuild give an error.
+			</description>
+		</method>
+		<method name="set_blocked">
+			<return type="void" />
+			<param index="0" name="blocked" type="PackedByteArray" />
+			<description>
+				Sets which cells are impassable: one byte per cell, row by row, non-zero for blocked. The array must have exactly [code]width * height[/code] bytes.
+			</description>
+		</method>
+		<method name="set_cell_blocked">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<param index="1" name="blocked" type="bool" />
+			<description>
+				Blocks or opens one cell, for example when a building is placed or destroyed.
+			</description>
+		</method>
+		<method name="set_cell_cost">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<param index="1" name="cost" type="int" />
+			<description>
+				Sets the extra cost of entering one cell, from 0 to 255, in tenths of a cell (see [method set_costs]).
+			</description>
+		</method>
+		<method name="set_costs">
+			<return type="void" />
+			<param index="0" name="costs" type="PackedByteArray" />
+			<description>
+				Sets the extra cost of entering each cell, one byte per cell, in tenths of a cell: 0 is normal ground, 10 makes a cell cost as much as walking two, 255 makes units avoid it unless the way round is more than 25 cells longer. Use it for mud, roads (leave roads at 0 and give everything else a cost), danger zones or traffic. An empty array removes all costs.
+			</description>
+		</method>
+		<method name="set_goals">
+			<return type="void" />
+			<param index="0" name="cells" type="Vector2i[]" />
+			<description>
+				Sets the goal cells. Every cell flows to the nearest of them. A cell outside the grid gives an error and keeps the previous goals. With no goals, nothing is reachable.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="diagonals" type="bool" setter="set_diagonals" getter="get_diagonals" default="true">
+			If [code]true[/code], units may move to the eight neighbours of a cell; if [code]false[/code], only to the four sharing an edge.
+		</member>
+		<member name="max_distance" type="float" setter="set_max_distance" getter="get_max_distance" default="0.0">
+			If above zero, the search stops at this distance in cells, and cells further from every goal are unreachable. On big maps where units only care about nearby goals, this makes rebuilds much cheaper. [code]0[/code] means no limit.
+		</member>
+		<member name="rebuild_ms" type="float" setter="" getter="get_rebuild_ms" default="0.0">
+			How long the last [method rebuild] took, in milliseconds.
+		</member>
+	</members>
+</class>

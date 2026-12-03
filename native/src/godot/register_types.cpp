@@ -1,5 +1,6 @@
 #include "crowd_sim.h"
 #include "deterministic_math.h"
+#include "flow_field.h"
 #include "golden_trace.h"
 
 #include <gdextension_interface.h>
@@ -14,6 +15,7 @@ static void initialize_current_native(ModuleInitializationLevel level) {
 	GDREGISTER_CLASS(current::CrowdSim);
 	GDREGISTER_CLASS(current::DeterministicMath);
 	GDREGISTER_CLASS(current::GoldenTrace);
+	GDREGISTER_CLASS(current::FlowField);
 }
 
 static void uninitialize_current_native(ModuleInitializationLevel level) {
