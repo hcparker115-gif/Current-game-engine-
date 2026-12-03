@@ -1,4 +1,5 @@
 #include "crowd_sim.h"
+#include "deterministic_math.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -10,6 +11,7 @@ using namespace godot;
 static void initialize_current_native(ModuleInitializationLevel level) {
 	if (level != MODULE_INITIALIZATION_LEVEL_SCENE) return;
 	GDREGISTER_CLASS(current::CrowdSim);
+	GDREGISTER_CLASS(current::DeterministicMath);
 }
 
 static void uninitialize_current_native(ModuleInitializationLevel level) {

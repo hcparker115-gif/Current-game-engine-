@@ -80,6 +80,7 @@ The library is built against godot-cpp `godot-4.5-stable`. Those bindings load o
 | Module | Class | Reference |
 |---|---|---|
 | Crowds: flow-field pathing, spatial hashing, batched drawing | `CrowdSim` (Node2D) | [API](api/CrowdSim.md) |
+| Deterministic maths: fdlibm trig, exp and log; PCG32 and Mulberry32; hashes; fixed steps | `DeterministicMath` (static), `src/core/dmath.h`, `drandom.h` | [API](api/DeterministicMath.md) |
 
 To add one, see [Adding a native module](adding-a-module.md).
 

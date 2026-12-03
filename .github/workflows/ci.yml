@@ -22,6 +22,8 @@ jobs:
         run: ./bootstrap.sh && scons tests -j4
       - name: Every binding documented, docs/api current
         run: python3 native/tools/api_docs.py --check
+      - name: The maths oracle still matches V8
+        run: node native/tests/dmath_oracle.js | diff - native/tests/dmath_expected.txt
 
   determinism:
     name: Determinism (${{ matrix.name }})
@@ -55,14 +57,20 @@ jobs:
           case "${{ matrix.name }}" in
             "Windows MSVC")
               cl -nologo -O2 -std:c++17 -EHsc -fp:precise -Isrc/core $SRC -Fe:determinism.exe
-              ./determinism.exe --check tests/determinism_expected.txt ;;
+              ./determinism.exe --check tests/determinism_expected.txt
+              cl -nologo -O2 -std:c++17 -EHsc -fp:precise -Isrc/core tests/test_dmath.cpp -Fe:test_dmath.exe
+              ./test_dmath.exe tests/dmath_expected.txt ;;
             WebAssembly)
               source "$HOME/emsdk/emsdk_env.sh"
               em++ -O2 -std=c++17 -ffp-contract=off -Isrc/core -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 $SRC -o determinism.js
-              node determinism.js --check tests/determinism_expected.txt ;;
+              node determinism.js --check tests/determinism_expected.txt
+              em++ -O2 -std=c++17 -ffp-contract=off -Isrc/core -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 tests/test_dmath.cpp -o test_dmath.js
+              node test_dmath.js tests/dmath_expected.txt ;;
             *)
               c++ -O2 -std=c++17 -ffp-contract=off -pthread -Isrc/core $SRC -o determinism
-              ./determinism --check tests/determinism_expected.txt ;;
+              ./determinism --check tests/determinism_expected.txt
+              c++ -O2 -std=c++17 -ffp-contract=off -Isrc/core tests/test_dmath.cpp -o test_dmath
+              ./test_dmath tests/dmath_expected.txt ;;
           esac
 
   native-build:

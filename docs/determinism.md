@@ -24,6 +24,10 @@ It prints a checksum of every agent's position, health and id every 150 steps. E
 The same battle is also run with the per-agent work split across four threads, and again with the work chunks
 run in reverse order. Both must match the serial run.
 
+The maths kit has its own check on the same four platforms, [`native/tests/test_dmath.cpp`](../native/tests/test_dmath.cpp): `sin`, `cos`,
+`atan`, `atan2`, `exp`, `log` and `hypot` over 200,000 inputs each must hash to exactly what V8 produces
+([`dmath_oracle.js`](../native/tests/dmath_oracle.js)).
+
 Sentinel Rise holds its own mission sim to the same rule. Its golden tests replay recorded games from the
 original JavaScript version on all 20 maps and compare a checksum every 20 ticks.
 
@@ -31,17 +35,20 @@ original JavaScript version on all 20 maps and compare a checksum every 20 ticks
 
 Code in `native/src/core` (and any other code that claims to be deterministic) follows these rules.
 
-1. **Fixed steps.** Simulation advances in fixed steps (`Crowd::FIXED_DT`, 1/60 s). Frame time decides how many
-   steps to run, never how big a step is. `CrowdSim.max_steps` caps catch-up after a stall.
+1. **Fixed steps.** Simulation advances in fixed steps (`Crowd::FIXED_DT`, 1/60 s; `current::FixedStep` for your
+   own modules). Frame time decides how many steps to run, never how big a step is. `CrowdSim.max_steps` caps catch-up after a stall.
 2. **No contraction.** Build with `-ffp-contract=off` (GCC and clang). Without it, the compiler may fuse `a*b+c`
    into one FMA instruction on some CPUs and not others, and results drift. This was found the hard way: the
    Sentinel golden tests failed on CI's newer GCC until the flag was added. MSVC uses `/fp:precise`. Never use
    `-ffast-math`.
-3. **No libm transcendentals in the sim.** `sin`, `cos`, `atan2`, `exp` and `pow` can differ in the last bit
-   between C libraries. Use `sqrt` (IEEE requires it to be exact), integer hashes, or a vendored implementation
-   (Sentinel vendors fdlibm).
-4. **Own the randomness.** Use the crowd's seeded generator or a stateless hash of (seed, agent, step). Never
-   `rand()`, `std::random_device` or a `std::` distribution, whose output is implementation-defined.
+3. **No libm transcendentals in the sim.** `sin`, `cos`, `atan2`, `exp` and `log` can differ in the last bit
+   between C libraries. Use `current::dmath` (`src/core/dmath.h`): fdlibm's algorithms, identical everywhere and
+   bit-for-bit equal to V8's `Math` functions. `sqrt` needs no replacement (IEEE requires it to be exact). From
+   GDScript, use the `DeterministicMath` class.
+4. **Own the randomness.** Use `current::Rng` (PCG32) or a stateless `current::hash01(seed, id, step)` from
+   `src/core/drandom.h`; for a port of a JavaScript game, `current::Mulberry32`. Never `rand()`,
+   `std::random_device` or a `std::` distribution, whose output is implementation-defined. In GDScript, Godot's
+   `RandomNumberGenerator` is deterministic for `randi`, `randf`, `randi_range` and `randf_range`; avoid `randfn`.
 5. **Order-independent parallel work.** Per-agent work may run in any order on any thread. It reads only the
    previous state and writes only its own agent. Anything that combines results (sums, event lists) is merged
    afterwards in a fixed order.

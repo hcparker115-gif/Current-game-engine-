@@ -1,0 +1,8 @@
+sin 79cae592268a753d
+cos 479a83e2b7e05fdd
+atan 6c93d310aa9c767c
+exp e9edd7f96fe0a38c
+log b06a6cd90b764d20
+atan2 41291bc38e75fa55
+hypot f3c71f69be77f63f
+mulberry32 b90d6aeafeef6b16

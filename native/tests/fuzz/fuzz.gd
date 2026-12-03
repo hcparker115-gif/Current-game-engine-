@@ -8,7 +8,7 @@
 #   godot --headless --path native/tests/fuzz -s fuzz.gd [-- --rounds=N --seed=S]
 extends SceneTree
 
-const CLASSES := ["CrowdSim"]
+const CLASSES := ["CrowdSim", "DeterministicMath"]
 # Methods that legitimately take a long time with a large state are still called,
 # just with bounded sizes; nothing is skipped.
 var rng := RandomNumberGenerator.new()
@@ -53,7 +53,7 @@ func _init() -> void:
 				calls += 1
 			if obj is Node:
 				obj.queue_free()
-			else:
+			elif not obj is RefCounted:
 				obj.free()
 			await process_frame
 	printerr("FUZZ OK: %d calls survived" % calls)
