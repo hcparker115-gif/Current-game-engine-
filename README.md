@@ -6,6 +6,7 @@ fork. It ships as an editor add-on and native GDExtension modules that you drop 
 | Part | Folder | What it is |
 |---|---|---|
 | **Current AI** | [`ai/`](ai/) | Safe, undoable AI control of the live Godot editor over MCP. 18 tools; listens only on this machine and needs a token; every AI change is one Ctrl+Z; checks the AI's code against the running engine's real API; live playtesting with input, screenshots, logs and frame-time percentiles. |
+| **Current Kit** | [`kit/`](kit/) | Pure-GDScript add-ons for what every game needs. The first is **SaveFile**: versioned saves with atomic writes, a backup, corrupt-file recovery and migrations. |
 | **Current Native** | [`native/`](native/) | Native C++ performance modules. The first is **CrowdSim**: thousands of agents with flow-field pathing, spatial hashing and batched drawing, about 90–100× faster than the same logic in GDScript. |
 
 Game rules stay in GDScript, where the AI tooling can read and edit them. Hot loops move into Current Native,
@@ -15,7 +16,8 @@ behind small interfaces that check their inputs.
 
 1. Copy `ai/addons/current_ai` into your project and enable **Current AI** under Project Settings → Plugins.
 2. In the Current AI dock, click **Copy Claude Code setup** and run the copied command in your project folder.
-3. For the native modules, build them, then copy `native/addons/current_native` into your project:
+3. For saves and other game-side helpers, copy `kit/addons/current_kit` into your project.
+4. For the native modules, build them, then copy `native/addons/current_native` into your project:
 
 ```bash
 cd native && ./bootstrap.sh && scons -j4
@@ -27,7 +29,7 @@ cd native && ./bootstrap.sh && scons -j4
 |---|---|---|
 | Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 68 |
 | Current Native unit tests | `cd native && scons tests` | 671 |
-
+| Current Kit (SaveFile) | `GODOT=/path/to/godot kit/tests/run.sh` | 34 |
 | Determinism (one battle, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly |
 | Binding fuzz (hostile calls to every method) | see [adding a module](docs/adding-a-module.md#4-fuzz-it) | 12,000 calls per Godot version |
 

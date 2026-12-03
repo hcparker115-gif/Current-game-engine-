@@ -171,6 +171,23 @@ jobs:
             grep "FUZZ OK" fuzz.log
           done
 
+  kit:
+    name: Current Kit (Godot ${{ matrix.godot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ["4.5.1", "4.6.2", "4.7.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot ${{ matrix.godot }}
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${{ matrix.godot }}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - run: kit/tests/run.sh
+
   ai-e2e:
     name: Current AI e2e (Godot ${{ matrix.godot }}, Linux)
     runs-on: ubuntu-latest

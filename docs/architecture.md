@@ -1,6 +1,6 @@
 # Architecture
 
-The Current is not an engine fork. It is two add-ons for a normal Godot 4.5+ project, plus the tests and rules
+The Current is not an engine fork. It is three add-ons for a normal Godot 4.5+ project, plus the tests and rules
 that hold them to a standard.
 
 ```
@@ -51,6 +51,15 @@ Safety rules every tool follows:
 
 The end-to-end suite (`ai/tests/e2e.py`, 68 checks) drives a real headless editor over real MCP. CI runs it on
 Godot 4.5, 4.6 and 4.7 on Linux, and on 4.7 on Windows and macOS.
+
+## Current Kit (`kit/`)
+
+Pure-GDScript classes for game-side jobs that every project needs and that are easy to get subtly wrong. They
+have no native code, so they run wherever Godot exports.
+
+| Class | Guarantee | How it is held |
+|---|---|---|
+| `SaveFile` | A crash, a corrupt file or a version change never loses a save | Atomic write with backup; unreadable and newer files copied aside; step-by-step migrations. `kit/tests/test_save.gd` on 4.5, 4.6, 4.7 |
 
 ## Current Native (`native/`)
 
