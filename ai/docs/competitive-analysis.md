@@ -56,8 +56,8 @@ issues for 7 of them; web search for user reports. Star counts are from GitHub s
 
 ## Gaps that remain (honest list)
 
-- C# scripts can be written but not compile-checked; GDScript only.
+- C# scripts can be written but not compile-checked; the tools say so in every result (`compile_checked: false`).
 - No animation, TileMap, shader-graph or import-settings tools yet (a few of the 150-tool servers have these).
 - Screenshots work, but there is no visual diffing yet.
-- Tested on Linux with Godot 4.7.1 only. The `Logger` API needs Godot 4.5+.
+- Tested in CI on Godot 4.5.1, 4.6.2 and 4.7.1 (Linux) and 4.7.1 on Windows and macOS. The `Logger` API needs Godot 4.5+.
 - Renamed from the working name "Current AI" (which collided with a board-game publisher) to The Current.

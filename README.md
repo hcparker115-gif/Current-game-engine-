@@ -25,10 +25,10 @@ cd native && ./bootstrap.sh && scons -j4
 
 | Suite | Command | Checks |
 |---|---|---|
-| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 66 |
+| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 68 |
 | Current Native unit tests | `cd native && scons tests` | 671 |
 
-Both suites pass on Godot 4.7.1 (Linux).
+Both suites run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on 4.7.1 on Windows and macOS.
 
 ## Proving ground
 

@@ -118,9 +118,19 @@ separation.
 
 ## Known issues
 
-- `godot --headless --import` on a project that has never loaded any GDExtension aborts on shutdown. A trivial
-  extension class reproduces it, so it isn't specific to Current Native. Normal editor sessions, fresh or not, and game runs
-  are unaffected. Tracked for a debug-build investigation.
+- **Crash on exit after a project's first scan (upstream bug, worked around).** On Godot 4.5.1, 4.6.2 and 4.7.1, if
+  a GDExtension that registers any class is discovered during a project's first scan (for example the first
+  `godot --headless --import` in CI), Godot crashes with signal 11 while shutting down. The import itself has
+  finished. Isolation:
+  - an extension that registers nothing exits cleanly;
+  - one empty `Node2D` subclass is enough to crash;
+  - the godot-cpp `4.5` branch head behaves the same as the `godot-4.5-stable` tag;
+  - `reloadable = false` makes no difference;
+  - later runs, and any project where the extension is already known, exit cleanly.
+
+  **Workaround:** run `native/tools/prepare_project.sh <project>` before the first import. It lists the project's
+  extensions in `.godot/extension_list.cfg`, so Godot loads them at startup, and the import exits with 0. Normal
+  editor use and exported games were never affected.
 
 ## License
 

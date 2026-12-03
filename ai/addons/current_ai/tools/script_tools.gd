@@ -7,6 +7,7 @@ extends RefCounted
 ##  * the editor's in-memory copy is updated too, so nothing silently reverts.
 
 const Paths := preload("res://addons/current_ai/core/paths.gd")
+const CS_NOTE := "C# is not compile-checked by Current AI: the files are written as given. Build the project with the Godot .NET editor or `dotnet build` to find C# errors. Only GDScript is checked."
 const TEXT_EXT: PackedStringArray = ["gd", "gdshader", "gdshaderinc", "cs", "json", "txt", "md", "cfg", "csv"]
 
 var ctx
@@ -54,7 +55,7 @@ func tools() -> Array[Dictionary]:
 		},
 		{
 			"name": "script_check",
-			"description": "Compile-check GDScript without saving: give `path` to check a file, or `content` (+ optional `path` for context) to check code. Returns errors with line numbers.",
+			"description": "Compile-check GDScript without saving (GDScript only; C# is not checked): give `path` to check a file, or `content` (+ optional `path` for context) to check code. Returns errors with line numbers.",
 			"inputSchema": {"type": "object", "properties": {
 				"path": {"type": "string"}, "content": {"type": "string"}},
 				"additionalProperties": false},
@@ -122,6 +123,8 @@ func script_write(args: Dictionary) -> Dictionary:
 func script_check(args: Dictionary) -> Dictionary:
 	var path := ""
 	if args.has("path"):
+		if String(args.path).get_extension() == "cs":
+			return {"error": CS_NOTE}
 		var sp := Paths.sanitize(args.path, ["gd"] as PackedStringArray)
 		if not sp.ok:
 			return {"error": sp.error}
@@ -190,7 +193,11 @@ func _write(path: String, text: String, allow_errors: bool, tool_name: String) -
 	if back != text:
 		return {"error": "wrote %s but reading it back gave different content" % path}
 	ctx.journal.record(tool_name, ("modified " if existed else "created ") + path)
-	return {"path": path, "sha": text.sha256_text(), "created": not existed, "line_count": text.count("\n") + 1}
+	var out := {"path": path, "sha": text.sha256_text(), "created": not existed, "line_count": text.count("\n") + 1,
+		"compile_checked": path.get_extension() == "gd"}
+	if path.get_extension() == "cs":
+		out["note"] = CS_NOTE
+	return out
 
 
 func _current_text(path: String) -> String:

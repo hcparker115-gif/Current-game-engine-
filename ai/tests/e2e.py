@@ -194,8 +194,12 @@ func _physics_process(delta: float) -> void:
 \tmove_and_slide()
 """
 r = call("script_write", path="res://player.gd", content=good)
-check("valid script written", not r["_isError"], r)
+check("valid script written", not r["_isError"] and r.get("compile_checked") is True, r)
 sha = r.get("sha")
+r = call("script_write", path="res://Hello.cs", content="public partial class Hello : Godot.Node { }\n")
+check("C# written but marked not compile-checked", not r["_isError"] and r.get("compile_checked") is False and "C#" in r.get("note", ""), r)
+r = call("script_check", path="res://Hello.cs")
+check("script_check refuses C# with a clear reason", r["_isError"] and "not compile-checked" in r["error"], r)
 r = call("script_write", path="res://player.gd", content=good + "\n")
 check("overwrite without sha refused", r["_isError"] and "sha" in r["error"], r)
 rd = call("script_read", path="res://player.gd")
@@ -266,7 +270,8 @@ if r.get("runtime_connected"):
     if imgs:
         import base64
         open(os.path.join(os.path.dirname(__file__), "last_screenshot.png"), "wb").write(base64.b64decode(imgs[0]["data"]))
-    if os.environ.get("DISPLAY"):
+    # Windows and macOS always have a display; Linux has one when DISPLAY is set (e.g. Xvfb).
+    if os.environ.get("DISPLAY") or sys.platform in ("win32", "darwin"):
         check("screenshot returns a PNG of the live game", len(imgs) == 1 and imgs[0]["mimeType"] == "image/png", ss)
     else:
         check("headless screenshot gives a clear reason", ss["_isError"] and "headless" in ss["error"], ss)

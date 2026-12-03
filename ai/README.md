@@ -49,9 +49,15 @@ claude mcp add --transport http the-current http://127.0.0.1:7820/mcp --header "
 Any MCP client that speaks Streamable HTTP with a bearer header works. The token and URL are also written to
 `.godot/editor/current_ai_connection.json`, which is git-ignored by default.
 
+## C#
+
+C# files can be read and written, but Current AI does not compile-check them. Write results say
+`"compile_checked": false` with a note, and `script_check` refuses `.cs` files. Build with the Godot .NET editor or
+`dotnet build` to find C# errors. GDScript is checked before anything is saved.
+
 ## Tests
 
-`tests/run_e2e.sh` starts a headless editor on `test_project/` and runs 66 end-to-end checks over real MCP:
+`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 68 end-to-end checks over real MCP:
 security, protocol, API grounding, atomic edits, undo, scripts, and a full play-test loop. The play-test loop
 launches the game, checks live physics, injects a jump, reads game logs and takes a screenshot.
 
