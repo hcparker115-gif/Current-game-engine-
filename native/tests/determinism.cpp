@@ -8,6 +8,9 @@
 //   determinism                      print the checksums
 //   determinism --check FILE         compare with FILE (exit 1 on any difference)
 //
+// The battle also runs with the per-agent work split across threads and in
+// reversed chunk order; both must match the serial run exactly.
+//
 // The expected file, tests/determinism_expected.txt, was recorded on Linux x86-64;
 // CI compares Linux, Windows (MSVC), macOS (Apple clang, arm64) and WebAssembly to it.
 #include "crowd.h"
@@ -19,6 +22,9 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#ifndef __EMSCRIPTEN__
+#include <thread>
+#endif
 
 using namespace current;
 
@@ -37,8 +43,27 @@ uint32_t mix(uint32_t x) {
 
 float unit(uint32_t a, uint32_t b) { return float(mix(a * 0x9e3779b9u ^ b) & 0xffffff) / float(0x1000000); }
 
-std::string run() {
+// How the crowd's per-agent work is scheduled. Results must not depend on it.
+enum class Mode { Serial, Reversed, Threads };
+
+Crowd::ParallelFor scheduler(Mode m) {
+	if (m == Mode::Reversed)  // every chunk, last first: catches order dependence
+		return [](int n, const std::function<void(int)> &fn) { for (int i = n - 1; i >= 0; i--) fn(i); };
+#ifndef __EMSCRIPTEN__
+	if (m == Mode::Threads)
+		return [](int n, const std::function<void(int)> &fn) {
+			std::vector<std::thread> ts;  // four workers, chunks dealt round-robin
+			for (int w = 0; w < 4; w++)
+				ts.emplace_back([&, w] { for (int i = w; i < n; i += 4) fn(i); });
+			for (auto &t : ts) t.join();
+		};
+#endif
+	return nullptr;
+}
+
+std::string run(Mode mode) {
 	Crowd c;
+	c.set_parallel(scheduler(mode));
 	c.seed(20261203);
 	GridField &g = c.grid();
 	g.resize(W, H, T);
@@ -173,7 +198,19 @@ std::string run() {
 } // namespace
 
 int main(int argc, char **argv) {
-	const std::string got = run();
+	const std::string got = run(Mode::Serial);
+	// Threaded stepping must give the same battle as serial stepping.
+	for (Mode m : {Mode::Reversed, Mode::Threads}) {
+#ifdef __EMSCRIPTEN__
+		if (m == Mode::Threads) continue;
+#endif
+		const std::string other = run(m);
+		if (other != got) {
+			std::printf("determinism: %s scheduling DIFFERS from serial\n--- serial\n%s--- %s\n%s",
+				m == Mode::Reversed ? "reversed" : "threaded", got.c_str(), m == Mode::Reversed ? "reversed" : "threaded", other.c_str());
+			return 1;
+		}
+	}
 	if (argc >= 3 && std::strcmp(argv[1], "--check") == 0) {
 		std::ifstream f(argv[2]);
 		std::stringstream want;

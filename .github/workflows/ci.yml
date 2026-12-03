@@ -59,7 +59,7 @@ jobs:
               em++ -O2 -std=c++17 -ffp-contract=off -Isrc/core -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 $SRC -o determinism.js
               node determinism.js --check tests/determinism_expected.txt ;;
             *)
-              c++ -O2 -std=c++17 -ffp-contract=off -Isrc/core $SRC -o determinism
+              c++ -O2 -std=c++17 -ffp-contract=off -pthread -Isrc/core $SRC -o determinism
               ./determinism --check tests/determinism_expected.txt ;;
           esac
 
