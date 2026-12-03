@@ -1,0 +1,246 @@
+## Fracture Line: every number in the game (weapons, gear, enemies, levels,
+## waves) and the player's progress through the campaign. No nodes.
+class_name FLCampaign
+extends RefCounted
+
+const SAVE_VERSION := 1
+
+## The gear ladder. Each weapon must be bought in order: owning one unlocks the next.
+## dmg is per bullet (per pellet for the Breacher); rate is shots per second.
+const WEAPONS := [
+	{"id": "revolver", "name": "Service revolver", "cost": 0, "dmg": 42.0, "rate": 2.6, "mag": 6, "reserve": -1,
+		"reload": 1.5, "spread": 0.25, "auto": false, "pellets": 1, "head": 2.5, "kick": 3.2,
+		"desc": "Six rounds and a Sentinel's patience. Every cadet starts here."},
+	{"id": "breacher", "name": "Breacher shotgun", "cost": 700, "dmg": 15.0, "rate": 1.3, "mag": 6, "reserve": 36,
+		"reload": 0.45, "per_shell": true, "spread": 5.5, "auto": false, "pellets": 9, "head": 1.5, "kick": 5.0,
+		"desc": "Blue Guard door-kicker. Nine pellets; point-blank it stops anything."},
+	{"id": "storm", "name": "Storm SMG", "cost": 1600, "dmg": 15.0, "rate": 13.0, "mag": 36, "reserve": 288,
+		"reload": 1.7, "spread": 2.0, "auto": true, "pellets": 1, "head": 1.8, "kick": 0.8,
+		"desc": "Storm company issue. Sprays, but it never stops."},
+	{"id": "rifle", "name": "Line rifle", "cost": 3200, "dmg": 30.0, "rate": 8.5, "mag": 30, "reserve": 240,
+		"reload": 2.0, "spread": 0.8, "auto": true, "pellets": 1, "head": 2.2, "kick": 1.1,
+		"desc": "The backbone of a Sentinel line. Accurate at any range."},
+	{"id": "lance", "name": "Beacon lance", "cost": 5000, "dmg": 140.0, "rate": 1.5, "mag": 8, "reserve": 48,
+		"reload": 2.2, "spread": 0.0, "auto": false, "pellets": 1, "head": 1.5, "kick": 4.0, "pierce": true,
+		"desc": "A hard-light beam that goes through everything in a line."},
+	{"id": "minigun", "name": "Chorus minigun", "cost": 9000, "dmg": 22.0, "rate": 24.0, "mag": 300, "reserve": 600,
+		"reload": 4.0, "spread": 2.6, "auto": true, "pellets": 1, "head": 1.6, "kick": 0.5, "spin": 0.65, "slow": 0.7,
+		"desc": "Six barrels singing at once. Spins up, slows you down, and ends arguments."},
+]
+const MAX_TIER := 3   # Mk II, III, IV
+
+const GEAR := [
+	{"id": "plating", "name": "Hard-light plating", "max": 4, "cost": 600, "desc": "+25 max health per level."},
+	{"id": "capacitor", "name": "Pulse capacitor", "max": 2, "cost": 900, "desc": "Your hard-light pulse recharges 25% faster per level."},
+	{"id": "satchel", "name": "Ammo satchel", "max": 2, "cost": 800, "desc": "+50% reserve ammo per level."},
+	{"id": "medic", "name": "Field medic kit", "max": 2, "cost": 1000, "desc": "Health comes back twice as fast, and sooner."},
+]
+
+const ENEMIES := {
+	"broodling": {"name": "Broodling", "hp": 25.0, "speed": 7.2, "dmg": 6.0, "reach": 1.3, "size": 0.55, "glass": 10,
+		"color": Color("7a5aa0")},
+	"grunt": {"name": "Grunt", "hp": 75.0, "speed": 4.3, "dmg": 10.0, "reach": 1.7, "size": 1.0, "glass": 20,
+		"color": Color("5b3a7a")},
+	"runner": {"name": "Runner", "hp": 45.0, "speed": 8.6, "dmg": 8.0, "reach": 1.6, "size": 0.85, "glass": 25,
+		"color": Color("8f4dd6")},
+	"spitter": {"name": "Spitter", "hp": 60.0, "speed": 3.6, "dmg": 10.0, "reach": 16.0, "size": 0.95, "glass": 35,
+		"color": Color("b36cff"), "ranged": true},
+	"bulwark": {"name": "Bulwark", "hp": 480.0, "speed": 2.7, "dmg": 28.0, "reach": 2.1, "size": 1.7, "glass": 90,
+		"color": Color("3a2450")},
+	"apex": {"name": "The Apex", "hp": 7000.0, "speed": 5.2, "dmg": 40.0, "reach": 3.2, "size": 3.0, "glass": 1500,
+		"color": Color("2a1440"), "boss": true},
+}
+
+## Four arenas. `mix` is the share of each enemy type in a wave's budget.
+const LEVELS := [
+	{"id": "yard", "name": "Cinder Yard", "waves": 5, "sky": Color("1a1024"), "fog": Color("2a1636"), "lamp": Color("ffb860"),
+		"blurb": "A rail yard on the edge of the district. The first fracture opened under the signal box.",
+		"mix": {"broodling": 0.45, "grunt": 0.4, "runner": 0.15}},
+	{"id": "docks", "name": "Glasswater Docks", "waves": 5, "sky": Color("0c1624"), "fog": Color("16283a"), "lamp": Color("9fd0ff"),
+		"blurb": "The piers where the Glasswater ferries tie up. The Hive is coming up out of the water.",
+		"mix": {"broodling": 0.3, "grunt": 0.35, "runner": 0.2, "spitter": 0.15}},
+	{"id": "foundry", "name": "The Foundry", "waves": 5, "sky": Color("1c0e0a"), "fog": Color("2e1812"), "lamp": Color("ff8a40"),
+		"blurb": "Shardworks foundry. The fracture under the floor has stopped giving glass and started giving Hive.",
+		"mix": {"broodling": 0.25, "grunt": 0.3, "runner": 0.2, "spitter": 0.15, "bulwark": 0.1}},
+	{"id": "heart", "name": "Fracture Heart", "waves": 6, "sky": Color("12061e"), "fog": Color("26103a"), "lamp": Color("b36cff"),
+		"blurb": "Where every fracture in the city meets. Seal it, and the Hive has nowhere to come from.",
+		"mix": {"broodling": 0.25, "grunt": 0.25, "runner": 0.2, "spitter": 0.15, "bulwark": 0.15}, "boss_wave": 6},
+]
+
+const DIFFICULTY := {
+	"recruit": {"name": "Recruit", "hp": 0.75, "dmg": 0.6, "count": 0.8},
+	"sentinel": {"name": "Sentinel", "hp": 1.0, "dmg": 1.0, "count": 1.0},
+	"veteran": {"name": "Veteran", "hp": 1.35, "dmg": 1.5, "count": 1.25},
+}
+
+# --- progress (saved) ---
+var glass := 0
+var unlocked_level := 0          # highest level index you can start
+var owned := {"revolver": 0}     # weapon id -> tier (0 = base)
+var gear := {}                   # gear id -> level
+var best := {}                   # level id -> best wave reached
+var completed := {}              # level id -> true
+var kills := 0
+var play_time := 0.0
+
+
+static func weapon(id: String) -> Dictionary:
+	for w in WEAPONS:
+		if w.id == id:
+			return w
+	return {}
+
+
+static func weapon_index(id: String) -> int:
+	for i in WEAPONS.size():
+		if WEAPONS[i].id == id:
+			return i
+	return -1
+
+
+## A weapon's numbers at its current tier: Mk II, III, IV each add 25% damage,
+## 20% magazine and take 10% off the reload.
+func stats(id: String) -> Dictionary:
+	var w: Dictionary = weapon(id).duplicate()
+	var t: int = owned.get(id, 0)
+	w.tier = t
+	w.dmg = float(w.dmg) * (1.0 + 0.25 * t)
+	w.mag = int(round(float(w.mag) * (1.0 + 0.2 * t)))
+	w.reload = float(w.reload) * (1.0 - 0.1 * t)
+	if int(w.reserve) > 0:
+		w.reserve = int(float(w.reserve) * (1.0 + 0.2 * t) * (1.0 + 0.5 * gear.get("satchel", 0)))
+	return w
+
+
+static func tier_name(t: int) -> String:
+	return ["Mk I", "Mk II", "Mk III", "Mk IV"][clampi(t, 0, 3)]
+
+
+func buy_cost(id: String) -> int:
+	return int(weapon(id).cost)
+
+
+func upgrade_cost(id: String) -> int:
+	var base: int = maxi(int(weapon(id).cost), 400)
+	return int(base * 0.6 * (owned.get(id, 0) + 1))
+
+
+func can_buy(id: String) -> bool:
+	var i := weapon_index(id)
+	return not owned.has(id) and i > 0 and owned.has(WEAPONS[i - 1].id) and glass >= buy_cost(id)
+
+
+func next_weapon() -> String:
+	for w in WEAPONS:
+		if not owned.has(w.id):
+			return w.id
+	return ""
+
+
+func buy(id: String) -> bool:
+	if not can_buy(id):
+		return false
+	glass -= buy_cost(id)
+	owned[id] = 0
+	return true
+
+
+func upgrade(id: String) -> bool:
+	if not owned.has(id) or owned[id] >= MAX_TIER or glass < upgrade_cost(id):
+		return false
+	glass -= upgrade_cost(id)
+	owned[id] += 1
+	return true
+
+
+static func gear_def(id: String) -> Dictionary:
+	for g in GEAR:
+		if g.id == id:
+			return g
+	return {}
+
+
+func gear_cost(id: String) -> int:
+	return int(gear_def(id).cost) * int(pow(2, gear.get(id, 0)))
+
+
+func buy_gear(id: String) -> bool:
+	var g := gear_def(id)
+	if gear.get(id, 0) >= int(g.max) or glass < gear_cost(id):
+		return false
+	glass -= gear_cost(id)
+	gear[id] = gear.get(id, 0) + 1
+	return true
+
+
+func max_health() -> float:
+	return 100.0 + 25.0 * gear.get("plating", 0)
+
+
+func pulse_cooldown() -> float:
+	return 18.0 * pow(0.75, gear.get("capacitor", 0))
+
+
+## The enemies in one wave, in spawn order. Deterministic for a given seed.
+static func wave_plan(level: int, wave: int, difficulty: String, seed_value: int) -> Array[String]:
+	var L: Dictionary = LEVELS[level]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value + level * 1000 + wave
+	var budget := (6.0 + 6.0 * wave) * (1.0 + 0.45 * level) * float(DIFFICULTY[difficulty].count)
+	var out: Array[String] = []
+	var weights: Dictionary = L.mix
+	var cost := {"broodling": 0.5, "grunt": 1.0, "runner": 1.0, "spitter": 1.5, "bulwark": 4.0}
+	var spent := 0.0
+	while spent < budget:
+		var r := rng.randf()
+		var pick := "grunt"
+		for k in weights:
+			r -= float(weights[k])
+			if r <= 0.0:
+				pick = k
+				break
+		# bulwarks and spitters only from the third wave; runners from the second
+		if (pick == "bulwark" or pick == "spitter") and wave < 3:
+			pick = "grunt"
+		if pick == "runner" and wave < 2:
+			pick = "broodling"
+		if pick == "broodling":
+			for k in 3:
+				out.append("broodling")
+		else:
+			out.append(pick)
+		spent += float(cost[pick]) * (3.0 if pick == "broodling" else 1.0)
+	if L.has("boss_wave") and wave == int(L.boss_wave):
+		out.insert(mini(6, out.size()), "apex")
+	return out
+
+
+# ------------------------------------------------------------------ save
+
+func to_save() -> Dictionary:
+	return {"glass": glass, "unlocked_level": unlocked_level, "owned": owned.duplicate(), "gear": gear.duplicate(),
+		"best": best.duplicate(), "completed": completed.keys(), "kills": kills, "play_time": play_time}
+
+
+func from_save(d: Dictionary) -> void:
+	glass = int(d.get("glass", 0))
+	unlocked_level = clampi(int(d.get("unlocked_level", 0)), 0, LEVELS.size() - 1)
+	owned = {"revolver": 0}
+	var o: Dictionary = d.get("owned", {})
+	for k in o:
+		if weapon_index(str(k)) >= 0:
+			owned[str(k)] = clampi(int(o[k]), 0, MAX_TIER)
+	gear = {}
+	var g: Dictionary = d.get("gear", {})
+	for k in g:
+		if not gear_def(str(k)).is_empty():
+			gear[str(k)] = clampi(int(g[k]), 0, int(gear_def(str(k)).max))
+	best = {}
+	var b: Dictionary = d.get("best", {})
+	for k in b:
+		best[str(k)] = int(b[k])
+	completed = {}
+	for k in d.get("completed", []):
+		completed[str(k)] = true
+	kills = int(d.get("kills", 0))
+	play_time = float(d.get("play_time", 0.0))
