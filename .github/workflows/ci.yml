@@ -1,0 +1,117 @@
+name: CI
+# Every push: Current Native unit tests and builds for every platform, Current AI
+# end-to-end tests on each supported Godot version and on Windows and macOS.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  EMSDK_VERSION: 4.0.11
+
+jobs:
+  native-tests:
+    name: Native unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install scons
+      - name: Unit tests and benchmark
+        working-directory: native
+        run: ./bootstrap.sh && scons tests -j4
+
+  native-build:
+    name: Native build (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux, os: ubuntu-latest, args: "" }
+          - { platform: windows, os: windows-latest, args: "" }
+          - { platform: macos, os: macos-latest, args: "" }
+          - { platform: web, os: ubuntu-latest, args: "threads=no" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install scons
+      - name: Emscripten
+        if: matrix.platform == 'web'
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
+          "$HOME/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$HOME/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Build
+        shell: bash
+        working-directory: native
+        run: |
+          [ -f "$HOME/emsdk/emsdk_env.sh" ] && source "$HOME/emsdk/emsdk_env.sh"
+          ./bootstrap.sh
+          scons -j4 platform=${{ matrix.platform }} target=template_release ${{ matrix.args }}
+          if [ "${{ matrix.platform }}" != web ]; then
+            scons -j4 platform=${{ matrix.platform }} target=template_debug
+          fi
+          find addons/current_native/bin -maxdepth 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-native-${{ matrix.platform }}
+          path: native/addons/current_native/bin
+
+  ai-e2e:
+    name: Current AI e2e (Godot ${{ matrix.godot }}, Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ["4.5.1", "4.6.2", "4.7.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Virtual display and software OpenGL for the launched game
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Godot ${{ matrix.godot }}
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${{ matrix.godot }}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - run: ai/tests/run_e2e.sh
+      - if: failure()
+        run: tail -100 ai/tests/editor.log
+
+  ai-e2e-desktop:
+    name: Current AI e2e (Godot 4.7.1, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Godot 4.7.1
+        shell: bash
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.7.1-stable
+          if [ "$RUNNER_OS" = Windows ]; then
+            curl -sSL -o godot.zip "$base/Godot_v4.7.1-stable_win64.exe.zip"
+            unzip -q godot.zip -d "$HOME/godot"
+            echo "GODOT=$HOME/godot/Godot_v4.7.1-stable_win64_console.exe" >> "$GITHUB_ENV"
+          else
+            curl -sSL -o godot.zip "$base/Godot_v4.7.1-stable_macos.universal.zip"
+            unzip -q godot.zip -d "$HOME/godot"
+            echo "GODOT=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          fi
+          echo "PYTHON=python" >> "$GITHUB_ENV"
+      - name: End-to-end tests
+        shell: bash
+        run: ai/tests/run_e2e.sh
+      - if: failure()
+        shell: bash
+        run: tail -100 ai/tests/editor.log
