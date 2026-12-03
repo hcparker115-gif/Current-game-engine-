@@ -123,10 +123,28 @@ void CrowdSim::ensure_layer(Layer &layer, const RID &mesh, int needed) {
 	}
 }
 
+// ------------------------------------------------------------------ input limits
+// Every value from script is checked here, so bad input gives an error with a
+// script backtrace and never reaches the core (which assumes sane numbers).
+
+static constexpr int MAX_SIDE = 4096;               // cells per side
+static constexpr int64_t MAX_CELLS = 8 * 1024 * 1024;
+static constexpr int MAX_AGENTS = 250000;
+static constexpr int MAX_KINDS = 1024;
+static constexpr float MAX_COORD = 1.0e7f;          // pixels
+static constexpr float MAX_RADIUS = 1.0e5f;         // pixels
+
+static inline bool fin(float v) { return std::isfinite(v); }
+static inline bool fin(const Vector2 &v) { return std::isfinite(v.x) && std::isfinite(v.y) && std::fabs(v.x) <= MAX_COORD && std::fabs(v.y) <= MAX_COORD; }
+static inline bool radius_ok(float r) { return std::isfinite(r) && r >= 0.0f && r <= MAX_RADIUS; }
+
 // ------------------------------------------------------------------ setup
 
 void CrowdSim::configure(int width, int height, float tile, int64_t seed) {
-	ERR_FAIL_COND_MSG(width <= 0 || height <= 0 || tile <= 0.0f, "CrowdSim.configure: size and tile must be positive");
+	ERR_FAIL_COND_MSG(width <= 0 || height <= 0 || !fin(tile) || tile <= 0.0f, "CrowdSim.configure: size and tile must be positive");
+	ERR_FAIL_COND_MSG(width > MAX_SIDE || height > MAX_SIDE || int64_t(width) * height > MAX_CELLS,
+			vformat("CrowdSim.configure: at most %d cells per side and %d cells in total", MAX_SIDE, MAX_CELLS));
+	ERR_FAIL_COND_MSG(tile > 1024.0f, "CrowdSim.configure: tile must be at most 1024 pixels");
 	crowd_.grid().resize(width, height, tile);
 	crowd_.seed(uint64_t(seed));
 	crowd_.clear();
@@ -147,6 +165,12 @@ void CrowdSim::set_walls(const PackedInt64Array &handles) {
 }
 
 void CrowdSim::set_goal(const PackedInt32Array &cells, const Rect2 &rect) {
+	ERR_FAIL_COND_MSG(!fin(rect.position) || !fin(rect.size) || rect.size.x < 0.0f || rect.size.y < 0.0f,
+			"CrowdSim.set_goal: rect must be finite with a non-negative size");
+	const int64_t n = int64_t(crowd_.grid().width()) * crowd_.grid().height();
+	for (int64_t i = 0; i < cells.size(); i++) {
+		ERR_FAIL_COND_MSG(cells[i] < 0 || cells[i] >= n, vformat("CrowdSim.set_goal: cell %d is outside the %d-cell grid", cells[i], n));
+	}
 	std::vector<int32_t> c(cells.ptr(), cells.ptr() + cells.size());
 	crowd_.grid().set_goal(c);
 	crowd_.set_goal_rect({rect.position.x, rect.position.y}, {rect.size.x, rect.size.y});
@@ -165,6 +189,7 @@ PackedInt32Array CrowdSim::get_field() const {
 }
 
 int CrowdSim::add_kind(const Dictionary &def) {
+	ERR_FAIL_COND_V_MSG(int(body_color_.size()) >= MAX_KINDS, -1, vformat("CrowdSim.add_kind: at most %d kinds", MAX_KINDS));
 	CrowdKind k;
 	k.name = String(def.get("name", "")).utf8().get_data();
 	k.speed = float(def.get("speed", 2.0));
@@ -175,10 +200,16 @@ int CrowdSim::add_kind(const Dictionary &def) {
 	k.aggro_melee = float(def.get("aggro_melee", 4.5));
 	k.aggro_ranged = float(def.get("aggro_ranged", 7.0));
 	k.civ_seek = float(def.get("civ_seek", 3.0));
+	const float tiles[] = { k.speed, k.range, k.hunt_civilians, k.struct_seek, k.aggro_melee, k.aggro_ranged, k.civ_seek };
+	for (float v : tiles) {
+		ERR_FAIL_COND_V_MSG(!fin(v) || v < 0.0f || v > 1000.0f, -1, "CrowdSim.add_kind: speed and ranges must be between 0 and 1000 tiles");
+	}
+	ERR_FAIL_COND_V_MSG(!fin(k.radius) || k.radius <= 0.0f || k.radius > 16.0f, -1, "CrowdSim.add_kind: radius must be above 0 and at most 16 tiles");
 	const Color body = def.get("color", Color(1, 1, 1));
 	body_color_.push_back(body);
 	outline_color_.push_back(def.get("outline", body.lightened(0.45f)));
-	bar_min_hp_.push_back(float(def.get("bar_min_hp", 25.0)));
+	const float bar = float(def.get("bar_min_hp", 25.0));
+	bar_min_hp_.push_back(std::isnan(bar) ? 25.0f : bar);
 	return crowd_.add_kind(k);
 }
 
@@ -196,15 +227,22 @@ void CrowdSim::set_targets(const PackedInt64Array &handles, const PackedByteArra
 		t[i].rect_pos = {rects[i * 4], rects[i * 4 + 1]};
 		t[i].rect_size = {rects[i * 4 + 2], rects[i * 4 + 3]};
 		t[i].radius = radii[i];
+		ERR_FAIL_COND_MSG(!fin(Vector2(rects[i * 4], rects[i * 4 + 1])) || !fin(Vector2(rects[i * 4 + 2], rects[i * 4 + 3])) || !radius_ok(radii[i]),
+				"CrowdSim.set_targets: rects and radii must be finite, radii non-negative");
 	}
 	crowd_.set_targets(t);
 }
 
 void CrowdSim::set_push_zones(const PackedFloat32Array &xyr) {
+	ERR_FAIL_COND_MSG(xyr.size() % 3 != 0, "CrowdSim.set_push_zones: expected x, y, radius triples");
+	for (int64_t i = 0; i < xyr.size(); i += 3) {
+		ERR_FAIL_COND_MSG(!fin(Vector2(xyr[i], xyr[i + 1])) || !radius_ok(xyr[i + 2]), "CrowdSim.set_push_zones: values must be finite, radii non-negative");
+	}
 	crowd_.set_push_zones(std::vector<float>(xyr.ptr(), xyr.ptr() + xyr.size()));
 }
 
 int CrowdSim::advance(double delta) {
+	ERR_FAIL_COND_V_MSG(!std::isfinite(delta) || delta < 0.0, 0, "CrowdSim.advance: delta must be finite and non-negative");
 	const uint64_t t0 = Time::get_singleton()->get_ticks_usec();
 	const int steps = crowd_.advance(float(delta));
 	const uint64_t t1 = Time::get_singleton()->get_ticks_usec();
@@ -273,6 +311,10 @@ static inline uint32_t to_id(int64_t id) { return (id < 0 || id > 0xffffffffll) 
 
 int64_t CrowdSim::spawn(int kind, const Vector2 &pos, float hp, float damage, float rate, bool frenzied) {
 	ERR_FAIL_INDEX_V_MSG(kind, int(body_color_.size()), -1, "CrowdSim.spawn: unknown kind (add_kind first)");
+	ERR_FAIL_COND_V_MSG(!fin(pos), -1, "CrowdSim.spawn: position must be finite");
+	ERR_FAIL_COND_V_MSG(!fin(hp) || hp <= 0.0f || !fin(damage) || damage < 0.0f || !fin(rate) || rate <= 0.0f, -1,
+			"CrowdSim.spawn: hp and rate must be positive, damage non-negative, all finite");
+	ERR_FAIL_COND_V_MSG(int(crowd_.count()) >= MAX_AGENTS, -1, vformat("CrowdSim.spawn: at most %d agents", MAX_AGENTS));
 	const uint32_t id = crowd_.spawn(kind, {pos.x, pos.y}, hp, damage, rate, frenzied);
 	return id == Crowd::INVALID ? -1 : int64_t(id);
 }
@@ -289,11 +331,13 @@ Vector2 CrowdSim::get_agent_position(int64_t id) const {
 float CrowdSim::get_agent_radius(int64_t id) const { return crowd_.radius_px(to_id(id)); }
 
 int64_t CrowdSim::nearest(const Vector2 &p, float r) {
+	ERR_FAIL_COND_V_MSG(!fin(p) || !radius_ok(r), -1, "CrowdSim.nearest: position and radius must be finite, radius non-negative");
 	const uint32_t id = crowd_.nearest({p.x, p.y}, r);
 	return id == Crowd::INVALID ? -1 : int64_t(id);
 }
 
 PackedInt64Array CrowdSim::query_radius(const Vector2 &p, float r) {
+	ERR_FAIL_COND_V_MSG(!fin(p) || !radius_ok(r), PackedInt64Array(), "CrowdSim.query_radius: position and radius must be finite, radius non-negative");
 	crowd_.query_radius({p.x, p.y}, r, ids_scratch_);
 	PackedInt64Array out;
 	out.resize(ids_scratch_.size());
@@ -302,6 +346,12 @@ PackedInt64Array CrowdSim::query_radius(const Vector2 &p, float r) {
 }
 
 Dictionary CrowdSim::query_segment(const Vector2 &a, const Vector2 &b, float extra, int max_hits) {
+	if (!fin(a) || !fin(b) || !radius_ok(extra)) {
+		Dictionary empty;
+		empty["ids"] = PackedInt64Array();
+		empty["pos"] = PackedVector2Array();
+		ERR_FAIL_V_MSG(empty, "CrowdSim.query_segment: points and extra must be finite, extra non-negative");
+	}
 	crowd_.query_segment({a.x, a.y}, {b.x, b.y}, extra, max_hits, hits_scratch_);
 	PackedInt64Array ids;
 	PackedVector2Array pos;
@@ -326,10 +376,30 @@ PackedVector2Array CrowdSim::get_positions() const {
 	return out;
 }
 
-void CrowdSim::damage(int64_t id, float amount) { crowd_.damage(to_id(id), amount); }
-int CrowdSim::damage_radius(const Vector2 &p, float r, float amount) { return crowd_.damage_radius({p.x, p.y}, r, amount); }
-void CrowdSim::push_radius(const Vector2 &p, float r, float dist) { crowd_.push_radius({p.x, p.y}, r, dist); }
-void CrowdSim::slow_radius(const Vector2 &p, float r, float seconds) { crowd_.slow_radius({p.x, p.y}, r, seconds); }
+void CrowdSim::damage(int64_t id, float amount) {
+	ERR_FAIL_COND_MSG(!fin(amount), "CrowdSim.damage: amount must be finite");
+	crowd_.damage(to_id(id), amount);
+}
+
+int CrowdSim::damage_radius(const Vector2 &p, float r, float amount) {
+	ERR_FAIL_COND_V_MSG(!fin(p) || !radius_ok(r) || !fin(amount), 0, "CrowdSim.damage_radius: values must be finite, radius non-negative");
+	return crowd_.damage_radius({p.x, p.y}, r, amount);
+}
+
+void CrowdSim::push_radius(const Vector2 &p, float r, float dist) {
+	ERR_FAIL_COND_MSG(!fin(p) || !radius_ok(r) || !fin(dist) || std::fabs(dist) > MAX_RADIUS, "CrowdSim.push_radius: values must be finite, radius non-negative");
+	crowd_.push_radius({p.x, p.y}, r, dist);
+}
+
+void CrowdSim::slow_radius(const Vector2 &p, float r, float seconds) {
+	ERR_FAIL_COND_MSG(!fin(p) || !radius_ok(r) || !fin(seconds) || seconds < 0.0f, "CrowdSim.slow_radius: values must be finite and non-negative");
+	crowd_.slow_radius({p.x, p.y}, r, seconds);
+}
+
+void CrowdSim::set_max_steps(int n) {
+	ERR_FAIL_COND_MSG(n < 1 || n > 1024, "CrowdSim.max_steps: must be between 1 and 1024");
+	crowd_.set_max_steps(n);
+}
 
 void CrowdSim::set_frozen(bool f) {
 	frozen_ = f;
@@ -337,6 +407,7 @@ void CrowdSim::set_frozen(bool f) {
 }
 
 void CrowdSim::set_recycle_rect(const Rect2 &r) {
+	ERR_FAIL_COND_MSG(!fin(r.position) || !fin(r.size), "CrowdSim.set_recycle_rect: rect must be finite");
 	recycle_rect_ = r;
 	crowd_.set_recycle(r.size.x > 0.0f && r.size.y > 0.0f, {r.position.x, r.position.y}, {r.size.x, r.size.y});
 }

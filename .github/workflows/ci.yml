@@ -103,6 +103,38 @@ jobs:
           name: current-native-${{ matrix.platform }}
           path: native/addons/current_native/bin
 
+  native-fuzz:
+    name: Binding fuzz (Godot ${{ matrix.godot }})
+    # 16,000 hostile calls per seed: bad input must give an error, never a crash.
+    needs: native-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ["4.5.1", "4.6.2", "4.7.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: current-native-linux
+          path: native/addons/current_native/bin
+      - name: Godot ${{ matrix.godot }}
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${{ matrix.godot }}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Fuzz
+        run: |
+          P=native/tests/fuzz
+          cp -R native/addons "$P/addons"
+          native/tools/prepare_project.sh "$P"
+          "$GODOT" --headless --import --path "$P" > /dev/null 2>&1
+          for seed in 1 2 3; do
+            timeout 600 "$GODOT" --headless --path "$P" -s fuzz.gd -- --rounds=4000 --seed=$seed > fuzz.log 2>&1 || { tail -40 fuzz.log; exit 1; }
+            grep "FUZZ OK" fuzz.log
+          done
+
   ai-e2e:
     name: Current AI e2e (Godot ${{ matrix.godot }}, Linux)
     runs-on: ubuntu-latest

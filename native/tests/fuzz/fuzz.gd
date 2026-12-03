@@ -1,0 +1,158 @@
+# Binding fuzz test for Current Native.
+#
+# Calls every method of every Current Native class thousands of times with
+# hostile arguments (wrong types, wrong array sizes, NaN, infinities, huge and
+# negative numbers) in random order. Bad input must produce an engine error,
+# never a crash. Prints "FUZZ OK" and exits 0 when it survives.
+#
+#   godot --headless --path native/tests/fuzz -s fuzz.gd [-- --rounds=N --seed=S]
+extends SceneTree
+
+const CLASSES := ["CrowdSim"]
+# Methods that legitimately take a long time with a large state are still called,
+# just with bounded sizes; nothing is skipped.
+var rng := RandomNumberGenerator.new()
+var calls := 0
+
+
+func _init() -> void:
+	var rounds := 4000
+	var fuzz_seed := 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--rounds="):
+			rounds = int(a.substr(9))
+		elif a.begins_with("--seed="):
+			fuzz_seed = int(a.substr(7))
+	rng.seed = fuzz_seed
+	for cls in CLASSES:
+		if not ClassDB.class_exists(cls):
+			printerr("FUZZ FAIL: class %s is not registered (did the extension load?)" % cls)
+			quit(2)
+			return
+		var methods: Array = []
+		for m in ClassDB.class_get_method_list(cls, true):
+			if not String(m.name).begins_with("_"):
+				methods.append(m)
+		printerr("fuzzing %s: %d methods, %d rounds, seed %d" % [cls, methods.size(), rounds, fuzz_seed])
+		for life in 4:
+			var obj: Object = ClassDB.instantiate(cls)
+			if obj is Node:
+				root.add_child(obj)   # rendering paths only run inside the tree
+			_setup(obj, life)
+			for r in rounds:
+				var m: Dictionary = methods[rng.randi() % methods.size()]
+				var args: Array = []
+				var n: int = m.args.size()
+				# Sometimes the wrong number of arguments, too.
+				if rng.randf() < 0.05:
+					n = maxi(0, n + rng.randi_range(-1, 1))
+				for i in n:
+					var t: int = m.args[i].type if i < m.args.size() else TYPE_NIL
+					args.append(_value(t))
+				obj.callv(m.name, args)
+				calls += 1
+			if obj is Node:
+				obj.queue_free()
+			else:
+				obj.free()
+			await process_frame
+	printerr("FUZZ OK: %d calls survived" % calls)
+	quit(0)
+
+
+## A plausible world first, so deep code paths are reached, not just input checks.
+func _setup(o: Object, life: int) -> void:
+	if not o.has_method("configure"):
+		return
+	var w := 24 + life * 8
+	var h := 16 + life * 4
+	o.configure(w, h, 8.0, life + 1)
+	o.add_kind({"name": "a", "speed": 2.0, "radius": 0.3})
+	o.add_kind({"name": "b", "speed": 4.0, "radius": 0.25, "range": 3.0})
+	var goal := PackedInt32Array([w * (h / 2) + w - 2])
+	o.set_goal(goal, Rect2((w - 2) * 8, (h / 2) * 8, 8, 8))
+	o.rebuild_field()
+	for i in 200:
+		o.spawn(i % 2, Vector2(rng.randf() * w * 8, rng.randf() * h * 8), 10.0, 2.0, 0.5, i % 7 == 0)
+
+
+func _num() -> float:
+	match rng.randi() % 12:
+		0: return NAN
+		1: return INF
+		2: return -INF
+		3: return 0.0
+		4: return -1.0
+		5: return 1e30
+		6: return -1e30
+		7: return float(rng.randi_range(-5, 5))
+		_: return rng.randf_range(-50.0, 300.0)
+
+
+func _int() -> int:
+	match rng.randi() % 10:
+		0: return -1
+		1: return 0
+		2: return 0x7fffffffffffffff
+		3: return -0x7fffffffffffffff
+		4: return 0xffffffff
+		5: return rng.randi_range(1 << 20, 1 << 30)   # absurd sizes must be refused, not allocated
+		_: return rng.randi_range(-3, 400)
+
+
+func _array_len() -> int:
+	match rng.randi() % 6:
+		0: return 0
+		1: return 1
+		2: return rng.randi_range(2, 64)
+		_: return rng.randi_range(0, 4096)
+
+
+func _value(t: int) -> Variant:
+	# One call in eight gets a value of the wrong type entirely.
+	if rng.randf() < 0.125:
+		t = [TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_VECTOR2, TYPE_DICTIONARY, TYPE_ARRAY, TYPE_OBJECT][rng.randi() % 9]
+	match t:
+		TYPE_NIL: return null
+		TYPE_BOOL: return rng.randf() < 0.5
+		TYPE_INT: return _int()
+		TYPE_FLOAT: return _num()
+		TYPE_STRING: return ["", "x", "\u0000", "🙂".repeat(50)][rng.randi() % 4]
+		TYPE_VECTOR2: return Vector2(_num(), _num())
+		TYPE_RECT2: return Rect2(_num(), _num(), _num(), _num())
+		TYPE_COLOR: return Color(_num(), _num(), _num(), _num())
+		TYPE_DICTIONARY:
+			var d := {}
+			for k in ["name", "speed", "radius", "range", "hunt_civilians", "struct_seek", "aggro_melee", "aggro_ranged", "civ_seek", "color", "outline", "bar_min_hp"]:
+				if rng.randf() < 0.5:
+					d[k] = [_num(), _int(), "s", null, Color.RED][rng.randi() % 5]
+			return d
+		TYPE_ARRAY: return [_num(), null, "x"]
+		TYPE_OBJECT: return null if rng.randf() < 0.5 else root
+		TYPE_PACKED_BYTE_ARRAY:
+			var a := PackedByteArray()
+			a.resize(_array_len())
+			for i in a.size():
+				a[i] = rng.randi() % 256
+			return a
+		TYPE_PACKED_INT32_ARRAY:
+			var a := PackedInt32Array()
+			for i in _array_len():
+				a.append(_int() & 0xffffffff if rng.randf() < 0.3 else rng.randi_range(-10, 5000))
+			return a
+		TYPE_PACKED_INT64_ARRAY:
+			var a := PackedInt64Array()
+			for i in _array_len():
+				a.append(_int())
+			return a
+		TYPE_PACKED_FLOAT32_ARRAY:
+			var a := PackedFloat32Array()
+			for i in _array_len():
+				a.append(_num())
+			return a
+		TYPE_PACKED_VECTOR2_ARRAY:
+			var a := PackedVector2Array()
+			for i in _array_len():
+				a.append(Vector2(_num(), _num()))
+			return a
+	return null

@@ -62,7 +62,7 @@ public:
 	godot::Rect2 get_recycle_rect() const { return recycle_rect_; }
 	float get_sim_ms() const { return sim_ms_; }
 	float get_render_ms() const { return render_ms_; }
-	void set_max_steps(int n) { crowd_.set_max_steps(n); }
+	void set_max_steps(int n);
 	int get_max_steps() const { return crowd_.max_steps(); }
 	double get_dropped_seconds() const { return crowd_.dropped_seconds(); }
 	int64_t get_checksum() const { return int64_t(crowd_.checksum()); }
