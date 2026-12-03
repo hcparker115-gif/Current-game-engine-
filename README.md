@@ -6,7 +6,7 @@ fork. It ships as an editor add-on and native GDExtension modules that you drop 
 | Part | Folder | What it is |
 |---|---|---|
 | **Current AI** | [`ai/`](ai/) | Safe, undoable AI control of the live Godot editor over MCP. 19 tools; listens only on this machine and needs a token; every AI change is one Ctrl+Z; checks the AI's code against the running engine's real API; live playtesting with input, screenshots, logs and frame-time percentiles; scripted playtests that save as regression tests. |
-| **Current Kit** | [`kit/`](kit/) | Pure-GDScript add-ons for what every game needs. The first is **SaveFile**: versioned saves with atomic writes, a backup, corrupt-file recovery and migrations. |
+| **Current Kit** | [`kit/`](kit/) | Pure-GDScript add-ons for what every game needs: **SaveFile** (versioned saves with atomic writes, a backup, corrupt-file recovery and migrations) and **behaviour trees** (shareable, deterministic, inspectable while running). |
 | **Current Native** | [`native/`](native/) | Native C++ performance modules. The first is **CrowdSim**: thousands of agents with flow-field pathing, spatial hashing and batched drawing, about 90–100× faster than the same logic in GDScript. |
 
 Game rules stay in GDScript, where the AI tooling can read and edit them. Hot loops move into Current Native,
@@ -28,9 +28,9 @@ cd native && ./bootstrap.sh && scons -j4
 | Suite | Command | Checks |
 |---|---|---|
 | Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 81 |
-| Current Native unit tests | `cd native && scons tests` | 671 |
-| Current Kit (SaveFile) | `GODOT=/path/to/godot kit/tests/run.sh` | 34 |
-| Determinism (one battle, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly |
+| Current Native unit tests | `cd native && scons tests` | 840 |
+| Current Kit (SaveFile, behaviour trees) | `GODOT=/path/to/godot kit/tests/run.sh` | 92 |
+| Determinism (two battles, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly |
 | Binding fuzz (hostile calls to every method) | see [adding a module](docs/adding-a-module.md#4-fuzz-it) | 12,000 calls per Godot version |
 
 All of these run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on

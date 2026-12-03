@@ -9,6 +9,7 @@ to enable.
 | Class | What it does |
 |---|---|
 | [`SaveFile`](addons/current_kit/save/save_file.gd) | A versioned save that survives crashes, corruption and upgrades |
+| [`BTPlayer`](addons/current_kit/bt/bt_player.gd), [`BT`](addons/current_kit/bt/bt.gd) and the `BT*` nodes | Behaviour trees: shareable, saveable, deterministic, inspectable while running |
 
 ## SaveFile
 
@@ -42,6 +43,53 @@ log or a "your save was restored from a backup" notice.
 
 Rules for migrations: never edit one that has shipped; add a new version instead. A version with nothing to
 change needs no step. Test each step on a real save from that version (see `tests/test_save.gd`).
+
+## Behaviour trees
+
+A tree is a `Resource` made of nodes. Build it in code with `BT`, or in the inspector, and save it as a `.tres`.
+A `BTPlayer` child node runs it for its parent:
+
+```gdscript
+var tree := BT.selector([
+    BT.sequence([BT.condition(&"is_hurt"), BT.action(&"retreat")], true),        # reactive: re-checked every tick
+    BT.sequence([BT.condition(&"sees_enemy"), BT.cooldown(BT.action(&"shoot"), 0.4)], true),
+    BT.sequence([BT.action(&"pick_waypoint"), BT.action(&"walk_to_waypoint"), BT.wait(1.0, 2.0)]),
+], true)
+
+var brain := BTPlayer.new()
+brain.tree = tree          # one tree can serve every soldier
+brain.seed = soldier_id    # their random choices differ, and replay exactly
+soldier.add_child(brain)
+```
+
+Actions are methods on the agent that return `BT.SUCCESS`, `BT.FAILURE` or `BT.RUNNING` (or a bool, or nothing
+for success). `BT.run(func(ctx): ...)` and `BT.when(func(ctx): ...)` take a lambda instead.
+
+| Nodes | |
+|---|---|
+| `BTSequence`, `BTSelector` | In order until one fails / succeeds. `reactive` re-checks earlier children every tick and aborts the running one when an earlier child changes its mind. `random_order` shuffles with the agent's seeded RNG |
+| `BTParallel` | Every child each tick, until `success_count` succeed or `failure_count` fail |
+| `BTInverter`, `BTAlways`, `BTRepeat`, `BTCooldown`, `BTTimeLimit` | Decorators |
+| `BTAction`, `BTCondition`, `BTCall` | Call the agent (or a lambda) |
+| `BTWait`, `BTCheck`, `BTSet` | Wait with seeded jitter; compare or write the blackboard |
+
+What it guarantees:
+
+- **Shared trees, separate state.** Nodes are read-only while running; each agent's progress, timers and memory
+  live in its `BTContext`. A thousand soldiers can share one tree resource.
+- **Aborts always clean up.** When a branch is interrupted (a reactive guard, a time limit, `reset()`), every
+  running node below it gets `_exit`, and `BTAction.abort_method` is called on the agent.
+- **Deterministic.** `BTPlayer` ticks in fixed steps of game time (`ticks_per_second`, default 10), and all
+  randomness comes from the agent's seeded RNG. The same game time in different frame sizes gives the same
+  decisions on the same ticks. The tests check this.
+- **Inspectable.** `describe()` prints the tree with each node's last status and tick, with running nodes marked.
+  Current AI can read it from a running game with `game call` on the player's path.
+- **Checked.** `validate()` (also run by `BTPlayer` at start) reports empty composites, decorators without a child,
+  actions without a method, and cycles.
+
+Cost: about 3 µs per node ticked, in GDScript on a 2.1 GHz Xeon. The soldier tree in `tests/bench_bt.gd` ticks
+around ten nodes per agent and costs about 30 µs, so 100 agents at 10 ticks a second use 3% of a core, and 1,000
+use 30%. That suits units, bosses and squads. Crowds of thousands belong in Current Native's `CrowdSim`.
 
 ## Tests
 

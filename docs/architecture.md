@@ -60,6 +60,7 @@ have no native code, so they run wherever Godot exports.
 | Class | Guarantee | How it is held |
 |---|---|---|
 | `SaveFile` | A crash, a corrupt file or a version change never loses a save | Atomic write with backup; unreadable and newer files copied aside; step-by-step migrations. `kit/tests/test_save.gd` on 4.5, 4.6, 4.7 |
+| `BTPlayer`, `BT*` nodes | Behaviour trees: shared trees with per-agent state, clean aborts, the same decisions for the same game time | `kit/tests/test_bt.gd` on 4.5, 4.6, 4.7 |
 
 ## Current Native (`native/`)
 
