@@ -32,6 +32,7 @@ func add(source: String, level: String, message: String, file: String = "", line
 		return
 	_mutex.lock()
 	_seq += 1
+	message = _ANSI.sub(message, "", true)  # terminal colours in Godot's own log lines
 	var e := {"seq": _seq, "time": Time.get_unix_time_from_system(), "source": source, "level": level, "message": message.left(4000)}
 	if file != "":
 		e["file"] = file
@@ -90,3 +91,6 @@ func capture_during(callable: Callable) -> Array[Dictionary]:
 	_check_errors.clear()
 	_mutex.unlock()
 	return errs
+
+
+static var _ANSI := RegEx.create_from_string("\\x1b\\[[0-9;]*[A-Za-z]")

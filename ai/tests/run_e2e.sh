@@ -14,6 +14,12 @@ rm -rf "$P/addons" "$P/.godot"
 cp -R addons "$P/addons"
 printf '[gd_scene format=3]\n\n[node name="Main" type="Node2D"]\n' > "$P/main.tscn"
 rm -f "$P/player.gd" "$P/player.tscn"
+# Leave the runtime autoload out: enabling the plugin must register it on its own.
+"$PY" - "$P/project.godot" <<'PYEOF'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+open(p, "w").write(re.sub(r"\[autoload\]\n\nCurrentAIRuntime=[^\n]*\n\n", "", s))
+PYEOF
 "$G" --headless --import --path "$P" >/dev/null 2>&1
 # The editor runs headless; the game it launches gets a virtual X display (when
 # Xvfb is available) so rendering and screenshots are exercised too.

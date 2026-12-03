@@ -2,3 +2,8 @@ build/
 showcase/.godot/
 __pycache__/
 *.pyc
+demos/*/.godot/
+# Imports Godot writes next to the shared add-ons when a demo project opens them
+/ai/addons/**/*.import
+/kit/addons/**/*.import
+/native/addons/**/*.import

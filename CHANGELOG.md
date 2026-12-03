@@ -6,7 +6,19 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
 
 ## Unreleased
 
-Nothing yet.
+### Added
+
+- **Demo:** [Long Howl](demos/long-howl/), a Sentinel Verse night built entirely through Current AI, with two
+  saved playtests (`tests/playtests/night.json` and `apex.json`).
+
+### Fixed
+
+- **Current AI:** rewriting a script that declares a `class_name` no longer fails its compile check with "hides
+  a global script class" (in `script_write`, `script_edit`, `script_check` and `edit`'s `attach_script`).
+- **Current AI:** `logs` and every other tool reply are valid JSON when the game prints ANSI colour codes or
+  other control characters. Colour codes are stripped from captured lines.
+- **Current AI:** enabling the plugin by editing `project.godot` now registers the `CurrentAIRuntime` autoload
+  too, so `run` can connect to the game.
 
 ## 0.2.0 (2026-12-03)
 

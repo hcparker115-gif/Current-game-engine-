@@ -41,6 +41,11 @@ func _disable_plugin() -> void:
 
 
 func _enter_tree() -> void:
+	# A plugin listed in project.godot by hand (a copied project, CI) is never
+	# "enabled", so _enable_plugin never registers the runtime: do it here too.
+	if not ProjectSettings.has_setting("autoload/" + AUTOLOAD_NAME):
+		add_autoload_singleton(AUTOLOAD_NAME, AUTOLOAD_PATH)
+		print("Current AI: registered the %s autoload so `run` and `game` can reach the game" % AUTOLOAD_NAME)
 	ctx.plugin = self
 	ctx.undo = get_undo_redo()
 	ctx.logs = LogCapture.new()

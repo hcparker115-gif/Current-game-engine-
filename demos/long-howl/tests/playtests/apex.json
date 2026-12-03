@@ -1,0 +1,558 @@
+{
+  "scene": "main",
+  "steps": [
+    {
+      "call": {
+        "args": [
+          7.0
+        ],
+        "method": "restart",
+        "node": "/root/Night"
+      },
+      "label": "night #7"
+    },
+    {
+      "wait": {
+        "ms": 400.0
+      }
+    },
+    {
+      "label": "skip to the Apex",
+      "set": {
+        "node": "/root/Night",
+        "values": {
+          "t": 54.5
+        }
+      }
+    },
+    {
+      "label": "the Apex tears free",
+      "until": {
+        "node": "/root/Night/Apex",
+        "op": "==",
+        "property": "alive",
+        "timeout_ms": 3000.0,
+        "value": true
+      }
+    },
+    {
+      "wait": {
+        "ms": 3000.0
+      }
+    },
+    {
+      "call": {
+        "method": "hiding",
+        "node": "/root/Night"
+      },
+      "label": "hiding (it stalks the fullest house)"
+    },
+    {
+      "label": "Mia stands her ground",
+      "set": {
+        "node": "/root/Night/Mia",
+        "values": {
+          "position": "Vector2(648, 344)"
+        }
+      }
+    },
+    {
+      "label": "the Apex is close",
+      "set": {
+        "node": "/root/Night/Apex",
+        "values": {
+          "goal": "Vector2(648, 230)",
+          "position": "Vector2(648, 230)"
+        }
+      }
+    },
+    {
+      "label": "the tree picks CHARGE: it hits Mia",
+      "until": {
+        "node": "/root/Night",
+        "op": "<",
+        "property": "mia_hp",
+        "timeout_ms": 3000.0,
+        "value": 175.0
+      }
+    },
+    {
+      "screenshot": {
+        "max_width": 1280.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "call": {
+        "method": "lance_nearest",
+        "node": "/root/Night"
+      }
+    },
+    {
+      "wait": {
+        "ms": 320.0
+      }
+    },
+    {
+      "check": {
+        "node": "/root/Night/Apex",
+        "op": "<",
+        "property": "hp",
+        "value": 700.0
+      },
+      "label": "the lance wounds it"
+    },
+    {
+      "label": "the Apex is down",
+      "until": {
+        "node": "/root/Night",
+        "op": "==",
+        "property": "apex_down",
+        "timeout_ms": 1.0,
+        "value": true
+      }
+    },
+    {
+      "check": {
+        "node": "/root/Night",
+        "op": ">",
+        "property": "mia_hp",
+        "value": 0.0
+      },
+      "label": "Mia survives"
+    },
+    {
+      "screenshot": {
+        "max_width": 1280.0
+      }
+    }
+  ]
+}

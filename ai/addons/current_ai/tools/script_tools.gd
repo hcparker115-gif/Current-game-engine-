@@ -142,10 +142,29 @@ func script_check(args: Dictionary) -> Dictionary:
 	return {"ok": errors.is_empty(), "errors": errors}
 
 
+static var _CLASS_NAME := RegEx.create_from_string("(?m)^[ \\t]*class_name[ \\t]+([A-Za-z_]\\w*)")
+
+
+## The source to compile for a check. The check compiles a pathless copy, and a copy
+## whose class_name is already registered to `path` would "hide" that global class and
+## fail, so the statement is blanked (with spaces, keeping lines and columns). Giving
+## the copy the file's path instead would corrupt the editor's cached copy of it.
+static func compilable_source(content: String, path: String) -> String:
+	var m := _CLASS_NAME.search(content)
+	if m == null or path == "":
+		return content
+	for c in ProjectSettings.get_global_class_list():
+		if c["class"] == m.get_string(1):
+			if c["path"] != path:
+				return content  # a real clash with another file: let the compiler say so
+			return content.substr(0, m.get_start()) + " ".repeat(m.get_end() - m.get_start()) + content.substr(m.get_end())
+	return content
+
+
 ## Returns [] if the GDScript compiles, else [{line, message}].
 func check_gdscript(content: String, path: String) -> Array:
 	var gd := GDScript.new()
-	gd.source_code = content
+	gd.source_code = compilable_source(content, path)
 	var result := [OK]
 	var logged: Array[Dictionary] = ctx.logs.capture_during(func():
 		result[0] = gd.reload())

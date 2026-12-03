@@ -6,6 +6,7 @@ extends RefCounted
 
 const PROTOCOL_VERSIONS := ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 const SERVER_NAME := "current_ai"
+const HttpServer := preload("res://addons/current_ai/server/http_server.gd")
 
 const INSTRUCTIONS := """Current AI drives a live Godot editor. Ground rules:
 1. Never guess Godot APIs: call `api` to check a class, method, property or signal exists in THIS engine version (Godot 3 names like KinematicBody2D or Spatial do not exist in Godot 4).
@@ -132,7 +133,7 @@ func _tool_result(out: Dictionary) -> Dictionary:
 	for img in out.get("_images_png_base64", []):
 		content.append({"type": "image", "data": img, "mimeType": "image/png"})
 	out.erase("_images_png_base64")
-	content.push_front({"type": "text", "text": JSON.stringify(out, "  ", false)})
+	content.push_front({"type": "text", "text": HttpServer.json_safe(JSON.stringify(out, "  ", false))})
 	return {"content": content, "isError": is_error}
 
 

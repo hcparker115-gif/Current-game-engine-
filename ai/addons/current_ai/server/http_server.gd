@@ -140,7 +140,7 @@ func _send(c: Dictionary, status: int, payload: Variant, extra_headers: Dictiona
 	var peer: StreamPeerTCP = c.peer
 	var body := PackedByteArray()
 	if payload != null:
-		body = (payload if payload is String else JSON.stringify(payload)).to_utf8_buffer()
+		body = json_safe(payload if payload is String else JSON.stringify(payload)).to_utf8_buffer()
 	var reason := {200: "OK", 202: "Accepted", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden",
 		404: "Not Found", 405: "Method Not Allowed", 413: "Payload Too Large", 431: "Request Header Fields Too Large",
 		500: "Internal Server Error"}.get(status, "OK")
@@ -164,3 +164,21 @@ static func _find_header_end(buf: PackedByteArray) -> int:
 		if buf[i] == 13 and buf[i + 1] == 10 and buf[i + 2] == 13 and buf[i + 3] == 10:
 			return i
 	return -1
+
+
+## JSON.stringify leaves some control characters (ESC from coloured log lines, for
+## one) raw inside strings, which strict JSON parsers reject. Escapes them as \u00XX.
+## Tab, newline and carriage return are left alone: JSON.stringify already escapes them
+## inside strings, and outside strings they are only the layout of indented JSON.
+static func json_safe(json: String) -> String:
+	if _CONTROL.search(json) == null:
+		return json
+	var out := ""
+	var last := 0
+	for m in _CONTROL.search_all(json):
+		out += json.substr(last, m.get_start() - last) + "\\u%04x" % json.unicode_at(m.get_start())
+		last = m.get_end()
+	return out + json.substr(last)
+
+
+static var _CONTROL := RegEx.create_from_string("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]")

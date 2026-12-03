@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://dysfv1yrv48fa"]
+
+[ext_resource type="Script" uid="uid://c0m7xbrf8nbip" path="res://scripts/night.gd" id="1_lquwl"]
+[ext_resource type="Script" uid="uid://e22tsn13g3w1" path="res://scripts/mia.gd" id="2_7mycd"]
+[ext_resource type="Script" uid="uid://8ej0306bvirw" path="res://scripts/apex.gd" id="3_272bh"]
+[ext_resource type="Script" uid="uid://ngcwp3cnt4qm" path="res://addons/current_kit/bt/bt_player.gd" id="4_5vw27"]
+[ext_resource type="Script" uid="uid://ca57b8fgsiser" path="res://scripts/hud.gd" id="5_kek77"]
+
+[node name="Night" type="Node2D" unique_id=1519465333]
+script = ExtResource("1_lquwl")
+
+[node name="Crowd" type="CrowdSim" parent="." unique_id=1725867007]
+
+[node name="Mia" type="Node2D" parent="." unique_id=653336621]
+script = ExtResource("2_7mycd")
+
+[node name="Apex" type="Node2D" parent="." unique_id=1769913744]
+script = ExtResource("3_272bh")
+
+[node name="Brain" type="Node" parent="Apex" unique_id=1180846662]
+script = ExtResource("4_5vw27")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=883455413]
+script = ExtResource("5_kek77")
+
+[node name="TopBar" type="ColorRect" parent="HUD" unique_id=1073263563]
+offset_right = 1280.0
+offset_bottom = 56.0
+mouse_filter = 2
+color = Color(0.02745098, 0.03529412, 0.05490196, 0.8509804)
+
+[node name="Shade" type="ColorRect" parent="HUD" unique_id=511230711]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.02745098, 0.03529412, 0.05490196, 0.7019608)
+
+[node name="Title" type="Label" parent="HUD" unique_id=1814682863]
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 16.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.62352943, 0.83137256, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "LONG HOWL  ·  a Sentinel Verse night"
+
+[node name="Stats" type="Label" parent="HUD" unique_id=1777503369]
+offset_left = 16.0
+offset_top = 32.0
+offset_right = 16.0
+offset_bottom = 32.0
+theme_override_colors/font_color = Color(0.9019608, 0.92941177, 0.9607843, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Hint" type="Label" parent="HUD" unique_id=1018060346]
+offset_left = 16.0
+offset_top = 692.0
+offset_right = 16.0
+offset_bottom = 692.0
+theme_override_colors/font_color = Color(0.56078434, 0.6392157, 0.72156864, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="Banner" type="Label" parent="HUD" unique_id=2054409979]
+visible = false
+offset_left = 340.0
+offset_top = 220.0
+offset_right = 940.0
+offset_bottom = 480.0
+theme_override_colors/font_color = Color(1, 0.8117647, 0.43137255, 1)
+theme_override_colors/font_outline_color = Color(0.02745098, 0.03529412, 0.05490196, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1

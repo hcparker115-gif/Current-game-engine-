@@ -12,6 +12,7 @@ extends RefCounted
 const Values := preload("res://addons/current_ai/core/values.gd")
 const SU := preload("res://addons/current_ai/core/scene_util.gd")
 const Paths := preload("res://addons/current_ai/core/paths.gd")
+const ScriptTools := preload("res://addons/current_ai/tools/script_tools.gd")
 
 var ctx
 
@@ -234,7 +235,7 @@ func _compiles(s: Script) -> bool:
 	if not (s is GDScript):
 		return true
 	var copy := GDScript.new()
-	copy.source_code = s.source_code
+	copy.source_code = ScriptTools.compilable_source(s.source_code, s.resource_path)
 	return copy.reload() == OK
 
 

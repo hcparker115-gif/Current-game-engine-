@@ -192,6 +192,10 @@ func _physics_process(delta: float) -> void:
 \t\tprint("PLAYER_JUMPED")
 \t\tjumped.emit()
 \tmove_and_slide()
+
+
+func _ready() -> void:
+\tprint("E2E_CTRL\\u0001\\u001b[31mred\\u001b[0m")
 """
 r = call("script_write", path="res://player.gd", content=good)
 check("valid script written", not r["_isError"] and r.get("compile_checked") is True, r)
@@ -208,6 +212,20 @@ r = call("script_edit", path="res://player.gd", sha=sha, edits=[{"old": "const S
 check("script_edit applied", not r["_isError"] and "250.0" in open(os.path.join(PROJ, "player.gd")).read(), r)
 r = call("script_edit", path="res://player.gd", sha=sha, edits=[{"old": "250", "new": "300"}])
 check("stale sha refused", r["_isError"] and "changed since" in r["error"], r)
+cls = "class_name E2EThing\nextends Node\n\n\nfunc hello() -> int:\n\treturn 1\n"
+r = call("script_write", path="res://e2e_thing.gd", content=cls)
+check("class_name script written", not r["_isError"], r)
+time.sleep(2)  # let the editor's filesystem scan register the global class
+r = call("script_write", path="res://e2e_thing.gd", content=cls + "\n", sha=r.get("sha"))
+check("rewriting a class_name script is not 'hides a global script class'", not r["_isError"], r)
+r = call("script_check", path="res://e2e_thing.gd")
+check("script_check on a registered class_name script passes", not r["_isError"] and r.get("ok") is True, r)
+r = call("edit", description="Attach a class_name script", ops=[
+    {"op": "add", "type": "Node", "name": "Thing"},
+    {"op": "attach_script", "node": "Thing", "script": "res://e2e_thing.gd"},
+])
+check("edit attaches a registered class_name script", not r["_isError"], r)
+call("undo")
 r = call("script_check", content="extends Node\nfunc f(:\n")
 check("script_check reports errors", r["ok"] is False and len(r["errors"]) > 0, r)
 
@@ -238,6 +256,8 @@ r = call("project", action="inputs")
 check("inputs lists actions", "e2e_select" in r["actions"], r)
 
 print("== play-test loop")
+check("plugin registered the missing CurrentAIRuntime autoload",
+      "CurrentAIRuntime=" in open(os.path.join(PROJ, "project.godot")).read())
 r = call("scene_open", path="res://main.tscn")
 check("scene_open main", not r["_isError"], r)
 r = call("edit", description="Add player and floor", save=True, ops=[
@@ -263,6 +283,8 @@ if r.get("runtime_connected"):
     call("game", action="wait", physics_frames=10)
     lg = call("logs", since=cursor, source="game")
     check("game print() reaches logs", any("PLAYER_JUMPED" in e["message"] for e in lg["entries"]), lg)
+    check("control chars and ANSI colour in game output survive as valid JSON",
+          any("E2E_CTRL\x01red" in e["message"] for e in lg["entries"]), lg)
     lg2 = call("logs", since=lg["cursor"])
     check("cursor returns only new lines", all(e["seq"] > lg["cursor"] for e in lg2["entries"]), lg2)
     ss = call("game", action="screenshot")

@@ -34,7 +34,7 @@ cd native && ./bootstrap.sh && scons -j4
 
 | Suite | Command | Checks |
 |---|---|---|
-| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 81 |
+| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 87 |
 | Current Native unit tests | `cd native && scons tests` | 840 |
 | Current Kit (SaveFile, behaviour trees) | `GODOT=/path/to/godot kit/tests/run.sh` | 92 |
 | Determinism (two battles, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly with and without threads |
@@ -60,6 +60,13 @@ Android (arm64, x86_64) and iOS (arm64).
 Sentinel Rise (in the `Sentinel-rise` repository, branch `godot-remake`) is being rebuilt on The Current as a
 full-scale test. All 20 generated maps are identical to the original's, the native mission sim replays recorded games
 from the original on all 20 maps checksum for checksum, saves are versioned, and it has a web build.
+
+[Long Howl](demos/long-howl/) is a small game set in the Sentinel Verse, built from nothing through Current AI.
+Claude wrote every script, built the scene and playtested it inside a live editor, and the playtests changed
+the game's design. It runs on all three parts: CrowdSim for the crowds, a behaviour tree for its boss, and
+SaveFile for the best night. Building it also found three bugs in Current AI, now fixed and tested.
+
+![Long Howl](demos/long-howl/screenshots/howl.png)
 
 ## History
 
