@@ -57,8 +57,31 @@ Alias("tests", [run_tests, run_det, run_heat, bench_bin])
 Test the edges: an empty grid, one cell, values at the borders, a long run staying finite. `scons tests` runs
 everything; CI runs it on every push.
 
-If the module simulates over time, add it to the determinism battle in `tests/determinism.cpp` (or write a
-second scenario). Then re-record `tests/determinism_expected.txt`, and CI checks every platform against it.
+If the module simulates over time, give it a golden test with `src/core/golden.h`. Hash the state that matters
+every so often and let `golden::run_cli` handle recording and checking:
+
+```cpp
+#include "../src/core/golden.h"
+using namespace current;
+
+golden::Trace run() {
+	golden::Trace t;
+	Heatmap m;
+	m.resize(64, 64);
+	for (int step = 0; step < 600; step++) {
+		if (step % 50 == 0) m.add(step % 64, 32, 10.0f);
+		m.step(Heatmap::FIXED_DT);
+		if (step % 60 == 0) t.checkpoint(step, "heat", m.checksum());
+	}
+	return t;
+}
+int main(int argc, char **argv) { return golden::run_cli(argc, argv, run); }
+```
+
+Record once with `build/test_heatmap_golden --record tests/heatmap_expected.txt`, then check with `--check`. A
+failure names the first checkpoint that differs and the last one that matched. Add the check to the determinism
+job in `.github/workflows/ci.yml` so CI runs it on every platform, as `tests/determinism.cpp` does for crowds.
+Scripts get the same harness through the `GoldenTrace` class.
 
 ## 3. The binding (`src/godot/heatmap_node.h`, `.cpp`)
 
@@ -90,16 +113,16 @@ GDREGISTER_CLASS(current::HeatmapNode);
 
 ## 4. Fuzz it
 
-Add the class name to `CLASSES` in `tests/fuzz/fuzz.gd`. The fuzzer enumerates the class's methods through
+Add the class name to `CLASSES` in `tests/godot/fuzz.gd`. The fuzzer enumerates the class's methods through
 ClassDB and calls them with hostile values: NaN, infinity, huge sizes, negative indices and mismatched arrays.
 CI runs it on Godot 4.5, 4.6 and 4.7. Then run it locally:
 
 ```bash
-native/tools/prepare_project.sh native/tests/fuzz
+native/tools/prepare_project.sh native/tests/godot
 ```
 
 ```bash
-godot --headless --path native/tests/fuzz -s fuzz.gd -- --rounds=4000 --seed=1
+godot --headless --path native/tests/godot -s fuzz.gd -- --rounds=4000 --seed=1
 ```
 
 ## 5. Document it

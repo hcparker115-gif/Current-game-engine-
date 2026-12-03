@@ -114,7 +114,7 @@ jobs:
           path: native/addons/current_native/bin
 
   native-fuzz:
-    name: Binding fuzz (Godot ${{ matrix.godot }})
+    name: Bindings in Godot ${{ matrix.godot }} (tests and fuzz)
     # 16,000 hostile calls per seed: bad input must give an error, never a crash.
     needs: native-build
     runs-on: ubuntu-latest
@@ -136,10 +136,12 @@ jobs:
           echo "GODOT=$HOME/godot/Godot_v${{ matrix.godot }}-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Fuzz
         run: |
-          P=native/tests/fuzz
+          P=native/tests/godot
           cp -R native/addons "$P/addons"
           native/tools/prepare_project.sh "$P"
           "$GODOT" --headless --import --path "$P" > /dev/null 2>&1
+          "$GODOT" --headless --path "$P" -s test_bindings.gd > bindings.log 2>&1 || { cat bindings.log; exit 1; }
+          grep "BINDINGS OK" bindings.log
           for seed in 1 2 3; do
             timeout 600 "$GODOT" --headless --path "$P" -s fuzz.gd -- --rounds=4000 --seed=$seed > fuzz.log 2>&1 || { tail -40 fuzz.log; exit 1; }
             grep "FUZZ OK" fuzz.log

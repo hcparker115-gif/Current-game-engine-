@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GoldenTrace" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Records checksums of game state and compares a run against a saved "golden" run.
+	</brief_description>
+	<description>
+		A golden test proves that a simulation still does exactly what it did before. Run it once and save the trace. After any change, run it again with the same inputs and compare. If anything changed, the report names the first checkpoint that differs and the last one that still matched, which is where to start looking.
+		While the simulation runs, [method put] the state that matters (positions, health, scores) and call [method checkpoint] at regular steps. Each checkpoint stores a 64-bit hash of everything put since the previous one.
+		[codeblock]
+		var trace := GoldenTrace.new()
+		for step in 600:
+		    world.step(INPUTS[step])
+		    if step % 60 == 0:
+		        for u in world.units:
+		            trace.put(u.position).put(u.hp)
+		        trace.checkpoint(step, "units", "alive=%d" % world.units.size())
+
+		const GOLDEN := "res://tests/golden/level1.txt"
+		if not FileAccess.file_exists(GOLDEN):
+		    trace.save(GOLDEN)  # first run: record
+		else:
+		    var r := trace.compare_file(GOLDEN)
+		    if not r.ok:
+		        push_error(r.message)
+		[/codeblock]
+		Values are hashed exactly and with their type, so [code]1[/code] and [code]1.0[/code] differ, and all NaNs are equal. Dictionaries are hashed in insertion order. Objects, resources, RIDs, callables and signals can't be hashed, because their ids change between runs; put the values you care about instead.
+		The text format is one line per checkpoint ([code]step label hash note[/code]). Notes are shown in reports but not compared. It is the same format as the engine's C++ golden tests ([code]src/core/golden.h[/code]).
+		For results to match across platforms, the simulation itself must be deterministic; see [DeterministicMath] and [code]docs/determinism.md[/code].
+	</description>
+	<tutorials>
+		<link title="Determinism rules">https://github.com/hcparker115-gif/Current-game-engine-/blob/main/docs/determinism.md</link>
+	</tutorials>
+	<methods>
+		<method name="checkpoint">
+			<return type="String" />
+			<param index="0" name="step" type="int" />
+			<param index="1" name="label" type="String" />
+			<param index="2" name="note" type="String" default="&quot;&quot;" />
+			<description>
+				Records a checkpoint with the hash of everything [method put] since the last one, then starts a new hash. [param label] names what was hashed (spaces become underscores). [param note] is free text shown in reports, for example counts. Returns the hash as 16 hex digits.
+			</description>
+		</method>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Removes every checkpoint and resets the running hash.
+			</description>
+		</method>
+		<method name="compare_file" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Compares this trace with the golden trace saved at [param path]. Returns [code]{ok, matched, expected, got, message}[/code]: whether every checkpoint matches; how many matched before the first difference; the checkpoint counts of the golden trace and this one; and a report naming the first divergence and the last match (empty when [code]ok[/code]). A missing file gives [code]ok = false[/code] and says so.
+			</description>
+		</method>
+		<method name="compare_text" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="golden_text" type="String" />
+			<description>
+				Like [method compare_file], with the golden trace given as text.
+			</description>
+		</method>
+		<method name="get_checkpoint_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of checkpoints recorded.
+			</description>
+		</method>
+		<method name="get_text" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the trace as text, one checkpoint per line.
+			</description>
+		</method>
+		<method name="hash" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="value" type="Variant" />
+			<description>
+				Returns the hash of one value as 16 hex digits, without recording anything.
+			</description>
+		</method>
+		<method name="put">
+			<return type="GoldenTrace" />
+			<param index="0" name="value" type="Variant" />
+			<description>
+				Adds [param value] to the running hash and returns this trace, so calls can be chained. Accepts numbers, strings, vectors, colours, rects, transforms, arrays, dictionaries and packed arrays, nested to any depth up to 64.
+			</description>
+		</method>
+		<method name="save" qualifiers="const">
+			<return type="int" enum="Error" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Writes the trace to [param path] as the golden file for later runs.
+			</description>
+		</method>
+	</methods>
+</class>

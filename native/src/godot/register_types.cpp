@@ -1,5 +1,6 @@
 #include "crowd_sim.h"
 #include "deterministic_math.h"
+#include "golden_trace.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -12,6 +13,7 @@ static void initialize_current_native(ModuleInitializationLevel level) {
 	if (level != MODULE_INITIALIZATION_LEVEL_SCENE) return;
 	GDREGISTER_CLASS(current::CrowdSim);
 	GDREGISTER_CLASS(current::DeterministicMath);
+	GDREGISTER_CLASS(current::GoldenTrace);
 }
 
 static void uninitialize_current_native(ModuleInitializationLevel level) {

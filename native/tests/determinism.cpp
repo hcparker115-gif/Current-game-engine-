@@ -5,8 +5,9 @@
 // zones, area effects, segment hits, recycling, deaths and respawns) and prints
 // a state checksum every 150 steps. Every platform must print the same lines:
 //
-//   determinism                      print the checksums
-//   determinism --check FILE         compare with FILE (exit 1 on any difference)
+//   determinism                      print the checkpoints
+//   determinism --check FILE         compare with FILE (exit 1 and report the first difference)
+//   determinism --record FILE        write a new expected file (only when results change on purpose)
 //
 // The battle also runs with the per-agent work split across threads and in
 // reversed chunk order; both must match the serial run exactly.
@@ -14,12 +15,9 @@
 // The expected file, tests/determinism_expected.txt, was recorded on Linux x86-64;
 // CI compares Linux, Windows (MSVC), macOS (Apple clang, arm64) and WebAssembly to it.
 #include "crowd.h"
+#include "golden.h"
 
-#include <algorithm>
 #include <cstdio>
-#include <cstring>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <vector>
 #ifndef __EMSCRIPTEN__
@@ -61,7 +59,7 @@ Crowd::ParallelFor scheduler(Mode m) {
 	return nullptr;
 }
 
-std::string run(Mode mode) {
+golden::Trace run(Mode mode) {
 	Crowd c;
 	c.set_parallel(scheduler(mode));
 	c.seed(20261203);
@@ -111,7 +109,7 @@ std::string run(Mode mode) {
 	for (int i = 0; i < 40; i++) units.push_back({2000000 + i, TARGET_CIVILIAN, {(30.0f + (i % 8) * 3) * T, (6.0f + (i / 8) * 11) * T}, 30.0f});
 	for (int i = 0; i < 6; i++) units.push_back({3000000 + i, TARGET_STRUCTURE, {(40.0f + i * 6) * T, 50.0f * T}, 400.0f});
 
-	std::ostringstream out;
+	golden::Trace out;
 	std::vector<SegmentHit> hits;
 	uint64_t attacks = 0, deaths = 0, walls_broken = 0;
 	for (int step = 1; step <= 1800; step++) {
@@ -180,49 +178,28 @@ std::string run(Mode mode) {
 		// Civilians walk east in a fixed pattern.
 		for (size_t i = 24; i < 64; i++) units[i].pos.x += (i % 3 == 0) ? 0.25f : 0.0f;
 
-		if (step % 150 == 0) {
-			char line[160];
-			std::snprintf(line, sizeof line, "step %4d agents %5zu checksum %016llx\n", step, c.count(),
-				(unsigned long long)c.checksum());
-			out << line;
-		}
+		if (step % 150 == 0) out.checkpoint(step, "crowd", c.checksum(), "agents=" + std::to_string(c.count()));
 	}
-	char tail[160];
-	std::snprintf(tail, sizeof tail, "events attacks %llu deaths %llu walls_broken %llu\n", (unsigned long long)attacks,
-		(unsigned long long)deaths, (unsigned long long)walls_broken);
-	out << tail;
-	return out.str();
+	out.checkpoint(1800, "events", golden::Hash().u64(attacks).u64(deaths).u64(walls_broken).value(),
+		"attacks=" + std::to_string(attacks) + " deaths=" + std::to_string(deaths) + " walls_broken=" + std::to_string(walls_broken));
+	return out;
 }
 
 } // namespace
 
 int main(int argc, char **argv) {
-	const std::string got = run(Mode::Serial);
+	const golden::Trace serial = run(Mode::Serial);
 	// Threaded stepping must give the same battle as serial stepping.
 	for (Mode m : {Mode::Reversed, Mode::Threads}) {
 #ifdef __EMSCRIPTEN__
 		if (m == Mode::Threads) continue;
 #endif
-		const std::string other = run(m);
-		if (other != got) {
-			std::printf("determinism: %s scheduling DIFFERS from serial\n--- serial\n%s--- %s\n%s",
-				m == Mode::Reversed ? "reversed" : "threaded", got.c_str(), m == Mode::Reversed ? "reversed" : "threaded", other.c_str());
+		const golden::Diff d = golden::compare(serial, run(m));
+		if (!d.ok) {
+			std::printf("determinism: %s scheduling DIFFERS from serial\n%s", m == Mode::Reversed ? "reversed" : "threaded",
+				d.message.c_str());
 			return 1;
 		}
 	}
-	if (argc >= 3 && std::strcmp(argv[1], "--check") == 0) {
-		std::ifstream f(argv[2]);
-		std::stringstream want;
-		want << f.rdbuf();
-		std::string w = want.str();
-		w.erase(std::remove(w.begin(), w.end(), '\r'), w.end());
-		if (got == w) {
-			std::printf("determinism: identical to %s\n", argv[2]);
-			return 0;
-		}
-		std::printf("determinism: DIFFERS from %s\n--- expected\n%s--- got\n%s", argv[2], w.c_str(), got.c_str());
-		return 1;
-	}
-	std::fputs(got.c_str(), stdout);
-	return 0;
+	return golden::run_cli(argc, argv, [&] { return serial; });
 }

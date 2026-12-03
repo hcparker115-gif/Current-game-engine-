@@ -5,10 +5,10 @@
 # negative numbers) in random order. Bad input must produce an engine error,
 # never a crash. Prints "FUZZ OK" and exits 0 when it survives.
 #
-#   godot --headless --path native/tests/fuzz -s fuzz.gd [-- --rounds=N --seed=S]
+#   godot --headless --path native/tests/godot -s fuzz.gd [-- --rounds=N --seed=S]
 extends SceneTree
 
-const CLASSES := ["CrowdSim", "DeterministicMath"]
+const CLASSES := ["CrowdSim", "DeterministicMath", "GoldenTrace"]
 # Methods that legitimately take a long time with a large state are still called,
 # just with bounded sizes; nothing is skipped.
 var rng := RandomNumberGenerator.new()

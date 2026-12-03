@@ -31,6 +31,26 @@ The maths kit has its own check on the same four platforms, [`native/tests/test_
 Sentinel Rise holds its own mission sim to the same rule. Its golden tests replay recorded games from the
 original JavaScript version on all 20 maps and compare a checksum every 20 ticks.
 
+## Golden tests for your own game
+
+The same check is available to any game. In C++, `src/core/golden.h` records checkpoint hashes, saves them as a
+golden file and compares later runs (`golden::run_cli` gives a test binary `--record` and `--check`). In GDScript,
+`GoldenTrace` does the same:
+
+```gdscript
+var trace := GoldenTrace.new()
+for step in 600:
+    sim.step()
+    if step % 60 == 0:
+        trace.put(sim.positions).put(sim.health)
+        trace.checkpoint(step, "units")
+var r := trace.compare_file("res://tests/golden/level1.txt")
+if not r.ok:
+    push_error(r.message)  # names the first divergence and the last match
+```
+
+Both use one text format, so a trace recorded by a native test can be checked from script and the other way round.
+
 ## What a module must do
 
 Code in `native/src/core` (and any other code that claims to be deterministic) follows these rules.
@@ -71,5 +91,5 @@ Code in `native/src/core` (and any other code that claims to be deterministic) f
 ## Changing the sim
 
 A change that alters behaviour on purpose changes the checksums. Re-record the expected file with
-`build/determinism > tests/determinism_expected.txt`. Then check on at least one other platform (CI does this
+`build/determinism --record tests/determinism_expected.txt`. Then check on at least one other platform (CI does this
 for you), and say in the commit message that results changed.
