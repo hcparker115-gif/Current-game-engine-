@@ -1,7 +1,7 @@
-# Forge roadmap: the full Sentinel Rise remake
+# Current Native roadmap: the full Sentinel Rise remake
 
 The vertical slice proved the approach: one mission, 900 Hive, one GDScript crowd swapped for native C++. The next
-real test is the **whole** game, rebuilt on Godot + Forge + Gamewright.
+real test is the **whole** game, rebuilt on Godot + Current Native + Current AI.
 
 ## What "the whole game" means
 
@@ -28,11 +28,11 @@ so the port is checked against the original rather than against memory:
 - **Map generators:** ported to C++ and tested *tile-for-tile* against the original's output for the same seed.
 - **Simulation:** checked against the original's behaviour statistically, with the same seed and AI player
   comparing evacuated, lost, kills and time per stage.
-- **Every phase:** ends with Gamewright AI playtests and a `game perf` benchmark.
+- **Every phase:** ends with Current AI AI playtests and a `game perf` benchmark.
 
 ## Phases
 
-### 1. Engine for scale (Forge)
+### 1. Engine for scale (Current Native)
 
 1. **Threaded CrowdSim.** Split the per-agent loop across cores with Godot's WorkerThreadPool. The core stays
    engine-free behind a job interface. Target: 10,000 Hive at 60 FPS.

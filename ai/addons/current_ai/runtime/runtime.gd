@@ -1,5 +1,5 @@
 extends Node
-## Game side of the bridge, registered as the "GamewrightRuntime" autoload.
+## Game side of the bridge, registered as the "CurrentAIRuntime" autoload.
 ## It does NOTHING unless the game was launched from the editor with the
 ## debugger attached — in exported games it frees itself on the first frame.
 
@@ -12,23 +12,23 @@ func _ready() -> void:
 		queue_free()
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	EngineDebugger.register_message_capture("gamewright", _on_message)
+	EngineDebugger.register_message_capture("current_ai", _on_message)
 	_logger = _GameLogger.new()
 	OS.add_logger(_logger)
-	EngineDebugger.send_message("gamewright:hello", [Engine.get_version_info().string])
+	EngineDebugger.send_message("current_ai:hello", [Engine.get_version_info().string])
 
 
 func _exit_tree() -> void:
 	if _logger:
 		OS.remove_logger(_logger)
-		EngineDebugger.unregister_message_capture("gamewright")
+		EngineDebugger.unregister_message_capture("current_ai")
 
 
 func _process(_delta: float) -> void:
 	if _logger:
 		var batch := _logger.drain()
 		if not batch.is_empty():
-			EngineDebugger.send_message("gamewright:log", batch)
+			EngineDebugger.send_message("current_ai:log", batch)
 	var now := Time.get_ticks_msec()
 	for h in _held.duplicate():
 		if now >= h.release_at:
@@ -57,7 +57,7 @@ func _handle(id: int, action: String, args: Dictionary) -> void:
 		"screenshot": result = await _screenshot(args)
 		"wait": result = await _wait(args)
 		_: result = {"error": "unknown action '%s'" % action}
-	EngineDebugger.send_message("gamewright:reply", [id, result])
+	EngineDebugger.send_message("current_ai:reply", [id, result])
 
 
 func _scene_root() -> Node:

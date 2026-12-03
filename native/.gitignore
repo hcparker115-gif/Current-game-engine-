@@ -4,4 +4,4 @@ build/
 .sconsign.dblite
 *.o
 *.os
-addons/forge/bin/
+addons/current_native/bin/

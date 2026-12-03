@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace forge {
+namespace current {
 
 struct CrowdKind {
 	std::string name;
@@ -196,4 +196,4 @@ private:
 	std::vector<DeathEvent> deaths_;
 };
 
-} // namespace forge
+} // namespace current

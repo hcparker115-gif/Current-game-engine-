@@ -2,7 +2,7 @@
 extends RefCounted
 ## Node addressing and description helpers shared by tools.
 
-const Values := preload("res://addons/gamewright/core/values.gd")
+const Values := preload("res://addons/current_ai/core/values.gd")
 
 
 ## Resolve a node path relative to the edited scene root.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Forge native module. `scons` builds the GDExtension into addons/forge/bin/;
+# Current Native native module. `scons` builds the GDExtension into addons/current_native/bin/;
 # `scons tests` builds and runs the engine-free unit tests and benchmark.
 import os
 
@@ -10,7 +10,7 @@ godot_sources = Glob("src/godot/*.cpp")
 env.Append(CPPPATH=["src/core", "src/godot"])
 
 suffix = env["suffix"]
-lib = env.SharedLibrary(f"addons/forge/bin/libforge{suffix}{env['SHLIBSUFFIX']}", core_sources + godot_sources)
+lib = env.SharedLibrary(f"addons/current_native/bin/libcurrent_native{suffix}{env['SHLIBSUFFIX']}", core_sources + godot_sources)
 Default(lib)
 
 # Engine-free tests: plain C++, no Godot needed.

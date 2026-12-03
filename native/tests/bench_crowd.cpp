@@ -11,7 +11,7 @@
 #include <thread>
 #include <functional>
 
-using namespace forge;
+using namespace current;
 
 int main(int argc, char **argv) {
 	std::vector<int> sizes = {1000, 2000, 5000, 10000, 20000, 50000};

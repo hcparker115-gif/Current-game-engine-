@@ -1,4 +1,4 @@
-// Godot binding for forge::Crowd: a Node2D that simulates and renders a crowd.
+// Godot binding for current::Crowd: a Node2D that simulates and renders a crowd.
 #pragma once
 
 #include "../core/crowd.h"
@@ -11,7 +11,7 @@
 #include <godot_cpp/variant/packed_int64_array.hpp>
 #include <godot_cpp/variant/packed_vector2_array.hpp>
 
-namespace forge {
+namespace current {
 
 class CrowdSim : public godot::Node2D {
 	GDCLASS(CrowdSim, godot::Node2D)
@@ -102,4 +102,4 @@ private:
 	std::vector<SegmentHit> hits_scratch_;
 };
 
-} // namespace forge
+} // namespace current

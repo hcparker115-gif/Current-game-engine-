@@ -3,8 +3,8 @@ extends RefCounted
 ## Project-level configuration: settings (main scene, window, physics...) and the input map.
 ## Every write is type-checked against the existing setting and read back.
 
-const Values := preload("res://addons/gamewright/core/values.gd")
-const SU := preload("res://addons/gamewright/core/scene_util.gd")
+const Values := preload("res://addons/current_ai/core/values.gd")
+const SU := preload("res://addons/current_ai/core/scene_util.gd")
 
 const MOUSE := {"left": MOUSE_BUTTON_LEFT, "right": MOUSE_BUTTON_RIGHT, "middle": MOUSE_BUTTON_MIDDLE,
 	"wheel_up": MOUSE_BUTTON_WHEEL_UP, "wheel_down": MOUSE_BUTTON_WHEEL_DOWN}

@@ -6,7 +6,7 @@ extends RefCounted
 ##  * GDScript is compile-checked BEFORE it touches disk; errors come back with lines;
 ##  * the editor's in-memory copy is updated too, so nothing silently reverts.
 
-const Paths := preload("res://addons/gamewright/core/paths.gd")
+const Paths := preload("res://addons/current_ai/core/paths.gd")
 const TEXT_EXT: PackedStringArray = ["gd", "gdshader", "gdshaderinc", "cs", "json", "txt", "md", "cfg", "csv"]
 
 var ctx

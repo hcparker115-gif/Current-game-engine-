@@ -1,2 +1,46 @@
-# Current-game-engine-
-a hopeful substitute for a game engine. 
+# The Current
+
+A hopeful substitute for a game engine: AI-integrated, MIT-licensed, and built on Godot 4.5+. There's no engine
+fork. It ships as an editor add-on and native GDExtension modules that you drop into a normal Godot project.
+
+| Part | Folder | What it is |
+|---|---|---|
+| **Current AI** | [`ai/`](ai/) | Safe, undoable AI control of the live Godot editor over MCP. 18 tools; listens only on this machine and needs a token; every AI change is one Ctrl+Z; checks the AI's code against the running engine's real API; live playtesting with input, screenshots, logs and frame-time percentiles. |
+| **Current Native** | [`native/`](native/) | Native C++ performance modules. The first is **CrowdSim**: thousands of agents with flow-field pathing, spatial hashing and batched drawing, about 90–100× faster than the same logic in GDScript. |
+
+Game rules stay in GDScript, where the AI tooling can read and edit them. Hot loops move into Current Native,
+behind small interfaces that check their inputs.
+
+## Quick start
+
+1. Copy `ai/addons/current_ai` into your project and enable **Current AI** under Project Settings → Plugins.
+2. In the Current AI dock, click **Copy Claude Code setup** and run the copied command in your project folder.
+3. For the native modules, build them, then copy `native/addons/current_native` into your project:
+
+```bash
+cd native && ./bootstrap.sh && scons -j4
+```
+
+## Tests
+
+| Suite | Command | Checks |
+|---|---|---|
+| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 66 |
+| Current Native unit tests | `cd native && scons tests` | 671 |
+
+Both suites pass on Godot 4.7.1 (Linux).
+
+## Proving ground
+
+Sentinel Rise (in the `Sentinel-rise` repository, branch `godot-remake`) is being rebuilt on The Current as a
+full-scale test. All 20 generated maps are identical to the original's, the mission sim runs natively, and it has
+a web build.
+
+## History
+
+Current AI was developed under the working name "Gamewright" and Current Native as "Forge". Both were imported
+here with their full commit history.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 @tool
 extends VBoxContainer
-## Gamewright dock: connection status, one-click client setup, and a live
+## Current AI dock: connection status, one-click client setup, and a live
 ## journal of every change the AI made (each also sits in Ctrl+Z history).
 
 var plugin

@@ -2,16 +2,16 @@
 extends RefCounted
 ## Scene-changing tools: scene_create, scene_open, scene_save, edit, undo.
 ##
-## `edit` is the heart of Gamewright. It takes a list of operations and:
+## `edit` is the heart of Current AI. It takes a list of operations and:
 ##   1. validates ALL of them first (types exist, properties exist, values parse,
 ##      names don't collide) — if anything is wrong, nothing is touched;
 ##   2. applies them as ONE editor undo action named "AI: <description>";
 ##   3. reads every value back and reports anything that didn't stick.
 ## No silent no-ops, no half-applied batches, no edits behind the editor's back.
 
-const Values := preload("res://addons/gamewright/core/values.gd")
-const SU := preload("res://addons/gamewright/core/scene_util.gd")
-const Paths := preload("res://addons/gamewright/core/paths.gd")
+const Values := preload("res://addons/current_ai/core/values.gd")
+const SU := preload("res://addons/current_ai/core/scene_util.gd")
+const Paths := preload("res://addons/current_ai/core/paths.gd")
 
 var ctx
 
@@ -222,7 +222,7 @@ func _instantiate_type(type: String) -> Variant:
 			var obj: Node = ClassDB.instantiate(base)
 			obj.set_script(s)
 			return obj
-	var renamed: String = preload("res://addons/gamewright/tools/inspect_tools.gd").GODOT3_RENAMES.get(type, "")
+	var renamed: String = preload("res://addons/current_ai/tools/inspect_tools.gd").GODOT3_RENAMES.get(type, "")
 	if renamed != "":
 		return "'%s' is a Godot 3 class; use %s" % [type, renamed]
 	var guess := SU.closest(type, Array(ClassDB.get_inheriters_from_class("Node")))

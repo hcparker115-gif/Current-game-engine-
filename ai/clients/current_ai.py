@@ -1,38 +1,38 @@
 #!/usr/bin/env python3
-"""Tiny Gamewright MCP client: a library and a CLI.
+"""Tiny Current AI MCP client: a library and a CLI.
 
 Library:
-    from gw import Gamewright
-    gw = Gamewright("/path/to/project")     # reads .godot/editor/gamewright_connection.json
-    gw.call("edit", ops=[...])              # raises GamewrightError on tool errors
-    gw.try_call("status")                   # returns the dict, never raises on tool errors
+    from current_ai import CurrentAI
+    ai = CurrentAI("/path/to/project")     # reads .godot/editor/current_ai_connection.json
+    ai.call("edit", ops=[...])              # raises CurrentAIError on tool errors
+    ai.try_call("status")                   # returns the dict, never raises on tool errors
 
 CLI:
-    gw.py [--project DIR] TOOL [JSON-ARGS]
-    gw.py status
-    gw.py api '{"class": "CharacterBody2D"}'
-    gw.py --png shot.png game '{"action": "screenshot"}'
+    current_ai.py [--project DIR] TOOL [JSON-ARGS]
+    current_ai.py status
+    current_ai.py api '{"class": "CharacterBody2D"}'
+    current_ai.py --png shot.png game '{"action": "screenshot"}'
 """
 import base64, json, os, sys, urllib.request, urllib.error
 
 
-class GamewrightError(Exception):
+class CurrentAIError(Exception):
     def __init__(self, tool, result):
         super().__init__(f"{tool}: {result.get('error')}")
         self.tool, self.result = tool, result
 
 
-class Gamewright:
+class CurrentAI:
     def __init__(self, project=".", url=None, token=None):
         if url is None or token is None:
-            conn_path = os.path.join(project, ".godot", "editor", "gamewright_connection.json")
+            conn_path = os.path.join(project, ".godot", "editor", "current_ai_connection.json")
             with open(conn_path) as f:
                 conn = json.load(f)
             url, token = url or conn["url"], token or conn["token"]
         self.url, self.token, self._id = url, token, 0
         self.last_images = []
         self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                 "clientInfo": {"name": "gw.py", "version": "0.1"}})
+                                 "clientInfo": {"name": "current_ai.py", "version": "0.1"}})
 
     def _rpc(self, method, params):
         self._id += 1
@@ -61,7 +61,7 @@ class Gamewright:
     def call(self, tool, **args):
         data = self.try_call(tool, **args)
         if "error" in data:
-            raise GamewrightError(tool, data)
+            raise CurrentAIError(tool, data)
         return data
 
 
@@ -76,17 +76,17 @@ def main(argv):
     if not argv:
         print(__doc__)
         return 2
-    gw = Gamewright(project)
+    ai = CurrentAI(project)
     tool = argv[0]
     args = json.loads(argv[1]) if len(argv) > 1 else {}
     if tool == "tools":
-        for t in gw.tools():
+        for t in ai.tools():
             print(f"{t['name']:14} {t['description'][:100]}")
         return 0
-    data = gw.try_call(tool, **args)
+    data = ai.try_call(tool, **args)
     print(json.dumps(data, indent=2))
-    if png and gw.last_images:
-        open(png, "wb").write(gw.last_images[0])
+    if png and ai.last_images:
+        open(png, "wb").write(ai.last_images[0])
         print(f"(image saved to {png})", file=sys.stderr)
     return 1 if "error" in data else 0
 

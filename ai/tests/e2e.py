@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""End-to-end tests for Gamewright against a running Godot editor.
+"""End-to-end tests for Current AI against a running Godot editor.
 
 Usage: python3 tests/e2e.py <path-to-test_project>
-Reads .godot/editor/gamewright_connection.json for the URL and token.
+Reads .godot/editor/current_ai_connection.json for the URL and token.
 """
 import json, os, socket, sys, time, urllib.request, urllib.error
 
 PROJ = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "test_project")
-CONN = json.load(open(os.path.join(PROJ, ".godot/editor/gamewright_connection.json")))
+CONN = json.load(open(os.path.join(PROJ, ".godot/editor/current_ai_connection.json")))
 URL, TOKEN = CONN["url"], CONN["token"]
 passed, failed = 0, []
 _id = 0
@@ -222,7 +222,7 @@ check("saved .tscn has nodes, script, connection, group",
       all(s in txt for s in ['name="Muzzle"', 'player.gd', '[connection signal="timeout"', 'groups=["player"]']), txt)
 
 print("== project settings + input map")
-r = call("project", action="set", settings={"application/config/name": "Gamewright Test"})
+r = call("project", action="set", settings={"application/config/name": "Current AI Test"})
 check("project set + verify", not r["_isError"], r)
 r = call("project", action="set", settings={"display/window/size/viewport_widht": 1280})
 check("unknown setting -> did you mean, nothing changed", r["_isError"] and "viewport_width" in r["error"], r)

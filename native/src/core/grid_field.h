@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace forge {
+namespace current {
 
 struct Vec2 {
 	float x = 0.0f, y = 0.0f;
@@ -69,4 +69,4 @@ private:
 	std::vector<int32_t> next_;
 };
 
-} // namespace forge
+} // namespace current

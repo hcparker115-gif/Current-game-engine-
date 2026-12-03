@@ -2,7 +2,7 @@
 extends RefCounted
 ## Play-testing tools: run, stop, logs, game.
 
-const Paths := preload("res://addons/gamewright/core/paths.gd")
+const Paths := preload("res://addons/current_ai/core/paths.gd")
 
 var ctx
 
@@ -15,7 +15,7 @@ func tools() -> Array[Dictionary]:
 	return [
 		{
 			"name": "run",
-			"description": "Launch the game from the editor (saves scenes first, like F5). Waits until the Gamewright runtime inside the game reports in, so `game` calls work immediately afterwards. Returns the log cursor from before launch — pass it to `logs` to see only this run's output.",
+			"description": "Launch the game from the editor (saves scenes first, like F5). Waits until the Current AI runtime inside the game reports in, so `game` calls work immediately afterwards. Returns the log cursor from before launch — pass it to `logs` to see only this run's output.",
 			"inputSchema": {"type": "object", "properties": {
 				"scene": {"type": "string", "description": "'main' (default), 'current', or a res:// .tscn path"},
 				"wait_ms": {"type": "integer", "description": "How long to wait for the game to come up. Default 15000"},
@@ -95,7 +95,7 @@ func run(args: Dictionary) -> Dictionary:
 	var out := {"started": EditorInterface.is_playing_scene(), "runtime_connected": up, "log_cursor": cursor}
 	if not up:
 		var errs: Dictionary = ctx.logs.query(cursor, ["error", "script_error"], "", 20)
-		out["error"] = "the game did not connect within the wait time." + (" It reported errors (see `errors`)." if not errs.entries.is_empty() else " Is the GamewrightRuntime autoload enabled?")
+		out["error"] = "the game did not connect within the wait time." + (" It reported errors (see `errors`)." if not errs.entries.is_empty() else " Is the CurrentAIRuntime autoload enabled?")
 		out["errors"] = errs.entries
 	return out
 

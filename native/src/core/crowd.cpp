@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace forge {
+namespace current {
 
 namespace {
 constexpr uint32_t INDEX_BITS = 20;
@@ -564,4 +564,4 @@ uint64_t Crowd::checksum() const {
 	return h;
 }
 
-} // namespace forge
+} // namespace current

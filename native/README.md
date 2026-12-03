@@ -1,8 +1,8 @@
-# Forge (working name)
+# Current Native
 
 Native performance modules for Godot 4.5+, delivered as a GDExtension. No engine fork.
 
-Game rules stay in GDScript, where they're easy to change and where the AI tooling (Gamewright) can read and edit
+Game rules stay in GDScript, where they're easy to change and where the AI tooling (Current AI) can read and edit
 them. Hot loops that GDScript can't run fast enough move here, behind small, explicit interfaces.
 
 The first module is **CrowdSim**: thousands of hostile agents that path, target, attack and keep apart.
@@ -13,7 +13,7 @@ The first module is **CrowdSim**: thousands of hostile agents that path, target,
 src/core/     engine-free C++17: no Godot headers, unit-tested and benchmarked on their own
 src/godot/    thin bindings: Godot types in, Godot types out, ERR_FAIL_* on bad input
 tests/        test_crowd.cpp (unit tests), bench_crowd.cpp (microbenchmark)
-addons/forge/ drop-in addon: forge.gdextension + built libraries in bin/
+addons/current_native/ drop-in addon: current_native.gdextension + built libraries in bin/
 ```
 
 Each new feature follows the same three rules:
@@ -38,7 +38,7 @@ scons tests
 ```
 
 `bootstrap.sh` fetches godot-cpp pinned at `godot-4.5-stable`. `scons -j4` builds the addon into
-`addons/forge/bin/`. `scons tests` runs the unit tests (671 checks) and builds the benchmark.
+`addons/current_native/bin/`. `scons tests` runs the unit tests (671 checks) and builds the benchmark.
 
 godot-cpp `master` tracks the next engine release (4.8 at the time of writing) and its bindings crashed the 4.7.1
 editor, so the build pins the 4.5 bindings. These are forward compatible and load on 4.5, 4.6 and 4.7.
@@ -82,10 +82,10 @@ It gives back:
 
 ### Sentinel Rise
 
-The same scene and harness (`bench/baseline.py` driven through Gamewright `game perf`), with combat frozen so crowd
+The same scene and harness (`bench/baseline.py` driven through Current AI `game perf`), with combat frozen so crowd
 size stays constant.
 
-| Hive | GDScript, sim ms / frame | Forge, sim ms / step |
+| Hive | GDScript, sim ms / frame | Current Native, sim ms / step |
 |---:|---:|---:|
 | 250 | 6.3 | ~0.1 |
 | 1,000 | 28.9 | 0.31 |
@@ -95,7 +95,7 @@ size stays constant.
 
 - **What moves the needle:** sim cost drops by roughly 90–100×.
 - **Hive drawing:** about 18 ms at 2,000 Hive with GDScript `draw_*` calls, against a flat 0.8 ms for the whole
-  world pass with Forge's batched draw.
+  world pass with Current Native's batched draw.
 - **Target:** 5,000 Hive needs 2.1 ms of a 16.7 ms frame.
 - **Measurement caveat:** the container uses software rendering (llvmpipe), so FPS figures from it aren't
   meaningful. An empty scene runs at only 40–50 FPS there. The CPU costs above transfer to real hardware; the
@@ -119,7 +119,7 @@ separation.
 ## Known issues
 
 - `godot --headless --import` on a project that has never loaded any GDExtension aborts on shutdown. A trivial
-  extension class reproduces it, so it isn't specific to Forge. Normal editor sessions, fresh or not, and game runs
+  extension class reproduces it, so it isn't specific to Current Native. Normal editor sessions, fresh or not, and game runs
   are unaffected. Tracked for a debug-build investigation.
 
 ## License

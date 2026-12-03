@@ -22,7 +22,7 @@ static func sanitize(p: Variant, allowed_ext: PackedStringArray = []) -> Diction
 	if inner.begins_with("..") or inner.contains("/../"):
 		return {"ok": false, "error": "path escapes the project: %s" % s}
 	s = "res://" + inner
-	if s.begins_with("res://.godot") or s.begins_with("res://addons/gamewright"):
+	if s.begins_with("res://.godot") or s.begins_with("res://addons/current_ai"):
 		return {"ok": false, "error": "that folder is protected: %s" % s}
 	if not allowed_ext.is_empty() and not allowed_ext.has(s.get_extension().to_lower()):
 		return {"ok": false, "error": "expected a file ending in %s, got %s" % [", ".join(allowed_ext), s]}

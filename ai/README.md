@@ -1,4 +1,4 @@
-# Gamewright (working name)
+# Current AI
 
 Safe, undoable AI control of the Godot 4 editor over [MCP](https://modelcontextprotocol.io).
 It's a drop-in editor plugin written in pure GDScript: no Node.js, no sidecar process, and no engine fork.
@@ -37,17 +37,17 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
 
 ## Install
 
-1. Copy `addons/gamewright` into your project and enable **Gamewright** in Project Settings → Plugins
-   (Godot 4.5+). This also registers a `GamewrightRuntime` autoload. It does nothing unless the game is launched
+1. Copy `addons/current_ai` into your project and enable **Current AI** in Project Settings → Plugins
+   (Godot 4.5+). This also registers a `CurrentAIRuntime` autoload. It does nothing unless the game is launched
    from the editor with the debugger attached, and it frees itself in exported builds.
-2. In the Gamewright dock, click **Copy Claude Code setup** and run the copied command in your project folder:
+2. In the Current AI dock, click **Copy Claude Code setup** and run the copied command in your project folder:
 
 ```bash
-claude mcp add --transport http gamewright http://127.0.0.1:7820/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http the-current http://127.0.0.1:7820/mcp --header "Authorization: Bearer <token>"
 ```
 
 Any MCP client that speaks Streamable HTTP with a bearer header works. The token and URL are also written to
-`.godot/editor/gamewright_connection.json`, which is git-ignored by default.
+`.godot/editor/current_ai_connection.json`, which is git-ignored by default.
 
 ## Tests
 

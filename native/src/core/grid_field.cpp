@@ -4,7 +4,7 @@
 #include <cmath>
 #include <queue>
 
-namespace forge {
+namespace current {
 
 namespace {
 const int DX[8] = {1, -1, 0, 0, 1, 1, -1, -1};
@@ -111,4 +111,4 @@ void GridField::rebuild() {
 	}
 }
 
-} // namespace forge
+} // namespace current

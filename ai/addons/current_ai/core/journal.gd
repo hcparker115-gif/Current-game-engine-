@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 ## Human-readable record of every change the AI made this session.
-## Shown in the Gamewright dock so the developer always knows what happened.
+## Shown in the Current AI dock so the developer always knows what happened.
 
 signal changed
 

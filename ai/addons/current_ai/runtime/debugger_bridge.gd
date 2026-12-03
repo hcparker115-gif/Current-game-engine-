@@ -1,6 +1,6 @@
 @tool
 extends EditorDebuggerPlugin
-## Editor side of the game bridge. The running game's GamewrightRuntime autoload
+## Editor side of the game bridge. The running game's CurrentAIRuntime autoload
 ## talks to us over Godot's own debugger channel (no extra ports), so the AI can
 ## see game logs, inspect the live scene tree, inject input and take screenshots.
 
@@ -12,7 +12,7 @@ var _ready_in_game := false
 
 
 func _has_capture(capture: String) -> bool:
-	return capture == "gamewright"
+	return capture == "current_ai"
 
 
 func _setup_session(session_id: int) -> void:
@@ -30,13 +30,13 @@ func _setup_session(session_id: int) -> void:
 
 func _capture(message: String, data: Array, session_id: int) -> bool:
 	match message:
-		"gamewright:hello":
+		"current_ai:hello":
 			_session_id = session_id
 			_ready_in_game = true
-		"gamewright:log":
+		"current_ai:log":
 			for e in data:
 				logs.add("game", e.get("level", "info"), e.get("message", ""), e.get("file", ""), e.get("line", -1), e.get("function", ""))
-		"gamewright:reply":
+		"current_ai:reply":
 			var id: int = data[0]
 			if _waiting.has(id):
 				_waiting[id] = data[1]
@@ -55,11 +55,11 @@ func is_connected_to_game() -> bool:
 ## Send a request to the game and await its reply (or a timeout).
 func request(tree: SceneTree, action: String, args: Dictionary, timeout_ms: int = 5000) -> Dictionary:
 	if not is_connected_to_game():
-		return {"error": "no running game with the Gamewright runtime attached. Start it with `run`."}
+		return {"error": "no running game with the Current AI runtime attached. Start it with `run`."}
 	var id := _next_id
 	_next_id += 1
 	_waiting[id] = null
-	get_session(_session_id).send_message("gamewright:request", [id, action, args])
+	get_session(_session_id).send_message("current_ai:request", [id, action, args])
 	var start := Time.get_ticks_msec()
 	while _waiting[id] == null and Time.get_ticks_msec() - start < timeout_ms:
 		await tree.process_frame

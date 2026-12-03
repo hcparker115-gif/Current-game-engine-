@@ -10,7 +10,7 @@
 
 using namespace godot;
 
-namespace forge {
+namespace current {
 
 namespace {
 const Color FRENZY_OUTLINE(1.0f, 0.416f, 0.353f);  // ff6a5a
@@ -477,4 +477,4 @@ void CrowdSim::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "render_ms", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "", "get_render_ms");
 }
 
-} // namespace forge
+} // namespace current

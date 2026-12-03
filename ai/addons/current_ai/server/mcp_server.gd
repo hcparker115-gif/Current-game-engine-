@@ -5,9 +5,9 @@ extends RefCounted
 ## Handlers return a Dictionary (the result) or {"error": "..."} — and may `await`.
 
 const PROTOCOL_VERSIONS := ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
-const SERVER_NAME := "gamewright"
+const SERVER_NAME := "current_ai"
 
-const INSTRUCTIONS := """Gamewright drives a live Godot editor. Ground rules:
+const INSTRUCTIONS := """Current AI drives a live Godot editor. Ground rules:
 1. Never guess Godot APIs: call `api` to check a class, method, property or signal exists in THIS engine version (Godot 3 names like KinematicBody2D or Spatial do not exist in Godot 4).
 2. Look before you change: `status` and `scene_tree` show what is open; `node_get` shows current values.
 3. Change scenes with `edit` — it applies a list of operations atomically as ONE undo step and verifies each value actually stuck. If any operation is invalid, nothing is applied and you get the reason.
@@ -78,7 +78,7 @@ func _handle_message(m: Variant) -> Variant:
 			result = {
 				"protocolVersion": asked if PROTOCOL_VERSIONS.has(asked) else PROTOCOL_VERSIONS[0],
 				"capabilities": {"tools": {"listChanged": false}},
-				"serverInfo": {"name": SERVER_NAME, "title": "Gamewright for Godot", "version": version},
+				"serverInfo": {"name": SERVER_NAME, "title": "The Current for Godot", "version": version},
 				"instructions": INSTRUCTIONS,
 			}
 		"ping":

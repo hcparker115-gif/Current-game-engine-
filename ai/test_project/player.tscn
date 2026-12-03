@@ -1,24 +1,24 @@
-[gd_scene format=3 uid="uid://da0pnxgbijcl6"]
+[gd_scene format=3 uid="uid://d51utm0eucwk"]
 
 [ext_resource type="Script" uid="uid://bk7ug1u80fh8d" path="res://player.gd" id="1_4flbx"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_onrkg"]
 radius = 12.0
 
-[node name="Player" type="CharacterBody2D" unique_id=1080407162 groups=["player"]]
+[node name="Player" type="CharacterBody2D" unique_id=1062733326 groups=["player"]]
 script = ExtResource("1_4flbx")
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=979951099]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=502819792]
 modulate = Color(1, 0.53333336, 0, 1)
 texture_filter = 1
 position = Vector2(0, -16)
 
-[node name="Muzzle" type="Node2D" parent="Sprite" unique_id=75276539]
+[node name="Muzzle" type="Node2D" parent="Sprite" unique_id=130160444]
 position = Vector2(8, 0)
 
-[node name="Hitbox" type="CollisionShape2D" parent="." unique_id=1235836778]
+[node name="Hitbox" type="CollisionShape2D" parent="." unique_id=1004078460]
 shape = SubResource("CapsuleShape2D_onrkg")
 
-[node name="Cooldown" type="Timer" parent="." unique_id=1426804723]
+[node name="Cooldown" type="Timer" parent="." unique_id=477101790]
 
 [connection signal="timeout" from="Cooldown" to="." method="on_cooldown"]

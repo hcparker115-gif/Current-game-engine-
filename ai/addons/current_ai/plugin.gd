@@ -1,18 +1,18 @@
 @tool
 extends EditorPlugin
-## Gamewright: safe, undoable AI control of the Godot editor over MCP.
+## Current AI: safe, undoable AI control of the Godot editor over MCP.
 
-const HttpServer := preload("res://addons/gamewright/server/http_server.gd")
-const McpServer := preload("res://addons/gamewright/server/mcp_server.gd")
-const LogCapture := preload("res://addons/gamewright/core/log_capture.gd")
-const Journal := preload("res://addons/gamewright/core/journal.gd")
-const Bridge := preload("res://addons/gamewright/runtime/debugger_bridge.gd")
-const Dock := preload("res://addons/gamewright/ui/dock.gd")
+const HttpServer := preload("res://addons/current_ai/server/http_server.gd")
+const McpServer := preload("res://addons/current_ai/server/mcp_server.gd")
+const LogCapture := preload("res://addons/current_ai/core/log_capture.gd")
+const Journal := preload("res://addons/current_ai/core/journal.gd")
+const Bridge := preload("res://addons/current_ai/runtime/debugger_bridge.gd")
+const Dock := preload("res://addons/current_ai/ui/dock.gd")
 
-const AUTOLOAD_NAME := "GamewrightRuntime"
-const AUTOLOAD_PATH := "res://addons/gamewright/runtime/runtime.gd"
+const AUTOLOAD_NAME := "CurrentAIRuntime"
+const AUTOLOAD_PATH := "res://addons/current_ai/runtime/runtime.gd"
 const DEFAULT_PORT := 7820
-const SETTING_PORT := "gamewright/server/port"
+const SETTING_PORT := "current_ai/server/port"
 
 ## Shared state handed to every tool module.
 class Context:
@@ -53,7 +53,7 @@ func _enter_tree() -> void:
 	mcp = McpServer.new()
 	mcp.version = ctx.version
 	for path in ["inspect_tools.gd", "edit_tools.gd", "script_tools.gd", "run_tools.gd", "project_tools.gd"]:
-		var mod = load("res://addons/gamewright/tools/" + path).new(ctx)
+		var mod = load("res://addons/current_ai/tools/" + path).new(ctx)
 		_tool_modules.append(mod)
 		for t in mod.tools():
 			mcp.register(t)
@@ -62,14 +62,14 @@ func _enter_tree() -> void:
 	http.token = _load_or_create_token()
 	var port := _setting(SETTING_PORT, DEFAULT_PORT)
 	if http.start(port) != OK:
-		push_error("Gamewright: could not listen on 127.0.0.1:%d-%d" % [port, port + 9])
+		push_error("Current AI: could not listen on 127.0.0.1:%d-%d" % [port, port + 9])
 	else:
-		print("Gamewright: MCP server on http://127.0.0.1:%d/mcp (%d tools)" % [http.port, mcp.tool_order.size()])
+		print("Current AI: MCP server on http://127.0.0.1:%d/mcp (%d tools)" % [http.port, mcp.tool_order.size()])
 		_write_connection_file()
 	http.request_received.connect(func(req, respond): mcp.handle_http(req, respond))
 
 	dock = Dock.new()
-	dock.name = "Gamewright"
+	dock.name = "Current AI"
 	dock.setup(self)
 	add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)
 
@@ -102,7 +102,7 @@ func _setting(key: String, default: Variant) -> Variant:
 
 ## The token lives in .godot/ (git-ignored by default), never in versioned files.
 func _token_path() -> String:
-	return EditorInterface.get_editor_paths().get_project_settings_dir().path_join("gamewright_token")
+	return EditorInterface.get_editor_paths().get_project_settings_dir().path_join("current_ai_token")
 
 
 func _load_or_create_token() -> String:
@@ -131,11 +131,11 @@ func endpoint() -> String:
 
 
 func claude_command() -> String:
-	return "claude mcp add --transport http gamewright %s --header \"Authorization: Bearer %s\"" % [endpoint(), http.token]
+	return "claude mcp add --transport http the-current %s --header \"Authorization: Bearer %s\"" % [endpoint(), http.token]
 
 
 func _write_connection_file() -> void:
-	var p := EditorInterface.get_editor_paths().get_project_settings_dir().path_join("gamewright_connection.json")
+	var p := EditorInterface.get_editor_paths().get_project_settings_dir().path_join("current_ai_connection.json")
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"url": endpoint(), "token": http.token, "pid": OS.get_process_id()}, "  "))

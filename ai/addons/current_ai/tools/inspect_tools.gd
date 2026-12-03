@@ -2,9 +2,9 @@
 extends RefCounted
 ## Read-only tools: status, scene_tree, node_get, api.
 
-const Values := preload("res://addons/gamewright/core/values.gd")
-const SU := preload("res://addons/gamewright/core/scene_util.gd")
-const Paths := preload("res://addons/gamewright/core/paths.gd")
+const Values := preload("res://addons/current_ai/core/values.gd")
+const SU := preload("res://addons/current_ai/core/scene_util.gd")
+const Paths := preload("res://addons/current_ai/core/paths.gd")
 
 ## Godot 3 -> 4 renames: the single most common source of hallucinated code.
 const GODOT3_RENAMES := {
@@ -100,7 +100,7 @@ func status(_args: Dictionary) -> Dictionary:
 		"game_running": EditorInterface.is_playing_scene(),
 		"game_bridge_connected": ctx.bridge.is_connected_to_game(),
 		"log_cursor": ctx.logs.cursor(),
-		"gamewright_version": ctx.version,
+		"current_ai_version": ctx.version,
 	}
 
 
