@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""End-to-end tests for Gamewright against a running Godot editor.
+
+Usage: python3 tests/e2e.py <path-to-test_project>
+Reads .godot/editor/gamewright_connection.json for the URL and token.
+"""
+import json, os, socket, sys, time, urllib.request, urllib.error
+
+PROJ = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "test_project")
+CONN = json.load(open(os.path.join(PROJ, ".godot/editor/gamewright_connection.json")))
+URL, TOKEN = CONN["url"], CONN["token"]
+passed, failed = 0, []
+_id = 0
+
+
+def http(body, headers=None, token=TOKEN):
+    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+    if token is not None:
+        h["Authorization"] = "Bearer " + token
+    h.update(headers or {})
+    req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers=h, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        return e.code, (json.loads(raw) if raw else None)
+
+
+def rpc(method, params=None):
+    global _id
+    _id += 1
+    status, res = http({"jsonrpc": "2.0", "id": _id, "method": method, "params": params or {}})
+    assert status == 200, (status, res)
+    assert res["id"] == _id, res
+    return res
+
+
+def call(name, **args):
+    res = rpc("tools/call", {"name": name, "arguments": args})["result"]
+    data = json.loads(res["content"][0]["text"])
+    data["_isError"] = res["isError"]
+    data["_content"] = res["content"]
+    return data
+
+
+def check(name, cond, detail=""):
+    global passed
+    if cond:
+        passed += 1
+        print(f"  ok   {name}")
+    else:
+        failed.append(name)
+        print(f"  FAIL {name}  {str(detail)[:600]}")
+
+
+def tree_names(node):
+    out = [node["path"]]
+    for c in node.get("children", []):
+        out += tree_names(c)
+    return out
+
+
+print("== security")
+s, r = http({"jsonrpc": "2.0", "id": 1, "method": "ping"}, token=None)
+check("no token -> 401", s == 401, s)
+s, r = http({"jsonrpc": "2.0", "id": 1, "method": "ping"}, token="x" * 64)
+check("wrong token -> 401", s == 401, s)
+s, r = http({"jsonrpc": "2.0", "id": 1, "method": "ping"}, {"Origin": "https://evil.example"})
+check("browser Origin rejected even with token -> 403", s == 403, s)
+s, r = http({"jsonrpc": "2.0", "id": 1, "method": "ping"}, {"Host": "evil.example:7820"})
+check("DNS-rebinding Host rejected -> 403", s == 403, s)
+# Is the port reachable on a non-loopback interface?
+port = int(URL.rsplit(":", 1)[1].split("/")[0])
+ext_ip = None
+try:
+    sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); sk.connect(("10.255.255.255", 1)); ext_ip = sk.getsockname()[0]; sk.close()
+except Exception:
+    pass
+if ext_ip and not ext_ip.startswith("127."):
+    try:
+        socket.create_connection((ext_ip, port), timeout=2).close(); reachable = True
+    except OSError:
+        reachable = False
+    check(f"not reachable from LAN address {ext_ip}", not reachable)
+
+print("== protocol")
+init = rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "1"}})
+check("initialize negotiates version", init["result"]["protocolVersion"] == "2025-06-18", init)
+check("server sends instructions", "api" in init["result"].get("instructions", ""))
+s, r = http({"jsonrpc": "2.0", "method": "notifications/initialized"})
+check("notification -> 202", s == 202, s)
+tl = rpc("tools/list")["result"]["tools"]
+names = [t["name"] for t in tl]
+check(f"tools/list ({len(names)} tools)", len(names) >= 15, names)
+
+def arrays_have_items(schema):
+    if isinstance(schema, dict):
+        if schema.get("type") == "array" and "items" not in schema:
+            return False
+        return all(arrays_have_items(v) for v in schema.values())
+    if isinstance(schema, list):
+        return all(arrays_have_items(v) for v in schema)
+    return True
+check("every array schema declares items (strict clients like Copilot)", all(arrays_have_items(t["inputSchema"]) for t in tl))
+r = call("status", bogus=1)
+check("unknown argument rejected", r["_isError"] and "unknown argument" in r["error"], r)
+
+print("== api grounding")
+r = call("api", **{"class": "CharacterBody2D"})
+check("api class lists move_and_slide", any(m.startswith("move_and_slide(") for m in r["methods"]), r)
+r = call("api", **{"class": "KinematicBody2D"})
+check("Godot 3 class -> rename hint", r["_isError"] and "CharacterBody2D" in r["error"], r)
+r = call("api", **{"class": "Node2D", "member": "positon"})
+check("typo member -> did you mean", r["_isError"] and "position" in r["error"], r)
+r = call("api", **{"class": "CharacterBody2D", "member": "velocity"})
+check("member lookup searches parents", r.get("kind") == "property" and "Vector2" in r["signature"], r)
+r = call("api", search="raycast")
+check("search finds RayCast2D", "RayCast2D" in r["classes"], r)
+
+print("== scenes + atomic edit")
+for f in ["player.tscn", "player.gd"]:
+    p = os.path.join(PROJ, f)
+    if os.path.exists(p):
+        os.remove(p)
+r = call("scene_create", path="res://player.tscn", root_type="CharacterBody2D", root_name="Player")
+check("scene_create", not r["_isError"] and r["root"]["type"] == "CharacterBody2D", r)
+r = call("scene_create", path="res://player.tscn", root_type="Node2D")
+check("scene_create refuses overwrite", r["_isError"], r)
+r = call("scene_create", path="/etc/passwd.tscn", root_type="Node2D")
+check("absolute path outside project rejected", r["_isError"], r)
+r = call("scene_create", path="res://../escape.tscn", root_type="Node2D")
+check("path traversal rejected", r["_isError"], r)
+
+r = call("edit", description="Build player", ops=[
+    {"op": "add", "type": "Sprite2D", "name": "Sprite", "properties": {"position": "Vector2(0, -16)", "modulate": "#ff8800"}},
+    {"op": "add", "type": "CollisionShape2D", "name": "Hitbox", "properties": {"shape": "new:CapsuleShape2D", "shape:radius": 12}},
+    {"op": "add", "type": "Node2D", "parent": "Sprite", "name": "Muzzle", "properties": {"position": [8, 0]}},
+])
+check("edit batch applied", not r["_isError"] and len(r["applied"]) == 3, r)
+tree = call("scene_tree")
+check("nested add under node added in same batch", "Sprite/Muzzle" in tree_names(tree["tree"]), tree)
+n = call("node_get", node="Hitbox", properties=["shape"])
+check("sub-resource created", "CapsuleShape2D" in str(n["properties"]["shape"]), n)
+n = call("node_get", node="Sprite")
+check("values verified: modulate", n["properties"].get("modulate", "").startswith("Color(1, 0.53"), n)
+
+before = tree_names(call("scene_tree")["tree"])
+r = call("edit", ops=[
+    {"op": "add", "type": "Label", "name": "ShouldNotExist"},
+    {"op": "set", "node": "Sprite", "properties": {"modulate": "not-a-color"}},
+])
+after = tree_names(call("scene_tree")["tree"])
+check("invalid batch -> error, NOTHING applied (atomic)", r["_isError"] and before == after and "Nothing was changed" in r["error"], r)
+r = call("edit", ops=[{"op": "set", "node": "Sprite", "properties": {"positon": [1, 2]}}])
+check("unknown property -> did you mean", r["_isError"] and "position" in r["error"], r)
+r = call("edit", ops=[{"op": "add", "type": "KinematicBody2D"}])
+check("Godot 3 node type -> rename hint", r["_isError"] and "CharacterBody2D" in r["error"], r)
+r = call("edit", ops=[{"op": "set", "node": "Nope", "properties": {"visible": False}}])
+check("missing node -> error", r["_isError"] and "not found" in r["error"], r)
+r = call("edit", ops=[{"op": "add", "type": "Sprite2D", "name": "Sprite"}])
+check("duplicate name rejected (no silent rename)", r["_isError"] and "already has a child" in r["error"], r)
+r = call("edit", ops=[{"op": "set", "node": "Sprite", "properties": {"texture_filter": "nearest"}}])
+check("enum by name", not r["_isError"], r)
+
+r = call("edit", description="Hide sprite", ops=[{"op": "set", "node": "Sprite", "properties": {"visible": False}}])
+r = call("undo")
+check("undo reverts AI action", r.get("undone") == "AI: Hide sprite", r)
+n = call("node_get", node="Sprite", properties=["visible"])
+check("value restored after undo", n["properties"]["visible"] is True, n)
+
+print("== scripts")
+bad = "extends CharacterBody2D\n\nfunc _physics_process(delta):\n\tvelocity.y += gravity * delta\n\tmove_and_slide(velocity)\n"
+r = call("script_write", path="res://player.gd", content=bad)
+check("broken GDScript refused, nothing written", r["_isError"] and not os.path.exists(os.path.join(PROJ, "player.gd")), r)
+check("compile errors have line numbers", any(e.get("line", -1) > 0 for e in r.get("compile_errors", [])), r)
+good = """extends CharacterBody2D
+
+signal jumped
+
+const SPEED := 200.0
+const JUMP := -400.0
+var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
+
+
+func _physics_process(delta: float) -> void:
+\tif not is_on_floor():
+\t\tvelocity.y += gravity * delta
+\tif Input.is_action_just_pressed("jump"):
+\t\tvelocity.y = JUMP
+\t\tprint("PLAYER_JUMPED")
+\t\tjumped.emit()
+\tmove_and_slide()
+"""
+r = call("script_write", path="res://player.gd", content=good)
+check("valid script written", not r["_isError"], r)
+sha = r.get("sha")
+r = call("script_write", path="res://player.gd", content=good + "\n")
+check("overwrite without sha refused", r["_isError"] and "sha" in r["error"], r)
+rd = call("script_read", path="res://player.gd")
+check("script_read sha matches", rd["sha"] == sha, rd)
+r = call("script_edit", path="res://player.gd", sha=sha, edits=[{"old": "const SPEED := 200.0", "new": "const SPEED := 250.0"}])
+check("script_edit applied", not r["_isError"] and "250.0" in open(os.path.join(PROJ, "player.gd")).read(), r)
+r = call("script_edit", path="res://player.gd", sha=sha, edits=[{"old": "250", "new": "300"}])
+check("stale sha refused", r["_isError"] and "changed since" in r["error"], r)
+r = call("script_check", content="extends Node\nfunc f(:\n")
+check("script_check reports errors", r["ok"] is False and len(r["errors"]) > 0, r)
+
+r = call("edit", description="Wire player", ops=[
+    {"op": "attach_script", "node": ".", "script": "res://player.gd"},
+    {"op": "add", "type": "Timer", "name": "Cooldown"},
+    {"op": "connect", "node": "Cooldown", "signal": "timeout", "target": ".", "method": "on_cooldown"},
+    {"op": "group", "node": ".", "group": "player"},
+])
+check("attach script + connect + group", not r["_isError"], r)
+check("connect warns about missing method", "warning" in json.dumps(r["applied"]), r)
+r = call("scene_save")
+check("scene_save", not r["_isError"], r)
+txt = open(os.path.join(PROJ, "player.tscn")).read()
+check("saved .tscn has nodes, script, connection, group",
+      all(s in txt for s in ['name="Muzzle"', 'player.gd', '[connection signal="timeout"', 'groups=["player"]']), txt)
+
+print("== project settings + input map")
+r = call("project", action="set", settings={"application/config/name": "Gamewright Test"})
+check("project set + verify", not r["_isError"], r)
+r = call("project", action="set", settings={"display/window/size/viewport_widht": 1280})
+check("unknown setting -> did you mean, nothing changed", r["_isError"] and "viewport_width" in r["error"], r)
+r = call("project", action="set_inputs", inputs={"jump": ["Space", "W"], "e2e_select": ["mouse:left"]})
+check("set_inputs", not r["_isError"] and r["actions"]["jump"] == ["Space", "W"], r)
+r = call("project", action="set_inputs", inputs={"bad": ["NotAKey"]})
+check("bad key rejected", r["_isError"], r)
+r = call("project", action="inputs")
+check("inputs lists actions", "e2e_select" in r["actions"], r)
+
+print("== play-test loop")
+r = call("scene_open", path="res://main.tscn")
+check("scene_open main", not r["_isError"], r)
+r = call("edit", description="Add player and floor", save=True, ops=[
+    {"op": "instance", "scene": "res://player.tscn", "name": "Player", "properties": {"position": [100, 100]}},
+    {"op": "add", "type": "StaticBody2D", "name": "Floor", "properties": {"position": [100, 300]}},
+    {"op": "add", "type": "CollisionShape2D", "parent": "Floor", "name": "Shape",
+     "properties": {"shape": "new:RectangleShape2D", "shape:size": [800, 20]}},
+])
+check("instance + floor", not r["_isError"], r)
+r = call("run", wait_ms=20000)
+check("run: game started and runtime connected", r.get("runtime_connected") is True, r)
+if r.get("runtime_connected"):
+    cursor = r["log_cursor"]
+    g = call("game", action="tree")
+    check("game tree shows Player", "Player" in json.dumps(g), g)
+    call("game", action="wait", ms=1500)
+    p1 = call("game", action="get", node="Player", properties=["position", "velocity"])
+    check("player fell onto floor (live physics)", "Vector2(100, 2" in str(p1["values"]["position"]), p1)
+    r = call("game", action="input", events=[{"action": "jump", "hold_ms": 100}])
+    check("inject jump", not r["_isError"], r)
+    r = call("game", action="input", events=[{"action": "fly"}])
+    check("undefined action -> helpful error", r["_isError"] and "jump" in r["error"], r)
+    call("game", action="wait", physics_frames=10)
+    lg = call("logs", since=cursor, source="game")
+    check("game print() reaches logs", any("PLAYER_JUMPED" in e["message"] for e in lg["entries"]), lg)
+    lg2 = call("logs", since=lg["cursor"])
+    check("cursor returns only new lines", all(e["seq"] > lg["cursor"] for e in lg2["entries"]), lg2)
+    ss = call("game", action="screenshot")
+    imgs = [c for c in ss["_content"] if c["type"] == "image"]
+    if imgs:
+        import base64
+        open(os.path.join(os.path.dirname(__file__), "last_screenshot.png"), "wb").write(base64.b64decode(imgs[0]["data"]))
+    if os.environ.get("DISPLAY"):
+        check("screenshot returns a PNG of the live game", len(imgs) == 1 and imgs[0]["mimeType"] == "image/png", ss)
+    else:
+        check("headless screenshot gives a clear reason", ss["_isError"] and "headless" in ss["error"], ss)
+    r = call("game", action="get", node=".", properties=["get_children"])
+    check("live get: method name -> error, not garbage", r["_isError"] and "method" in r["error"], r)
+    r = call("game", action="get", node="Player", properties=["position:x", "velocity:y"])
+    check("live get: sub-properties", not r["_isError"] and isinstance(r["values"]["position:x"], (int, float)), r)
+    r = call("game", action="set", time_scale=2)
+    check("live set time_scale", r.get("time_scale") == 2, r)
+    call("game", action="set", time_scale=1)
+    r = call("game", action="input", events=[{"click": [100, 100], "button": "right"}, {"drag": [[10, 10], [200, 200]]}, {"key": "Space", "hold_ms": 50}])
+    check("right-click, drag, held key", not r["_isError"] and len(r["done"]) == 3, r)
+    errs = call("logs", since=0, levels=["script_error"])
+    check("compile checks don't pollute the project log", not any("gdscript://" in str(e.get("file", "")) for e in errs["entries"]), errs)
+    r = call("game", action="perf", ms=800)
+    check("perf: frame-time percentiles", not r["_isError"] and r["frames"] > 5 and r["frame_ms"]["p95"] >= r["frame_ms"]["p50"], r)
+    r = call("stop")
+    check("stop", r.get("stopped") is True, r)
+
+print(f"\n{passed} passed, {len(failed)} failed")
+if failed:
+    print("FAILED:", *failed, sep="\n  ")
+    sys.exit(1)
