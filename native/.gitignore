@@ -1,0 +1,7 @@
+godot-cpp/
+api/
+build/
+.sconsign.dblite
+*.o
+*.os
+addons/forge/bin/
