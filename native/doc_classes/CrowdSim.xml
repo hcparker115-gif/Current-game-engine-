@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CrowdSim" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Simulates and draws thousands of hostile agents that path to a goal, pick targets, attack and keep apart.
+	</brief_description>
+	<description>
+		A crowd of agents on a grid. The agents follow a flow field toward a goal, attack what the script tells them they can attack, and report what they hit. The game rules (health of soldiers and buildings, scoring, effects) stay in script.
+		[b]Setup, once per map:[/b] [method configure], [method set_terrain], [method set_walls], [method set_goal], [method rebuild_field], and [method add_kind] for each agent type.
+		[b]Every frame:[/b] [method set_targets] with what the crowd may attack, [method advance], then apply [method take_attacks] and handle [method take_deaths].
+		[b]Your weapons:[/b] [method nearest], [method query_radius] and [method query_segment] find agents; [method damage], [method damage_radius], [method push_radius] and [method slow_radius] affect them.
+		Positions are in pixels in the node's local space. Agent speeds and ranges in [method add_kind] are in tiles. Agent ids are generational: an id held after its agent dies never refers to a different agent, so [method is_alive] is always safe to call.
+		The simulation runs in fixed steps of 1/60 s and is deterministic: the same calls in the same order give the same result on every platform, whether [member threaded] is on or off. See [code]docs/determinism.md[/code].
+		Every method checks its arguments. A bad value prints an error with a script backtrace and the call does nothing (or returns the documented failure value). It never crashes the game.
+		[codeblock]
+		var crowd := CrowdSim.new()
+		add_child(crowd)
+		crowd.configure(128, 72, 16.0, 1)
+		crowd.set_goal(PackedInt32Array([72 * 128 - 1]), Rect2(127 * 16, 71 * 16, 16, 16))
+		crowd.rebuild_field()
+		var grunt := crowd.add_kind({"speed": 2.4, "radius": 0.32, "color": Color.PURPLE})
+		for i in 1000:
+		    crowd.spawn(grunt, Vector2(randf() * 200, randf() * 1100), 20.0, 4.0, 0.8, false)
+
+		func _physics_process(delta):
+		    crowd.set_targets(handles, kinds, rects, radii)
+		    crowd.advance(delta)
+		    var hits := crowd.take_attacks()
+		    for i in hits.agent.size():
+		        apply_damage(hits.target[i], hits.damage[i])
+		[/codeblock]
+	</description>
+	<tutorials>
+		<link title="Determinism rules">https://github.com/hcparker115-gif/Current-game-engine-/blob/main/docs/determinism.md</link>
+	</tutorials>
+	<methods>
+		<method name="add_kind">
+			<return type="int" />
+			<param index="0" name="definition" type="Dictionary" />
+			<description>
+				Adds an agent type and returns its index for [method spawn]. Keys, all optional:
+				- [code]name[/code] ([String]).
+				- [code]speed[/code]: tiles per second (default 2.0).
+				- [code]radius[/code]: body radius in tiles, above 0 and at most 16 (default 0.3).
+				- [code]range[/code]: attack range in tiles; above 0 makes a ranged attacker (default 0).
+				- [code]hunt_civilians[/code]: if above 0, seeks civilians within this many tiles before anything else (default 0).
+				- [code]struct_seek[/code]: if above 0, attacks structures within this many tiles even when not blocked by them (default 0).
+				- [code]aggro_melee[/code], [code]aggro_ranged[/code]: how far, in tiles, melee and ranged agents notice soldiers (defaults 4.5 and 7).
+				- [code]civ_seek[/code]: how far, in tiles, agents notice civilians (default 3).
+				- [code]color[/code], [code]outline[/code] ([Color]): body and outline colours. The outline defaults to the body colour lightened.
+				- [code]bar_min_hp[/code]: health bars show only for agents with at least this much maximum health (default 25).
+				Speeds and ranges must be between 0 and 1000. Returns [code]-1[/code] if a value is out of range or 1,024 kinds already exist.
+			</description>
+		</method>
+		<method name="add_to_canvas_item">
+			<return type="void" />
+			<param index="0" name="canvas_item" type="RID" />
+			<description>
+				Draws the crowd into another canvas item. Call it from a parent's [method CanvasItem._draw] to place the crowd between the parent's own layers, and turn [member self_draw] off. The crowd is three draw commands whatever its size.
+			</description>
+		</method>
+		<method name="advance">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances the simulation by [param delta] seconds in whole fixed steps of 1/60 s, carrying the remainder to the next call, then updates the drawing. Returns the number of steps taken. At most [member max_steps] are taken per call; extra time is dropped and added to [member dropped_seconds]. [param delta] must be finite and not negative.
+			</description>
+		</method>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Removes every agent. Kinds, the map and the field are kept.
+			</description>
+		</method>
+		<method name="configure">
+			<return type="void" />
+			<param index="0" name="width" type="int" />
+			<param index="1" name="height" type="int" />
+			<param index="2" name="tile" type="float" />
+			<param index="3" name="seed" type="int" />
+			<description>
+				Sets the grid to [param width] × [param height] cells of [param tile] pixels, seeds the random number generator and removes every agent. Call it first. At most 4,096 cells per side and 8,388,608 cells in total; [param tile] must be above 0 and at most 1,024.
+			</description>
+		</method>
+		<method name="count">
+			<return type="int" />
+			<description>
+				Returns the number of agents. Same as [member agent_count].
+			</description>
+		</method>
+		<method name="damage">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="amount" type="float" />
+			<description>
+				Takes [param amount] health from one agent. At 0 or below it dies and appears in [method take_deaths]. A negative amount heals, with no cap. Does nothing if the agent is dead.
+			</description>
+		</method>
+		<method name="damage_radius">
+			<return type="int" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="amount" type="float" />
+			<description>
+				Takes [param amount] health from every agent whose centre is within [param radius] pixels of [param position]. Returns how many were hit.
+			</description>
+		</method>
+		<method name="get_agent_position">
+			<return type="Vector2" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns an agent's position, or [constant Vector2.ZERO] if it is dead.
+			</description>
+		</method>
+		<method name="get_agent_radius">
+			<return type="float" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns an agent's body radius in pixels, or [code]0[/code] if it is dead.
+			</description>
+		</method>
+		<method name="get_checksum">
+			<return type="int" />
+			<description>
+				Returns a hash of every agent's id, position and health. Two runs with the same inputs give the same checksum at the same step; use it in tests and to detect desyncs.
+			</description>
+		</method>
+		<method name="get_field">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the flow field: each cell's path cost to the goal, row by row. A straight step costs 10, a diagonal 14, and entering a wall cell 160 more. Unreachable and blocked cells hold 1,073,741,824. Useful for debugging overlays.
+			</description>
+		</method>
+		<method name="get_positions">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns every agent's position, in internal order. The order changes as agents die, so use it for drawing or statistics, not to identify agents.
+			</description>
+		</method>
+		<method name="is_alive">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns [code]true[/code] if [param id] refers to a living agent. Safe for any value, including stale ids.
+			</description>
+		</method>
+		<method name="nearest">
+			<return type="int" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<description>
+				Returns the id of the living agent nearest to [param position] within [param radius] pixels, or [code]-1[/code] if there is none.
+			</description>
+		</method>
+		<method name="push_radius">
+			<return type="void" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="distance" type="float" />
+			<description>
+				Moves every agent within [param radius] pixels of [param position] [param distance] pixels directly away from it. A negative distance pulls them in. Agents are not moved into blocked cells.
+			</description>
+		</method>
+		<method name="query_radius">
+			<return type="PackedInt64Array" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<description>
+				Returns the ids of living agents whose centre is within [param radius] pixels of [param position]. The order is stable for the same state but has no meaning.
+			</description>
+		</method>
+		<method name="query_segment">
+			<return type="Dictionary" />
+			<param index="0" name="from" type="Vector2" />
+			<param index="1" name="to" type="Vector2" />
+			<param index="2" name="extra" type="float" />
+			<param index="3" name="max_hits" type="int" />
+			<description>
+				Finds agents whose body touches the segment from [param from] to [param to], widened by [param extra] pixels, nearest to [param from] first, at most [param max_hits]. Use it for bullets and beams; [param max_hits] is the pierce count. Returns [code]{"ids": PackedInt64Array, "pos": PackedVector2Array}[/code], where [code]pos[/code] is each agent's position.
+			</description>
+		</method>
+		<method name="rebuild_field">
+			<return type="void" />
+			<description>
+				Recomputes the flow field from the terrain, walls and goal. Call it after [method set_terrain], [method set_walls] or [method set_goal], for example when a wall is destroyed.
+			</description>
+		</method>
+		<method name="set_goal">
+			<return type="void" />
+			<param index="0" name="cells" type="PackedInt32Array" />
+			<param index="1" name="rect" type="Rect2" />
+			<description>
+				Sets where the crowd is heading. [param cells] are the goal cells for pathing, as [code]y * width + x[/code]. [param rect] is the goal's area in pixels: agents with no other target attack it when they reach it, reported with target [code]0[/code] in [method take_attacks].
+			</description>
+		</method>
+		<method name="set_push_zones">
+			<return type="void" />
+			<param index="0" name="xyr" type="PackedFloat32Array" />
+			<description>
+				Sets circles that push agents out, as x, y, radius triples in pixels. Agents inside drift outward at 2 tiles per second on top of their own movement. Use them for shields and for units the crowd should flow around. They stay in effect until the next call.
+			</description>
+		</method>
+		<method name="set_targets">
+			<return type="void" />
+			<param index="0" name="handles" type="PackedInt64Array" />
+			<param index="1" name="kinds" type="PackedByteArray" />
+			<param index="2" name="rects" type="PackedFloat32Array" />
+			<param index="3" name="radii" type="PackedFloat32Array" />
+			<description>
+				Tells the crowd what it may attack until the next call. One entry per target:
+				- [param handles]: your id for the target, reported back in [method take_attacks]. Any value except 0; [method Object.get_instance_id] works well.
+				- [param kinds]: 0 soldier, 1 civilian, 2 structure.
+				- [param rects]: four values per target (x, y, width, height) in pixels. Use width and height 0 for a point target.
+				- [param radii]: the target's size in pixels, added to an attacker's reach.
+				A breakable wall from [method set_walls] must also be listed here, as a structure with its wall handle, before agents will attack it.
+			</description>
+		</method>
+		<method name="set_terrain">
+			<return type="void" />
+			<param index="0" name="blocked" type="PackedByteArray" />
+			<description>
+				Sets impassable cells: one byte per cell, row by row, 1 for blocked. Call [method rebuild_field] afterwards.
+			</description>
+		</method>
+		<method name="set_walls">
+			<return type="void" />
+			<param index="0" name="handles" type="PackedInt64Array" />
+			<description>
+				Sets breakable walls: one handle per cell, row by row, 0 for no wall. Agents path through walls at a high cost and attack the wall when it is the next step on their path. When your script destroys a wall, set its cell to 0 here and call [method rebuild_field].
+			</description>
+		</method>
+		<method name="slow_radius">
+			<return type="void" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="seconds" type="float" />
+			<description>
+				Halves the speed of every agent within [param radius] pixels of [param position] for [param seconds]. A longer slow already in effect is kept. Slowed agents are drawn with a blue outline.
+			</description>
+		</method>
+		<method name="spawn">
+			<return type="int" />
+			<param index="0" name="kind" type="int" />
+			<param index="1" name="position" type="Vector2" />
+			<param index="2" name="hp" type="float" />
+			<param index="3" name="damage" type="float" />
+			<param index="4" name="rate" type="float" />
+			<param index="5" name="frenzied" type="bool" />
+			<description>
+				Adds an agent and returns its id. [param hp] is its health, [param damage] what each attack deals, and [param rate] seconds between attacks. [param frenzied] only changes how it is drawn (a red outline); give frenzied agents their extra strength through the other values. Returns [code]-1[/code] if [param kind] is unknown, a value is out of range, or 250,000 agents already exist.
+			</description>
+		</method>
+		<method name="take_attacks">
+			<return type="Dictionary" />
+			<description>
+				Returns and clears the attacks made since the last call, as parallel arrays: [code]agent[/code] (attacker id), [code]kind[/code] (attacker kind), [code]target[/code] (the handle from [method set_targets], or 0 for the goal), [code]damage[/code], [code]ranged[/code] (1 for ranged), and [code]from[/code] and [code]to[/code] (positions, for drawing shots). The crowd does not change targets' health; your script applies the damage.
+			</description>
+		</method>
+		<method name="take_deaths">
+			<return type="Dictionary" />
+			<description>
+				Returns and clears the agents that died since the last call, as parallel arrays: [code]id[/code], [code]kind[/code], [code]pos[/code] and [code]radius[/code] (pixels).
+			</description>
+		</method>
+		<method name="update_render">
+			<return type="void" />
+			<description>
+				Updates the drawing from the current state. [method advance] already does this; call it yourself only after changing agents without advancing, for example while [member frozen].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="agent_count" type="int" setter="" getter="count" default="0">
+			The number of agents. Read-only.
+		</member>
+		<member name="dropped_seconds" type="float" setter="" getter="get_dropped_seconds" default="0.0">
+			Total simulation time dropped because a call to [method advance] needed more than [member max_steps] steps. If this grows, the game is falling behind. Read-only.
+		</member>
+		<member name="frozen" type="bool" setter="set_frozen" getter="is_frozen" default="false">
+			When [code]true[/code], agents keep moving but never attack. Useful for benchmarks and cutscenes.
+		</member>
+		<member name="max_steps" type="int" setter="set_max_steps" getter="get_max_steps" default="64">
+			The most fixed steps one call to [method advance] may take, from 1 to 1,024. Limits how long the game stalls catching up after a hitch.
+		</member>
+		<member name="recycle_rect" type="Rect2" setter="set_recycle_rect" getter="get_recycle_rect" default="Rect2(0, 0, 0, 0)">
+			Benchmark mode. When the rect has an area, agents that reach the goal move to a random point in it instead of attacking, so a crowd keeps flowing forever.
+		</member>
+		<member name="render_ms" type="float" setter="" getter="get_render_ms" default="0.0">
+			Milliseconds the last [method advance] spent preparing the drawing. Read-only.
+		</member>
+		<member name="self_draw" type="bool" setter="set_self_draw" getter="get_self_draw" default="true">
+			When [code]true[/code], the node draws the crowd itself. Turn it off when a parent draws it with [method add_to_canvas_item].
+		</member>
+		<member name="sim_ms" type="float" setter="" getter="get_sim_ms" default="0.0">
+			Milliseconds the last [method advance] spent simulating. Read-only.
+		</member>
+		<member name="threaded" type="bool" setter="set_threaded" getter="is_threaded" default="true">
+			When [code]true[/code], per-agent work runs on Godot's [WorkerThreadPool] once there are at least 1,024 agents. Results are identical either way.
+		</member>
+	</members>
+</class>

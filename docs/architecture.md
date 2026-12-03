@@ -1,0 +1,98 @@
+# Architecture
+
+The Current is not an engine fork. It is two add-ons for a normal Godot 4.5+ project, plus the tests and rules
+that hold them to a standard.
+
+```
+              ┌──────────────── Godot editor ─────────────────┐
+ AI client ──▶│ Current AI (GDScript editor plugin)           │
+ (Claude Code │  MCP over HTTP on 127.0.0.1, token required   │
+  or any MCP  │  tools → UndoRedo → scene / scripts / project │
+  client)     │  debugger bridge ──▶ running game             │
+              └───────────────────────────────────────────────┘
+              ┌──────────────── Your game ─────────────────────┐
+              │ GDScript: game rules, UI, saves                │
+              │   │ small, checked calls                       │
+              │   ▼                                            │
+              │ Current Native (GDExtension, C++17)            │
+              │   src/godot/  bindings: validate, convert      │
+              │   src/core/   engine-free algorithms           │
+              └───────────────────────────────────────────────┘
+```
+
+## The split: rules in script, hot loops in C++
+
+Game rules (what a soldier costs, what happens when a wall falls, scoring) stay in GDScript. Designers can
+change them, and Current AI can read and edit them with the engine checking every change.
+
+Work that GDScript cannot do fast enough moves into Current Native. That means per-agent loops over thousands of
+entities, pathfinding fields and spatial queries. Each module exposes a narrow interface: the script tells it what
+exists, advances it, and reads back events. The module never reaches into the scene tree.
+
+## Current AI (`ai/`)
+
+An editor plugin that serves the [Model Context Protocol](https://modelcontextprotocol.io) so an AI assistant can
+work in the live editor.
+
+| Folder | Role |
+|---|---|
+| `server/` | HTTP and MCP on 127.0.0.1 only, with a per-project token written to `current_ai_connection.json` |
+| `tools/` | The 18 tools: inspect, API lookup, edit, scripts, project settings, run and play |
+| `core/` | The journal (every AI change is one undo step), path safety, value conversion, log capture |
+| `runtime/` | An autoload in the running game plus a debugger bridge: input, screenshots, frame timings |
+| `ui/` | The dock: status, connection setup, journal |
+
+Safety rules every tool follows:
+
+- **Inside the project only.** Paths are resolved and checked to be inside `res://`.
+- **Undoable.** Edits go through the editor's UndoRedo, one action per tool call.
+- **Checked against the real engine.** API lookups and script checks ask the running editor's ClassDB and
+  GDScript parser, not a model's memory of the API.
+
+The end-to-end suite (`ai/tests/e2e.py`, 68 checks) drives a real headless editor over real MCP. CI runs it on
+Godot 4.5, 4.6 and 4.7 on Linux, and on 4.7 on Windows and macOS.
+
+## Current Native (`native/`)
+
+One GDExtension library, `libcurrent_native`, holding every native module.
+
+| Folder | Role |
+|---|---|
+| `src/core/` | Engine-free C++17. No Godot headers. Unit-tested, benchmarked and determinism-tested on its own |
+| `src/godot/` | Bindings: Godot types in and out, every argument validated |
+| `doc_classes/` | The class reference, compiled into debug builds (editor help) and rendered to `docs/api/` |
+| `tests/` | Unit tests, the determinism battle, a microbenchmark, the binding fuzzer |
+| `addons/current_native/` | What you copy into a project: the `.gdextension` file and built libraries |
+
+The library is built against godot-cpp `godot-4.5-stable`. Those bindings load on Godot 4.5, 4.6 and 4.7.
+
+### Guarantees
+
+| Guarantee | How it is held |
+|---|---|
+| Bad input from script never crashes the game | Every binding validates; `tests/fuzz` calls every method with hostile values on 4.5, 4.6, 4.7 |
+| Same inputs, same result, everywhere | [Determinism rules](determinism.md); one battle checked on Linux, Windows, macOS and WebAssembly, serial and threaded |
+| Faster than what it replaces | Each module ships with a benchmark against the code it replaced |
+| Every binding is documented | `tools/api_docs.py --check` in CI |
+
+### Modules
+
+| Module | Class | Reference |
+|---|---|---|
+| Crowds: flow-field pathing, spatial hashing, batched drawing | `CrowdSim` (Node2D) | [API](api/CrowdSim.md) |
+
+To add one, see [Adding a native module](adding-a-module.md).
+
+## Platforms
+
+| | Linux | Windows | macOS | Web |
+|---|---|---|---|---|
+| Current Native builds | ✓ | ✓ | ✓ (universal framework) | ✓ (no threads) |
+| Determinism checked | ✓ | ✓ | ✓ (arm64) | ✓ |
+| Current AI e2e | 4.5, 4.6, 4.7 | 4.7 | 4.7 | — (editor only) |
+
+## Proving ground
+
+Sentinel Rise, rebuilt on The Current, is the full-scale test. It has its own native module (the mission sim, a
+port of the original JavaScript) with golden tests that replay recorded games on all 20 maps, a perf table against
+the original, and versioned saves.

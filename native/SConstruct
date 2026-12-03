@@ -13,13 +13,19 @@ env.Append(CPPPATH=["src/core", "src/godot"])
 if not env.get("is_msvc", False):
     env.Append(CCFLAGS=["-ffp-contract=off"])
 
+sources = core_sources + godot_sources
+# The class reference (doc_classes/*.xml) is compiled into editor and debug builds, so
+# CrowdSim shows in the editor's help. tools/api_docs.py renders the same XML to docs/api/.
+if env["target"] in ["editor", "template_debug"]:
+    sources.append(env.GodotCPPDocData("build/gen/doc_data.gen.cpp", source=Glob("doc_classes/*.xml")))
+
 suffix = env["suffix"]
 if env["platform"] == "macos":
     # Godot loads macOS extensions from a .framework bundle (see current_native.gdextension).
     name = f"libcurrent_native.macos.{env['target']}"
-    lib = env.SharedLibrary(f"addons/current_native/bin/{name}.framework/{name}", core_sources + godot_sources)
+    lib = env.SharedLibrary(f"addons/current_native/bin/{name}.framework/{name}", sources)
 else:
-    lib = env.SharedLibrary(f"addons/current_native/bin/libcurrent_native{suffix}{env['SHLIBSUFFIX']}", core_sources + godot_sources)
+    lib = env.SharedLibrary(f"addons/current_native/bin/libcurrent_native{suffix}{env['SHLIBSUFFIX']}", sources)
 Default(lib)
 
 # Engine-free tests: plain C++, no Godot needed.

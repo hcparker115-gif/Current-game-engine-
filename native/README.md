@@ -45,6 +45,9 @@ editor, so the build pins the 4.5 bindings. These are forward compatible and loa
 
 ## CrowdSim
 
+Full reference: [docs/api/CrowdSim.md](../docs/api/CrowdSim.md) (also in the editor's help, F1). To add a
+module, see [docs/adding-a-module.md](../docs/adding-a-module.md).
+
 A `Node2D`. The script side gives it three things:
 
 - **The map:** `configure`, `set_terrain`, `set_walls` (cell → handle of a breakable structure), `set_goal`,
@@ -112,9 +115,8 @@ size stays constant.
 | 10,000 | 5.22 | 522 |
 | 20,000 | 14.5 | 727 |
 
-Cost per agent rises with density because packed crowds have more neighbours per cell. The next steps are a
-WorkerThreadPool split of the per-agent loop, which already has no cross-agent writes, and density-capped
-separation.
+Cost per agent rises with density because packed crowds have more neighbours per cell. Above 1,024 agents the
+per-agent loop runs on Godot's WorkerThreadPool (`threaded`, on by default) with identical results.
 
 ## Known issues
 

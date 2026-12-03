@@ -28,13 +28,24 @@ cd native && ./bootstrap.sh && scons -j4
 | Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 68 |
 | Current Native unit tests | `cd native && scons tests` | 671 |
 
-Both suites run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on 4.7.1 on Windows and macOS.
+| Determinism (one battle, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly |
+| Binding fuzz (hostile calls to every method) | see [adding a module](docs/adding-a-module.md#4-fuzz-it) | 12,000 calls per Godot version |
+
+All of these run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on
+4.7.1 on Windows and macOS. Current Native is built for Linux, Windows, macOS and the web.
+
+## Docs
+
+- [Architecture](docs/architecture.md): how the parts fit, and what each one guarantees.
+- [Determinism](docs/determinism.md): the rule, what is tested, and what a module must do.
+- [Adding a native module](docs/adding-a-module.md): core, binding, tests, fuzzing, docs and benchmark.
+- [API reference](docs/api/): every Current Native class, generated from `native/doc_classes`.
 
 ## Proving ground
 
 Sentinel Rise (in the `Sentinel-rise` repository, branch `godot-remake`) is being rebuilt on The Current as a
-full-scale test. All 20 generated maps are identical to the original's, the mission sim runs natively, and it has
-a web build.
+full-scale test. All 20 generated maps are identical to the original's, the native mission sim replays recorded games
+from the original on all 20 maps checksum for checksum, saves are versioned, and it has a web build.
 
 ## History
 

@@ -20,6 +20,8 @@ jobs:
       - name: Unit tests and benchmark
         working-directory: native
         run: ./bootstrap.sh && scons tests -j4
+      - name: Every binding documented, docs/api current
+        run: python3 native/tools/api_docs.py --check
 
   determinism:
     name: Determinism (${{ matrix.name }})
