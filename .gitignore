@@ -1,2 +1,4 @@
 build/
 showcase/.godot/
+__pycache__/
+*.pyc

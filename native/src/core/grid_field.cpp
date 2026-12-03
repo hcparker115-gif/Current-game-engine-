@@ -80,7 +80,7 @@ void GridField::rebuild() {
 			const int ni = index(nx, ny);
 			int32_t step = k < 4 ? STRAIGHT : DIAGONAL;
 			if (walls_[ni] != 0) {
-				step += wall_cost_;
+				step += WALL_COST;
 			}
 			if (d + step < dist_[ni]) {
 				dist_[ni] = d + step;

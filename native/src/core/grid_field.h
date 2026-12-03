@@ -35,7 +35,6 @@ public:
 	void set_blocked(const std::vector<uint8_t> &blocked);
 	void set_walls(const std::vector<int64_t> &walls);
 	void set_goal(const std::vector<int32_t> &goal_cells);
-	void set_wall_cost(int32_t c) { wall_cost_ = c; }
 
 	// Recompute distances and the per-cell "next step" table.
 	void rebuild();
@@ -57,11 +56,9 @@ public:
 	const std::vector<int32_t> &distances() const { return dist_; }
 
 private:
-	bool walkable_for_field(int cx, int cy) const { return !blocked(cx, cy); }
-
 	int w_ = 0, h_ = 0;
 	float tile_ = 32.0f;
-	int32_t wall_cost_ = 160;
+	static constexpr int32_t WALL_COST = 160;  // extra cost to path through a breakable wall
 	std::vector<uint8_t> blocked_;
 	std::vector<int64_t> walls_;
 	std::vector<int32_t> goal_;

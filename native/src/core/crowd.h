@@ -135,7 +135,6 @@ public:
 	const std::vector<float> &slow() const { return slow_; }
 	const std::vector<uint16_t> &kinds() const { return kind_; }
 	const std::vector<uint8_t> &frenzied() const { return frenzied_; }
-	const std::vector<uint32_t> &ids() const { return id_; }
 
 	uint64_t checksum() const;  // for determinism tests
 

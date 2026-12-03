@@ -112,7 +112,6 @@ std::string run(Mode mode) {
 	for (int i = 0; i < 6; i++) units.push_back({3000000 + i, TARGET_STRUCTURE, {(40.0f + i * 6) * T, 50.0f * T}, 400.0f});
 
 	std::ostringstream out;
-	std::vector<uint32_t> ids;
 	std::vector<SegmentHit> hits;
 	uint64_t attacks = 0, deaths = 0, walls_broken = 0;
 	for (int step = 1; step <= 1800; step++) {
