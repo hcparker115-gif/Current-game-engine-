@@ -52,7 +52,7 @@ jobs:
           SRC="tests/determinism.cpp src/core/crowd.cpp src/core/grid_field.cpp"
           case "${{ matrix.name }}" in
             "Windows MSVC")
-              cl //nologo //O2 //std:c++17 //EHsc //fp:precise //Isrc/core $SRC //Fe:determinism.exe
+              cl -nologo -O2 -std:c++17 -EHsc -fp:precise -Isrc/core $SRC -Fe:determinism.exe
               ./determinism.exe --check tests/determinism_expected.txt ;;
             WebAssembly)
               source "$HOME/emsdk/emsdk_env.sh"
