@@ -114,7 +114,24 @@ public:
 	// this and whenever terrain or walls change; rebuild_fields() does both fields.
 	void set_shelters(const std::vector<int32_t> &cells) { shelters_ = cells; }
 	void rebuild_shelters();
-	void rebuild_fields() { grid_.rebuild(); rebuild_shelters(); }
+	// Both fields; only what changed is recomputed (GridField::update), with
+	// the same result as a full rebuild.
+	void rebuild_fields() { finish_fields(); grid_.update(); rebuild_shelters(); }
+
+	// Big maps: rebuild both fields in the background. The next `delay_steps`
+	// steps follow the old fields; the step after switches to the new ones,
+	// waiting for the work if it is not done.
+	// The switch step does not depend on timing, so results are the same as a
+	// synchronous rebuild_fields() called just before that step, on any
+	// machine. Calling either again first completes the pending one.
+	// Runs `job` somewhere and returns a function that waits for it; without
+	// one, the work runs inside rebuild_fields_later().
+	using Background = std::function<std::function<void()>(std::function<void()> job)>;
+	void set_background(Background b) { background_ = std::move(b); }
+	void rebuild_fields_later(int delay_steps);
+	bool fields_pending() const { return swap_at_ >= 0; }
+	void finish_fields();  // complete a pending rebuild now (also on resize and destruction)
+	~Crowd();
 	const GridField &shelter_field() const { return safe_; }
 	// Whether nearest(), query_radius(), query_segment() and the *_radius
 	// effects see civilian agents. Off by default: a game's guns aim at the
@@ -122,6 +139,10 @@ public:
 	void set_queries_include_civilians(bool on) { queries_civ_ = on; }
 	bool queries_include_civilians() const { return queries_civ_; }
 	int kind_of(uint32_t id) const;  // -1 when not alive
+	// Spatial hash layout: 0 picks by map size and agent count, 1 one bucket
+	// per cell, 2 a table of occupied cells. Results are identical; only speed
+	// and memory differ. For tests and benchmarks.
+	void set_hash_mode(int m) { hash_mode_ = m; hash_dirty_ = true; }
 
 	uint32_t spawn(int kind, Vec2 pos, float hp, float damage, float rate, bool frenzied);
 	void clear();
@@ -209,6 +230,14 @@ private:
 	std::vector<uint32_t> cell_start_;  // hw*hh + 1
 	std::vector<uint32_t> sorted_;      // slots ordered by cell
 	std::vector<uint32_t> cell_of_;     // per slot
+	std::vector<uint32_t> bucket_of_;   // per slot: the cell, or its table entry when sparse
+	bool sparse_ = false;
+	int hash_mode_ = 0;
+	int table_bits_ = 6;
+	std::vector<int32_t> table_key_;    // sparse: occupied cell per entry, -1 when free
+	struct Range { uint32_t begin, end; };
+	Range cell_range(int c) const;
+	uint32_t table_hash(int32_t c) const { return (uint32_t(c) * 0x9e3779b1u) >> (32 - table_bits_); }
 	std::vector<float> push_x_, push_y_;
 	std::vector<uint32_t> scratch_;
 
@@ -228,6 +257,12 @@ private:
 	// (agents read each other's positions, so they must not see this step's moves).
 	GridField safe_;
 	std::vector<int32_t> shelters_;
+	static void build_shelter_field(const GridField &src, const std::vector<int32_t> &shelters, GridField &dst);
+	Background background_;
+	GridField job_grid_, job_safe_;
+	std::vector<int32_t> job_shelters_;
+	std::function<void()> job_wait_;
+	int64_t swap_at_ = -1;
 	int civilian_kinds_ = 0;
 	bool queries_civ_ = false;
 	bool skip(size_t i) const { return hp_[i] <= 0.0f || (!queries_civ_ && kinds_[kind_[i]].civilian); }

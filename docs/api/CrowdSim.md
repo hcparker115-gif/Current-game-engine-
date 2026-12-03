@@ -48,6 +48,7 @@ func _physics_process(delta):
 |---|---|---|
 | [`agent_count`](#agent_count) | `int` | `0` |
 | [`dropped_seconds`](#dropped_seconds) | `float` | `0.0` |
+| [`field_pending`](#field_pending) | `bool` | `false` |
 | [`frozen`](#frozen) | `bool` | `false` |
 | [`max_steps`](#max_steps) | `int` | `64` |
 | [`queries_include_civilians`](#queries_include_civilians) | `bool` | `false` |
@@ -82,6 +83,7 @@ func _physics_process(delta):
 | `PackedInt64Array` | [`query_radius`](#query_radius)`(position: Vector2, radius: float)` |
 | `Dictionary` | [`query_segment`](#query_segment)`(from: Vector2, to: Vector2, extra: float, max_hits: int)` |
 | `void` | [`rebuild_field`](#rebuild_field)`()` |
+| `void` | [`rebuild_field_later`](#rebuild_field_later)`(delay_steps: int)` |
 | `void` | [`set_goal`](#set_goal)`(cells: PackedInt32Array, rect: Rect2)` |
 | `void` | [`set_push_zones`](#set_push_zones)`(xyr: PackedFloat32Array)` |
 | `void` | [`set_shelters`](#set_shelters)`(cells: PackedInt32Array)` |
@@ -108,6 +110,12 @@ The number of agents. Read-only.
 `float dropped_seconds = 0.0` (read-only)
 
 Total simulation time dropped because a call to [`advance()`](#advance) needed more than [`max_steps`](#max_steps) steps. If this grows, the game is falling behind. Read-only.
+
+### field_pending
+
+`bool field_pending = false` (read-only)
+
+`true` between [`rebuild_field_later()`](#rebuild_field_later) and the step that switches to the new fields. Read-only.
 
 ### frozen
 
@@ -300,6 +308,14 @@ Finds agents whose body touches the segment from `from` to `to`, widened by `ext
 `void rebuild_field()`
 
 Recomputes the flow field from the terrain, walls and goal, and the civilians' field from the terrain, walls and shelters. Call it after [`set_terrain()`](#set_terrain), [`set_walls()`](#set_walls), [`set_goal()`](#set_goal) or [`set_shelters()`](#set_shelters), for example when a wall is destroyed.
+
+Only what changed is recomputed when the changes can only make paths shorter (a wall removed, terrain opened, a cost lowered); anything else is a full rebuild. The result is the same either way. On big maps, where a full rebuild takes long enough to drop frames, use [`rebuild_field_later()`](#rebuild_field_later).
+
+### rebuild_field_later
+
+`void rebuild_field_later(delay_steps: int)`
+
+Like [`rebuild_field()`](#rebuild_field), but the work runs on the `WorkerThreadPool` so a big map doesn't stall the frame. The next `delay_steps` fixed steps (1 to 600; 6 is 0.1 s) keep following the old fields, and the step after switches to the new ones, waiting for the work if it isn't finished. The switch step never depends on timing, so the result is exactly that of calling [`rebuild_field()`](#rebuild_field) just before that step, on every machine. Changes made in the meantime are kept for the next rebuild. Calling either method again first completes a pending rebuild. See [`field_pending`](#field_pending).
 
 ### set_goal
 

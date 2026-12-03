@@ -89,6 +89,31 @@ Civilians see each other's and the hostiles' positions as they were at the start
 deterministic across threads (the second battle in `tests/determinism.cpp`). Threat scans run a few times a second
 rather than every step. With a third of 20,000 agents civilian, a step costs about 1.3× an all-hostile crowd.
 
+### Big worlds
+
+Maps up to 4,096 cells a side (8 million cells) work. Three things keep their cost tied to what is happening
+rather than to the size of the map:
+
+- **The spatial hash follows the agents.** On a big map with agents spread thin, it keeps a table of only the
+  occupied cells. Each cell still holds its agents in the same order, so results are bit-identical to the
+  one-bucket-per-cell layout (a unit test runs both). 2,000 agents on a 2048×2048 map: 4.6 → 0.49 ms per step.
+- **Rebuilds repair what changed.** `rebuild_field()` recomputes only from the cells that changed when every change
+  can only make paths shorter (a wall broken, terrain opened, a cost lowered). Anything else, or a repair that
+  reaches more than a sixth of the map, is a full rebuild. Either way the field is exactly what a full rebuild gives;
+  720 random edit sequences are checked cell by cell. (`FlowField.update()` offers the same.)
+- **Rebuilds can run in the background.** Some changes really do alter the whole map: breaking into a walled fort
+  around the goal moves the distance of every cell outside it, about 0.5 s of work at 2048×2048.
+  `rebuild_field_later(steps)` runs that on the WorkerThreadPool while the crowd follows the old field, and
+  switches at a step fixed when you call it, waiting if the work is late. The switch step never depends on
+  timing, so the result matches a `rebuild_field()` made just before that step, on any machine.
+
+```gdscript
+func _on_wall_destroyed(cell: int) -> void:
+    walls[cell] = 0
+    crowd.set_walls(walls)
+    crowd.rebuild_field_later(6)   # new paths from 0.1 s from now
+```
+
 ### Inside
 
 - **Storage:** agents are stored as a structure of arrays. Ids are generational, so a stale id held by a soldier
@@ -162,6 +187,7 @@ size stays constant.
 | 20,000 agents, 4 threads | 3.61 | 181 |
 | 50,000 agents, 4 threads | 15.2 | 304 |
 | 20,000 agents, a third civilian | 16.4 | 819 |
+| 5,000 agents on a 2048×2048 map | 1.33 | 266 |
 | Flow field rebuild, 64×64 | 0.32 | 78 per cell |
 | Flow field rebuild, 256×256 | 4.9 | 75 per cell |
 

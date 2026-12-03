@@ -18,7 +18,7 @@
 		        unit.move_and_slide()
 		[/codeblock]
 		Cells are indexed row by row ([code]y * width + x[/code]) in the arrays. Moves go to the eight neighbours (four with [member diagonals] off), never cut corners past a blocked cell, and cost 1 cell straight and 1.4 diagonally plus the cell's extra cost ([method set_costs]). Distances are reported in cells.
-		Changes (blocked cells, costs, goals, [member diagonals], [member max_distance]) take effect at the next [method rebuild]. Rebuilds take about 75 ns per cell on a 2.1 GHz Xeon, so a 256x256 map rebuilds in about 5 ms; check [member rebuild_ms] on your own maps. Results are deterministic: the same inputs give the same field on every platform.
+		Changes (blocked cells, costs, goals, [member diagonals], [member max_distance]) take effect at the next [method rebuild] or [method update]. Rebuilds take about 75 ns per cell on a 2.1 GHz Xeon, so a 256x256 map rebuilds in about 5 ms; check [member rebuild_ms] on your own maps. Results are deterministic: the same inputs give the same field on every platform.
 		The grid is capped at 8192 cells on a side and about 4 million cells in total. [CrowdSim] uses the same field internally.
 	</description>
 	<tutorials>
@@ -155,6 +155,12 @@
 			<param index="0" name="cells" type="Vector2i[]" />
 			<description>
 				Sets the goal cells. Every cell flows to the nearest of them. A cell outside the grid gives an error and keeps the previous goals. With no goals, nothing is reachable.
+			</description>
+		</method>
+		<method name="update">
+			<return type="int" />
+			<description>
+				Brings the field up to date with the changes since the last [method rebuild] or [method update], and returns what it did: [code]0[/code] nothing had changed, [code]1[/code] repaired, [code]2[/code] rebuilt. Changes that can only make paths shorter (a cell unblocked, a cost lowered) are repaired outward from the changed cells, which on a big map is much cheaper when the change is local; anything else rebuilds. The field is exactly what [method rebuild] would give. [member rebuild_ms] reports the time taken.
 			</description>
 		</method>
 	</methods>

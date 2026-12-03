@@ -33,6 +33,7 @@ public:
 	void set_cell_cost(const godot::Vector2i &cell, int cost);
 	void set_goals(const godot::TypedArray<godot::Vector2i> &cells);
 	void rebuild();
+	int update();
 
 	void set_diagonals(bool on) { g_.set_diagonals(on); }
 	bool get_diagonals() const { return g_.diagonals(); }

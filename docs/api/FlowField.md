@@ -25,7 +25,7 @@ func _physics_process(delta):
 
 Cells are indexed row by row (`y * width + x`) in the arrays. Moves go to the eight neighbours (four with [`diagonals`](#diagonals) off), never cut corners past a blocked cell, and cost 1 cell straight and 1.4 diagonally plus the cell's extra cost ([`set_costs()`](#set_costs)). Distances are reported in cells.
 
-Changes (blocked cells, costs, goals, [`diagonals`](#diagonals), [`max_distance`](#max_distance)) take effect at the next [`rebuild()`](#rebuild). Rebuilds take about 75 ns per cell on a 2.1 GHz Xeon, so a 256x256 map rebuilds in about 5 ms; check [`rebuild_ms`](#rebuild_ms) on your own maps. Results are deterministic: the same inputs give the same field on every platform.
+Changes (blocked cells, costs, goals, [`diagonals`](#diagonals), [`max_distance`](#max_distance)) take effect at the next [`rebuild()`](#rebuild) or [`update()`](#update). Rebuilds take about 75 ns per cell on a 2.1 GHz Xeon, so a 256x256 map rebuilds in about 5 ms; check [`rebuild_ms`](#rebuild_ms) on your own maps. Results are deterministic: the same inputs give the same field on every platform.
 
 The grid is capped at 8192 cells on a side and about 4 million cells in total. `CrowdSim` uses the same field internally.
 
@@ -60,6 +60,7 @@ The grid is capped at 8192 cells on a side and about 4 million cells in total. `
 | `void` | [`set_cell_cost`](#set_cell_cost)`(cell: Vector2i, cost: int)` |
 | `void` | [`set_costs`](#set_costs)`(costs: PackedByteArray)` |
 | `void` | [`set_goals`](#set_goals)`(cells: Vector2i[])` |
+| `int` | [`update`](#update)`()` |
 
 ## Property descriptions
 
@@ -196,3 +197,9 @@ Sets the extra cost of entering each cell, one byte per cell, in tenths of a cel
 `void set_goals(cells: Vector2i[])`
 
 Sets the goal cells. Every cell flows to the nearest of them. A cell outside the grid gives an error and keeps the previous goals. With no goals, nothing is reachable.
+
+### update
+
+`int update()`
+
+Brings the field up to date with the changes since the last [`rebuild()`](#rebuild) or [`update()`](#update), and returns what it did: `0` nothing had changed, `1` repaired, `2` rebuilt. Changes that can only make paths shorter (a cell unblocked, a cost lowered) are repaired outward from the changed cells, which on a big map is much cheaper when the change is local; anything else rebuilds. The field is exactly what [`rebuild()`](#rebuild) would give. [`rebuild_ms`](#rebuild_ms) reports the time taken.

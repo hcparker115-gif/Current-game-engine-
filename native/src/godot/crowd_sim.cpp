@@ -1,5 +1,7 @@
 #include "crowd_sim.h"
 
+#include <memory>
+
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/worker_thread_pool.hpp>
@@ -53,6 +55,9 @@ struct GroupJob {
 void run_group_job(void *userdata, uint32_t index) {
 	(*static_cast<GroupJob *>(userdata)->fn)(int(index));
 }
+void run_task(void *userdata) {
+	(*static_cast<std::function<void()> *>(userdata))();
+}
 } // namespace
 
 // Crowd work runs on Godot's WorkerThreadPool (shared with the engine's own jobs).
@@ -72,7 +77,15 @@ void CrowdSim::set_threaded(bool on) {
 
 // Nothing touches the RenderingServer in the constructor: the editor instantiates
 // classes to read default property values and frees them after the renderer is gone.
-CrowdSim::CrowdSim() { set_threaded(true); }
+CrowdSim::CrowdSim() {
+	set_threaded(true);
+	// Background field rebuilds also go to the WorkerThreadPool.
+	crowd_.set_background([](std::function<void()> job) {
+		auto fn = std::make_shared<std::function<void()>>(std::move(job));
+		const int64_t id = WorkerThreadPool::get_singleton()->add_native_task(&run_task, fn.get(), false, "CrowdSim field");
+		return std::function<void()>([fn, id] { WorkerThreadPool::get_singleton()->wait_for_task_completion(id); });
+	});
+}
 
 void CrowdSim::ensure_meshes() {
 	if (body_mesh_.is_valid()) return;
@@ -94,6 +107,7 @@ void CrowdSim::ensure_meshes() {
 }
 
 CrowdSim::~CrowdSim() {
+	crowd_.finish_fields();  // never leave a field job running on the pool
 	free_layer(outline_);
 	free_layer(body_);
 	free_layer(bars_);
@@ -145,6 +159,7 @@ void CrowdSim::configure(int width, int height, float tile, int64_t seed) {
 	ERR_FAIL_COND_MSG(width > MAX_SIDE || height > MAX_SIDE || int64_t(width) * height > MAX_CELLS,
 			vformat("CrowdSim.configure: at most %d cells per side and %d cells in total", MAX_SIDE, MAX_CELLS));
 	ERR_FAIL_COND_MSG(tile > 1024.0f, "CrowdSim.configure: tile must be at most 1024 pixels");
+	crowd_.finish_fields();
 	crowd_.grid().resize(width, height, tile);
 	crowd_.seed(uint64_t(seed));
 	crowd_.clear();
@@ -178,6 +193,11 @@ void CrowdSim::set_goal(const PackedInt32Array &cells, const Rect2 &rect) {
 
 void CrowdSim::rebuild_field() {
 	crowd_.rebuild_fields();
+}
+
+void CrowdSim::rebuild_field_later(int delay_steps) {
+	ERR_FAIL_COND_MSG(delay_steps < 1 || delay_steps > 600, "CrowdSim.rebuild_field_later: delay_steps must be between 1 and 600");
+	crowd_.rebuild_fields_later(delay_steps);
 }
 
 void CrowdSim::set_shelters(const PackedInt32Array &cells) {
@@ -554,6 +574,9 @@ void CrowdSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_goal", "cells", "rect"), &CrowdSim::set_goal);
 	ClassDB::bind_method(D_METHOD("rebuild_field"), &CrowdSim::rebuild_field);
 	ClassDB::bind_method(D_METHOD("set_shelters", "cells"), &CrowdSim::set_shelters);
+	ClassDB::bind_method(D_METHOD("rebuild_field_later", "delay_steps"), &CrowdSim::rebuild_field_later, DEFVAL(6));
+	ClassDB::bind_method(D_METHOD("is_field_pending"), &CrowdSim::is_field_pending);
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "field_pending", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "", "is_field_pending");
 	ClassDB::bind_method(D_METHOD("get_shelter_field"), &CrowdSim::get_shelter_field);
 	ClassDB::bind_method(D_METHOD("get_field"), &CrowdSim::get_field);
 	ClassDB::bind_method(D_METHOD("add_kind", "definition"), &CrowdSim::add_kind);

@@ -199,6 +199,14 @@
 			<return type="void" />
 			<description>
 				Recomputes the flow field from the terrain, walls and goal, and the civilians' field from the terrain, walls and shelters. Call it after [method set_terrain], [method set_walls], [method set_goal] or [method set_shelters], for example when a wall is destroyed.
+				Only what changed is recomputed when the changes can only make paths shorter (a wall removed, terrain opened, a cost lowered); anything else is a full rebuild. The result is the same either way. On big maps, where a full rebuild takes long enough to drop frames, use [method rebuild_field_later].
+			</description>
+		</method>
+		<method name="rebuild_field_later">
+			<return type="void" />
+			<param index="0" name="delay_steps" type="int" default="6" />
+			<description>
+				Like [method rebuild_field], but the work runs on the [WorkerThreadPool] so a big map doesn't stall the frame. The next [param delay_steps] fixed steps (1 to 600; 6 is 0.1 s) keep following the old fields, and the step after switches to the new ones, waiting for the work if it isn't finished. The switch step never depends on timing, so the result is exactly that of calling [method rebuild_field] just before that step, on every machine. Changes made in the meantime are kept for the next rebuild. Calling either method again first completes a pending rebuild. See [member field_pending].
 			</description>
 		</method>
 		<method name="set_goal">
@@ -304,6 +312,9 @@
 		</member>
 		<member name="dropped_seconds" type="float" setter="" getter="get_dropped_seconds" default="0.0">
 			Total simulation time dropped because a call to [method advance] needed more than [member max_steps] steps. If this grows, the game is falling behind. Read-only.
+		</member>
+		<member name="field_pending" type="bool" setter="" getter="is_field_pending" default="false">
+			[code]true[/code] between [method rebuild_field_later] and the step that switches to the new fields. Read-only.
 		</member>
 		<member name="frozen" type="bool" setter="set_frozen" getter="is_frozen" default="false">
 			When [code]true[/code], agents keep moving but never attack. Useful for benchmarks and cutscenes.

@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <queue>
 #include <set>
+#include <memory>
 #include <tuple>
 
 using namespace current;
@@ -565,6 +566,212 @@ static void test_civilians() {
 	}
 }
 
+static void test_sparse_hash() {
+	// The same battle with one bucket per cell and with the table of occupied
+	// cells must be bit-identical, queries included.
+	auto run = [](int mode, std::vector<uint32_t> &found) {
+		Crowd c;
+		c.seed(3);
+		c.set_hash_mode(mode);
+		GridField &g = c.grid();
+		g.resize(300, 200, T);
+		Rng r(9);
+		std::vector<uint8_t> b(300 * 200);
+		for (auto &v : b) v = r.below(100) < 8;
+		std::vector<int32_t> goal, shelter;
+		for (int y = 95; y < 105; y++) { goal.push_back(y * 300 + 299); b[y * 300 + 299] = 0; }
+		for (int y = 10; y < 14; y++) { shelter.push_back(y * 300 + 150); b[y * 300 + 150] = 0; }
+		g.set_blocked(b);
+		g.set_goal(goal);
+		c.set_goal_rect({299 * T, 95 * T}, {T, 10 * T});
+		c.set_shelters(shelter);
+		c.rebuild_fields();
+		CrowdKind h; h.speed = 3.0f; h.civ_seek = 6.0f;
+		CrowdKind v; v.civilian = true; v.speed = 2.0f;
+		c.add_kind(h);
+		c.add_kind(v);
+		for (int k = 0; k < 3000;) {
+			const int x = int(r.below(300)), y = int(r.below(200));
+			if (b[y * 300 + x]) continue;
+			c.spawn(k % 4 == 0 ? 1 : 0, g.center_of(y * 300 + x), 20, 5, 0.5f, false);
+			k++;
+		}
+		uint64_t h1 = 0;
+		std::vector<uint32_t> q;
+		std::vector<SegmentHit> seg;
+		for (int s = 0; s < 200; s++) {
+			c.step(Crowd::FIXED_DT);
+			c.attacks().clear();
+			if (s % 20 == 0) {
+				h1 = h1 * 1099511628211ull ^ c.checksum();
+				c.query_radius({150 * T, 100 * T}, 40 * T, q);
+				found.insert(found.end(), q.begin(), q.end());
+				c.query_segment({0, 0}, {300 * T, 200 * T}, 4, 50, seg);
+				for (auto &e : seg) found.push_back(e.id);
+				found.push_back(c.nearest({20 * T, 20 * T}, 30 * T));
+				c.damage_radius({100 * T, 50 * T}, 10 * T, 7);
+			}
+		}
+		return h1 ^ c.checksum();
+	};
+	std::vector<uint32_t> fd, fs, fa;
+	const uint64_t dense = run(1, fd), sparse = run(2, fs), autom = run(0, fa);
+	CHECK(dense == sparse && fd == fs, "sparse hash gives the dense hash's results exactly");
+	CHECK(autom == dense && fa == fd, "automatic hash choice gives the same results");
+	CHECK(fd.size() > 100, "queries found agents");
+}
+
+static void test_field_update() {
+	// update() after any mix of changes must equal a fresh full rebuild, cell
+	// for cell, in distances and in the downhill table.
+	Rng r(42);
+	int repairs = 0, fulls = 0, mismatches = 0;
+	for (int trial = 0; trial < 120; trial++) {
+		const int w = 8 + int(r.below(40)), h = 8 + int(r.below(40)), n = w * h;
+		const bool diag = r.below(4) != 0;
+		const int32_t cap = r.below(4) == 0 ? int32_t(30 + r.below(200)) : 0;
+		std::vector<uint8_t> b(n), cost(n);
+		std::vector<int64_t> walls(n);
+		for (int i = 0; i < n; i++) {
+			b[i] = r.below(100) < 18;
+			walls[i] = r.below(100) < 8 ? i + 1 : 0;
+			cost[i] = r.below(100) < 20 ? uint8_t(r.below(60)) : 0;
+		}
+		std::vector<int32_t> goal = {int32_t(r.below(n)), int32_t(r.below(n))};
+		GridField a;
+		a.resize(w, h, 8);
+		a.set_diagonals(diag);
+		a.set_max_distance(cap);
+		a.set_blocked(b);
+		a.set_walls(walls);
+		a.set_costs(cost);
+		a.set_goal(goal);
+		CHECK(a.update() == 2, "first update is a full build");
+		for (int round = 0; round < 6; round++) {
+			const bool only_cheaper = round % 3 != 2;
+			const int changes = 1 + int(r.below(12));
+			for (int c = 0; c < changes; c++) {
+				const int i = int(r.below(n));
+				switch (r.below(3)) {
+				case 0: if (only_cheaper) b[i] = 0; else b[i] = !b[i]; break;
+				case 1: if (only_cheaper) walls[i] = 0; else walls[i] = walls[i] ? 0 : i + 1; break;
+				default: cost[i] = only_cheaper ? uint8_t(cost[i] / 2) : uint8_t(r.below(80)); break;
+				}
+			}
+			if (round % 2 == 0) {  // whole-array setters
+				a.set_blocked(b);
+				a.set_walls(walls);
+				a.set_costs(cost);
+			} else {               // per-cell setters
+				for (int i = 0; i < n; i++) {
+					a.set_blocked_cell(i, b[i] != 0);
+					a.set_wall_cell(i, walls[i]);
+					a.set_cost_cell(i, cost[i]);
+				}
+			}
+			const int kind = a.update();
+			repairs += kind == 1;
+			fulls += kind == 2;
+			GridField f;
+			f.resize(w, h, 8);
+			f.set_diagonals(diag);
+			f.set_max_distance(cap);
+			f.set_blocked(b);
+			f.set_walls(walls);
+			f.set_costs(cost);
+			f.set_goal(goal);
+			f.rebuild();
+			bool same = true;
+			for (int i = 0; i < n; i++) same &= a.distance(i) == f.distance(i) && a.next(i) == f.next(i);
+			mismatches += !same;
+		}
+	}
+	CHECK(mismatches == 0, "repaired fields equal full rebuilds");
+	CHECK(repairs > 200 && fulls > 50, "both repair and rebuild paths exercised");
+	// Nothing changed: nothing to do.
+	GridField g;
+	g.resize(10, 10, 8);
+	g.set_goal({0});
+	g.update();
+	CHECK(g.update() == 0 && g.last_changed() == 0, "update with no changes does nothing");
+	g.set_wall_cell(55, 3);
+	CHECK(g.update() == 2, "adding a wall rebuilds");
+	g.set_wall_cell(55, 0);
+	CHECK(g.update() == 1 && g.last_changed() > 0, "removing it repairs");
+	g.set_goal({0});
+	CHECK(g.update() == 0, "same goal is no change");
+}
+
+static void test_background_fields() {
+	// rebuild_fields_later(d) at step s must equal rebuild_fields() just before
+	// step s + d, with the work on another thread or inline.
+	auto run = [](int mode) {  // 0 sync, 1 later inline, 2 later on a thread
+		Crowd c;
+		c.seed(5);
+		if (mode == 2) {
+			c.set_background([](std::function<void()> job) {
+				auto t = std::make_shared<std::thread>(std::move(job));
+				return std::function<void()>([t] { t->join(); });
+			});
+		}
+		GridField &g = c.grid();
+		g.resize(80, 60, T);
+		std::vector<int64_t> walls(80 * 60, 0);
+		for (int y = 0; y < 60; y++) walls[y * 80 + 40] = 100 + y;
+		g.set_walls(walls);
+		std::vector<int32_t> goal, shelter;
+		for (int y = 25; y < 35; y++) goal.push_back(y * 80 + 79);
+		for (int y = 0; y < 4; y++) shelter.push_back(y * 80 + 70);
+		g.set_goal(goal);
+		c.set_goal_rect({79 * T, 25 * T}, {T, 10 * T});
+		c.set_shelters(shelter);
+		c.rebuild_fields();
+		CrowdKind h; h.speed = 3.0f;
+		CrowdKind v; v.civilian = true; v.speed = 2.0f;
+		c.add_kind(h);
+		c.add_kind(v);
+		Rng r(4);
+		for (int k = 0; k < 1500; k++) c.spawn(k % 5 == 0 ? 1 : 0, {(1 + r.next_float() * 36) * T, (1 + r.next_float() * 58) * T}, 30, 3, 0.5f, false);
+		uint64_t h1 = 0;
+		for (int s = 0; s < 400; s++) {
+			if (s == 100 || s == 250) {  // a wall breaks
+				for (int y = (s == 100 ? 20 : 40); y < (s == 100 ? 24 : 44); y++) walls[y * 80 + 40] = 0;
+				g.set_walls(walls);
+				if (mode != 0) c.rebuild_fields_later(8);
+			}
+			if (s == 120) {  // a change while a rebuild is pending must survive the switch
+				walls[50 * 80 + 40] = 0;
+				g.set_walls(walls);
+			}
+			if (mode == 0 && (s == 108 || s == 258)) c.rebuild_fields();
+			if (mode != 0 && s == 130) c.rebuild_fields();  // the s == 120 change, synchronously
+			if (mode == 0 && s == 130) c.rebuild_fields();
+			c.step(Crowd::FIXED_DT);
+			c.attacks().clear();
+			c.saved().clear();
+			if (s % 25 == 0) h1 = h1 * 31 + c.checksum();
+		}
+		const bool wall_gone = c.grid().wall_at(50 * 80 + 40) == 0;
+		return std::make_pair(h1 ^ c.checksum(), wall_gone);
+	};
+	const auto sync = run(0);
+	CHECK(sync.second, "changes made while pending are kept");
+	CHECK(run(1) == sync, "rebuild_fields_later inline equals rebuild_fields at the switch step");
+	CHECK(run(2) == sync, "rebuild_fields_later on a thread equals rebuild_fields at the switch step");
+	// The switch happens exactly at the requested step.
+	Crowd c;
+	c.grid().resize(10, 1, T);
+	c.grid().set_goal({0});
+	c.rebuild_fields();
+	c.grid().set_goal({9});
+	c.rebuild_fields_later(3);
+	CHECK(c.fields_pending() && c.grid().distance(9) == 90, "old field until the switch");
+	for (int s = 0; s < 3; s++) c.step(Crowd::FIXED_DT);
+	CHECK(c.fields_pending() && c.grid().distance(9) == 90, "the next 3 steps use the old field");
+	c.step(Crowd::FIXED_DT);
+	CHECK(!c.fields_pending() && c.grid().distance(9) == 0, "the 4th step uses the new one");
+}
+
 int main() {
 	test_threads_deterministic();
 	test_advance_time();
@@ -577,6 +784,9 @@ int main() {
 	test_segment();
 	test_targeting();
 	test_civilians();
+	test_sparse_hash();
+	test_field_update();
+	test_background_fields();
 	std::printf("\n%d checks, %d failed\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

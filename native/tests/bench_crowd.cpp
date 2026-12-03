@@ -86,6 +86,39 @@ void crowd_step(perf::Run &r, int agents, int threads, int civ_every = 0) {
 	r.measure(300, step);
 }
 
+// A big open world: 2048x2048 tiles, agents spread thin. The spatial hash
+// must cost O(agents), not O(cells).
+void big_world(perf::Run &r, int agents) {
+	constexpr int S = 2048;
+	Crowd c;
+	c.seed(3);
+	GridField &g = c.grid();
+	g.resize(S, S, 16);
+	Rng rng;
+	rng.seed(4);
+	std::vector<uint8_t> b(size_t(S) * S);
+	for (auto &v : b) v = rng.below(100) < 10;
+	const int goal = (S / 2) * S + S / 2;
+	b[goal] = 0;
+	g.set_blocked(b);
+	g.set_goal({goal});
+	c.rebuild_fields();
+	c.set_goal_rect(g.center_of(goal), {16, 16});
+	c.set_frozen(true);
+	CrowdKind k;
+	c.add_kind(k);
+	for (int placed = 0; placed < agents;) {
+		const int i = int(rng.below(S * S));
+		if (b[i]) continue;
+		c.spawn(0, g.center_of(i), 10, 1, 1, false);
+		placed++;
+	}
+	r.items(agents);
+	auto step = [&] { c.step(Crowd::FIXED_DT); };
+	r.warmup(10, step);
+	r.measure(100, step);
+}
+
 // Rebuilding the flow field after a wall breaks, on a size x size grid.
 void field_rebuild(perf::Run &r, int size) {
 	GridField g;
@@ -117,6 +150,7 @@ int main(int argc, char **argv) {
 		s.add("step/agents=" + std::to_string(n), [n](perf::Run &r) { crowd_step(r, n, 1); });
 	for (int n : {20000, 50000})
 		s.add("step/agents=" + std::to_string(n) + "/threads=4", [n](perf::Run &r) { crowd_step(r, n, 4); });
+	s.add("step/agents=5000/world=2048x2048", [](perf::Run &r) { big_world(r, 5000); });
 	s.add("step/agents=20000/civilians=1in3", [](perf::Run &r) { crowd_step(r, 20000, 1, 3); });
 	for (int size : {64, 256})
 		s.add("field_rebuild/" + std::to_string(size) + "x" + std::to_string(size), [size](perf::Run &r) { field_rebuild(r, size); });

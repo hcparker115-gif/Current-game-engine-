@@ -177,20 +177,60 @@ float Crowd::radius_px(uint32_t id) const {
 	return kinds_[kind_[slot_of_[id & INDEX_MASK]]].radius * grid_.tile();
 }
 
-void Crowd::rebuild_shelters() {
-	const int w = grid_.width(), h = grid_.height();
-	if (safe_.width() != w || safe_.height() != h || safe_.tile() != grid_.tile()) safe_.resize(w, h, grid_.tile());
-	safe_.set_diagonals(grid_.diagonals());
+void Crowd::build_shelter_field(const GridField &src, const std::vector<int32_t> &shelters, GridField &dst) {
+	if (shelters.empty()) {
+		dst = GridField();  // no civilians' field: free it (big maps)
+		return;
+	}
+	const int w = src.width(), h = src.height();
+	if (dst.width() != w || dst.height() != h || dst.tile() != src.tile()) dst.resize(w, h, src.tile());
+	dst.set_diagonals(src.diagonals());
 	for (int y = 0; y < h; y++) {
-		for (int x = 0; x < w; x++) safe_.set_blocked_cell(y * w + x, grid_.solid(x, y));
+		for (int x = 0; x < w; x++) dst.set_blocked_cell(y * w + x, src.solid(x, y));
 	}
 	std::vector<int32_t> goal;
-	goal.reserve(shelters_.size());
-	for (int32_t c : shelters_) {
+	goal.reserve(shelters.size());
+	for (int32_t c : shelters) {
 		if (c >= 0 && int64_t(c) < int64_t(w) * h) goal.push_back(c);
 	}
-	safe_.set_goal(goal);
-	safe_.rebuild();
+	dst.set_goal(goal);
+	dst.update();  // a broken wall only opens cells: repaired locally
+}
+
+void Crowd::rebuild_shelters() {
+	finish_fields();
+	build_shelter_field(grid_, shelters_, safe_);
+}
+
+void Crowd::rebuild_fields_later(int delay_steps) {
+	finish_fields();
+	grid_.hand_off(job_grid_);
+	job_safe_ = safe_;
+	job_shelters_ = shelters_;
+	auto work = [this] { job_grid_.update(); build_shelter_field(job_grid_, job_shelters_, job_safe_); };
+	if (background_) {
+		job_wait_ = background_(work);
+	} else {
+		work();
+	}
+	swap_at_ = int64_t(step_count_) + std::max(1, delay_steps);
+}
+
+void Crowd::finish_fields() {
+	if (swap_at_ < 0) return;
+	if (job_wait_) {
+		job_wait_();
+		job_wait_ = nullptr;
+	}
+	grid_.adopt(job_grid_);
+	std::swap(safe_, job_safe_);
+	job_grid_ = GridField();
+	job_safe_ = GridField();
+	swap_at_ = -1;
+}
+
+Crowd::~Crowd() {
+	if (job_wait_) job_wait_();
 }
 
 // ------------------------------------------------------------------ hashing
@@ -200,29 +240,56 @@ void Crowd::build_hash() {
 	hw_ = std::max(1, grid_.width());
 	hh_ = std::max(1, grid_.height());
 	const size_t cells = size_t(hw_) * hh_;
-	cell_start_.assign(cells + 1, 0);
 	if (cell_of_.size() < n_) {
 		cell_of_.resize(n_);
 		sorted_.resize(n_);
+		bucket_of_.resize(n_);
 	}
 	const float inv = 1.0f / t;
 	for (size_t i = 0; i < n_; i++) {
 		int cx = std::clamp(int(px_[i] * inv), 0, hw_ - 1);
 		int cy = std::clamp(int(py_[i] * inv), 0, hh_ - 1);
-		uint32_t c = uint32_t(cy * hw_ + cx);
-		cell_of_[i] = c;
-		cell_start_[c + 1]++;
+		cell_of_[i] = uint32_t(cy * hw_ + cx);
 	}
-	for (size_t c = 0; c < cells; c++) {
-		cell_start_[c + 1] += cell_start_[c];
+	// Small maps: one bucket per cell. Big maps with few agents per cell: an
+	// open-addressed table of the occupied cells, so a step costs O(agents),
+	// not O(cells). Each cell holds its agents in slot order either way, so
+	// every query and the separation see exactly the same sequence.
+	sparse_ = hash_mode_ == 2 || (hash_mode_ == 0 && cells > 65536 && cells > 8 * n_);
+	size_t buckets = cells;
+	if (sparse_) {
+		buckets = 64;
+		table_bits_ = 6;
+		while (buckets < 2 * n_) { buckets <<= 1; table_bits_++; }
+		table_key_.assign(buckets, -1);
+		for (size_t i = 0; i < n_; i++) {
+			const int32_t c = int32_t(cell_of_[i]);
+			uint32_t h = table_hash(c);
+			while (table_key_[h] >= 0 && table_key_[h] != c) h = (h + 1) & uint32_t(buckets - 1);
+			table_key_[h] = c;
+			bucket_of_[i] = h;
+		}
+	} else {
+		for (size_t i = 0; i < n_; i++) bucket_of_[i] = cell_of_[i];
 	}
-	// Stable fill using a running cursor per cell.
+	cell_start_.assign(buckets + 1, 0);
+	for (size_t i = 0; i < n_; i++) cell_start_[bucket_of_[i] + 1]++;
+	for (size_t c = 0; c < buckets; c++) cell_start_[c + 1] += cell_start_[c];
+	// Stable fill using a running cursor per bucket.
 	std::vector<uint32_t> &cursor = scratch_;
 	cursor.assign(cell_start_.begin(), cell_start_.end() - 1);
-	for (size_t i = 0; i < n_; i++) {
-		sorted_[cursor[cell_of_[i]]++] = uint32_t(i);
-	}
+	for (size_t i = 0; i < n_; i++) sorted_[cursor[bucket_of_[i]]++] = uint32_t(i);
 	hash_dirty_ = false;
+}
+
+Crowd::Range Crowd::cell_range(int c) const {
+	if (!sparse_) return {cell_start_[c], cell_start_[c + 1]};
+	const uint32_t mask = (1u << table_bits_) - 1;
+	for (uint32_t h = table_hash(c);; h = (h + 1) & mask) {
+		const int32_t k = table_key_[h];
+		if (k == c) return {cell_start_[h], cell_start_[h + 1]};
+		if (k < 0) return {0, 0};
+	}
 }
 
 template <typename F>
@@ -244,7 +311,8 @@ uint32_t Crowd::nearest(Vec2 p, float r) {
 	float best = r * r;
 	uint32_t out = INVALID;
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
-		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
+		const Range rg = cell_range(c);
+		for (uint32_t k = rg.begin; k < rg.end; k++) {
 			const uint32_t i = sorted_[k];
 			if (skip(i)) continue;
 			const float dx = px_[i] - p.x, dy = py_[i] - p.y;
@@ -264,7 +332,8 @@ void Crowd::query_radius(Vec2 p, float r, std::vector<uint32_t> &out) {
 	out.clear();
 	const float r2 = r * r;
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
-		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
+		const Range rg = cell_range(c);
+		for (uint32_t k = rg.begin; k < rg.end; k++) {
 			const uint32_t i = sorted_[k];
 			if (skip(i)) continue;
 			const float dx = px_[i] - p.x, dy = py_[i] - p.y;
@@ -285,7 +354,8 @@ void Crowd::query_segment(Vec2 a, Vec2 b, float extra, int max_hits, std::vector
 	const float ab2 = ab.length_sq();
 	std::vector<std::pair<float, uint32_t>> hits;
 	for_cells(hw_, hh_, t, mid, half, [&](int c) {
-		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
+		const Range rg = cell_range(c);
+		for (uint32_t k = rg.begin; k < rg.end; k++) {
 			const uint32_t i = sorted_[k];
 			if (skip(i)) continue;
 			const Vec2 p(px_[i], py_[i]);
@@ -413,7 +483,8 @@ uint32_t Crowd::nearest_civilian(Vec2 p, float r) const {
 	float best = r * r;
 	uint32_t out = INVALID;
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
-		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
+		const Range rg = cell_range(c);
+		for (uint32_t k = rg.begin; k < rg.end; k++) {
 			const uint32_t o = sorted_[k];
 			if (hp_[o] <= 0.0f || !kinds_[kind_[o]].civilian) continue;
 			const float dx = snap_x_[o] - p.x, dy = snap_y_[o] - p.y;
@@ -490,6 +561,7 @@ void Crowd::run_chunks(const std::function<void(size_t, size_t, int)> &fn) {
 }
 
 void Crowd::step(float dt) {
+	if (swap_at_ >= 0 && int64_t(step_count_) >= swap_at_) finish_fields();
 	if (needs_compact_) compact();
 	const bool civ = civilian_kinds_ > 0;
 	if (civ) {
@@ -649,7 +721,8 @@ void Crowd::step_civilian(size_t i, float dt, std::vector<uint32_t> &saved) {
 		Vec2 away;
 		bool threat = false;
 		for_cells(hw_, hh_, t, p, r, [&](int c) {
-			for (uint32_t q = cell_start_[c]; q < cell_start_[c + 1]; q++) {
+			const Range rg = cell_range(c);
+			for (uint32_t q = rg.begin; q < rg.end; q++) {
 				const uint32_t o = sorted_[q];
 				if (o == i || hp_[o] <= 0.0f || kinds_[kind_[o]].civilian) continue;
 				const float dx = p.x - snap_x_[o], dy = p.y - snap_y_[o];
@@ -697,7 +770,8 @@ void Crowd::separate() {
 		for (int yy = std::max(0, cy - 1); yy <= std::min(hh_ - 1, cy + 1); yy++) {
 			for (int xx = std::max(0, cx - 1); xx <= std::min(hw_ - 1, cx + 1); xx++) {
 				const int cc = yy * hw_ + xx;
-				for (uint32_t k = cell_start_[cc]; k < cell_start_[cc + 1]; k++) {
+				const Range rg = cell_range(cc);
+				for (uint32_t k = rg.begin; k < rg.end; k++) {
 					const uint32_t o = sorted_[k];
 					if (o == i) continue;
 					const float min_d = (ri + kinds_[kind_[o]].radius) * t * 0.8f;

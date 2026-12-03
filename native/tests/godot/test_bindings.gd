@@ -20,6 +20,7 @@ func _init() -> void:
 	_golden_trace()
 	_flow_field()
 	_crowd_civilians()
+	_crowd_big_field()
 	print("%d checks, %d failed" % [checks, failed])
 	print("BINDINGS OK" if failed == 0 else "BINDINGS FAILED")
 	quit(1 if failed else 0)
@@ -139,6 +140,29 @@ func _flow_field() -> void:
 	var empty := FlowField.new()
 	check(empty.direction_at(Vector2.ZERO) == Vector2.ZERO and empty.get_path(Vector2.ZERO).is_empty(), "unconfigured field returns safe values")
 
+	# update(): a local repair equals a full rebuild.
+	var u := FlowField.new()
+	u.configure(Vector2i(64, 64), 8.0)
+	var wall := PackedByteArray()
+	wall.resize(64 * 64)
+	for y in 64:
+		wall[y * 64 + 32] = 1
+	u.set_blocked(wall)
+	u.set_goals([Vector2i(63, 32)])
+	u.set_cell_cost(Vector2i(60, 60), 200)
+	check(u.update() == 2, "FlowField.update: first is a rebuild")
+	check(u.update() == 0, "FlowField.update: nothing changed")
+	u.set_cell_cost(Vector2i(60, 60), 0)
+	check(u.update() == 1, "FlowField.update: a local cost cut repairs")
+	var repaired := u.get_distances()
+	u.rebuild()
+	check(repaired == u.get_distances(), "FlowField.update: repair equals rebuild")
+	u.set_cell_blocked(Vector2i(32, 10), false)
+	check(u.update() == 2, "FlowField.update: a change reaching half the map rebuilds")
+	repaired = u.get_distances()
+	u.rebuild()
+	check(repaired == u.get_distances(), "FlowField.update: after a rebuild-sized change too")
+
 
 func _crowd_civilians() -> void:
 	# 30x10 tiles of 16 px: hostile goal on the left edge, shelter column on the right.
@@ -195,3 +219,32 @@ func _crowd_civilians() -> void:
 	check(d.id.size() == 1 and d.id[0] == victim and d.kind[0] == still, "civilian death reported")
 	c.set_shelters(PackedInt32Array([300]))  # out of range: error, no change
 	c.free()
+
+
+func _crowd_big_field() -> void:
+	# A 1024x1024 map with a wall line; breaking it is rebuilt in the background.
+	var c := CrowdSim.new()
+	c.configure(1024, 1024, 8.0, 1)
+	var walls := PackedInt64Array()
+	walls.resize(1024 * 1024)
+	for y in 1024:
+		walls[y * 1024 + 512] = 1 + y
+	c.set_walls(walls)
+	c.set_goal(PackedInt32Array([512 * 1024 + 1023]), Rect2(1023 * 8, 512 * 8, 8, 8))
+	c.rebuild_field()
+	var before: int = c.get_field()[512 * 1024]
+	for y in range(500, 520):
+		walls[y * 1024 + 512] = 0
+	c.set_walls(walls)
+	c.rebuild_field_later(3)
+	check(c.field_pending, "field_pending after rebuild_field_later")
+	check(c.get_field()[512 * 1024] == before, "old field until the switch")
+	for i in 3:
+		c.advance(1.0 / 60.0)
+	check(c.field_pending, "still pending for 3 steps")
+	c.advance(1.0 / 60.0)
+	check(not c.field_pending, "switched on the 4th step")
+	check(c.get_field()[512 * 1024] < before, "new field is shorter through the gap")
+	c.rebuild_field_later(0)  # error: out of range
+	c.rebuild_field_later(600)
+	c.free()  # waits for the pending job

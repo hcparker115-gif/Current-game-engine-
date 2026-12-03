@@ -38,17 +38,37 @@ public:
 	// Extra cost to enter each cell, in the same units as STRAIGHT (10 = one
 	// more tile of walking). Empty or all zero: every open cell costs the same.
 	void set_costs(const std::vector<uint8_t> &costs);
-	void set_blocked_cell(int i, bool b) { blocked_[i] = b ? 1 : 0; }
+	void set_blocked_cell(int i, bool b);
 	void set_cost_cell(int i, uint8_t c);
+	void set_wall_cell(int i, int64_t handle);
 	// false: four neighbours only.
-	void set_diagonals(bool on) { diagonals_ = on; }
+	void set_diagonals(bool on) { if (on != diagonals_) full_ = true; diagonals_ = on; }
 	bool diagonals() const { return diagonals_; }
 	// Stop the search at this distance; cells further away stay UNREACHABLE.
-	void set_max_distance(int32_t d) { max_distance_ = d > 0 ? d : UNREACHABLE; }
+	void set_max_distance(int32_t d) {
+		const int32_t m = d > 0 ? d : UNREACHABLE;
+		if (m != max_distance_) full_ = true;
+		max_distance_ = m;
+	}
 	int32_t max_distance() const { return max_distance_; }
 
 	// Recompute distances and the per-cell "next step" table.
 	void rebuild();
+	// Bring the field up to date with the changes since the last rebuild or
+	// update. Changes that only make paths cheaper (a wall removed, terrain
+	// opened, a cost lowered) are repaired locally from the changed cells;
+	// anything else rebuilds. The result is identical to rebuild() either way.
+	// Returns 0 when nothing changed, 1 for a repair, 2 for a full rebuild.
+	int update();
+	// Cells whose distance changed in the last update() (all cells after a rebuild).
+	size_t last_changed() const { return last_changed_; }
+	// For building a field on another thread: copy this field (map, settings
+	// and last result) into `job` and mark this one's changes as taken, so
+	// `job.update()` can run elsewhere while this field keeps serving the old
+	// result. adopt() then takes the job's distances and downhill table.
+	// Changes made here in the meantime are kept for the next update().
+	void hand_off(GridField &job);
+	void adopt(GridField &job);
 
 	bool in_bounds(int cx, int cy) const { return cx >= 0 && cy >= 0 && cx < w_ && cy < h_; }
 	int index(int cx, int cy) const { return cy * w_ + cx; }
@@ -79,6 +99,15 @@ private:
 	bool diagonals_ = true;
 	int32_t max_distance_ = UNREACHABLE;
 	std::vector<std::vector<int32_t>> buckets_;  // scratch for rebuild()
+	// Change tracking for update().
+	bool full_ = true;                 // a change update() cannot repair (or never built)
+	std::vector<int32_t> cheaper_;     // cells that became cheaper to enter
+	std::vector<int32_t> opened_;      // terrain cells that became passable
+	size_t last_changed_ = 0;
+	void note_cost_change(int i, int32_t before, int32_t after);
+	int32_t enter_cost(int i) const { return (walls_[i] != 0 ? WALL_COST : 0) + (costs_.empty() ? 0 : costs_[i]); }
+	void compute_next(int i);
+	bool repair();  // false: grew too large and fell back to rebuild()
 };
 
 } // namespace current

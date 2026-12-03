@@ -27,6 +27,8 @@ public:
 	void set_goal(const godot::PackedInt32Array &cells, const godot::Rect2 &rect);
 	void rebuild_field();
 	void set_shelters(const godot::PackedInt32Array &cells);
+	void rebuild_field_later(int delay_steps);
+	bool is_field_pending() const { return crowd_.fields_pending(); }
 	godot::PackedInt32Array get_shelter_field() const;
 	godot::PackedInt32Array get_field() const;
 	int add_kind(const godot::Dictionary &def);

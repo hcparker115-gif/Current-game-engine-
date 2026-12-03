@@ -90,6 +90,15 @@ void FlowField::rebuild() {
 	built_ = true;
 }
 
+int FlowField::update() {
+	NEEDS_GRID(0);
+	const auto t0 = std::chrono::steady_clock::now();
+	const int kind = g_.update();
+	rebuild_ms_ = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count();
+	built_ = true;
+	return kind;
+}
+
 void FlowField::set_max_distance(float cells) {
 	ERR_FAIL_COND_MSG(std::isnan(cells) || cells < 0.0f, "FlowField.max_distance must be 0 (no limit) or more");
 	if (cells == 0.0f || !std::isfinite(cells) || cells * GridField::STRAIGHT >= float(GridField::UNREACHABLE)) {
@@ -186,6 +195,7 @@ void FlowField::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_cell_blocked", "cell"), &FlowField::is_cell_blocked);
 	ClassDB::bind_method(D_METHOD("set_cell_cost", "cell", "cost"), &FlowField::set_cell_cost);
 	ClassDB::bind_method(D_METHOD("set_goals", "cells"), &FlowField::set_goals);
+	ClassDB::bind_method(D_METHOD("update"), &FlowField::update);
 	ClassDB::bind_method(D_METHOD("rebuild"), &FlowField::rebuild);
 	ClassDB::bind_method(D_METHOD("set_diagonals", "enabled"), &FlowField::set_diagonals);
 	ClassDB::bind_method(D_METHOD("get_diagonals"), &FlowField::get_diagonals);
