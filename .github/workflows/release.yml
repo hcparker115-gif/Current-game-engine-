@@ -1,0 +1,50 @@
+name: Release
+# Push a tag vX.Y.Z (matching VERSION) to build every platform, package the three
+# add-ons and publish a GitHub release whose notes are that version's CHANGELOG section.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Version, changelog and API surface
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches VERSION
+        run: test "${GITHUB_REF_NAME#v}" = "$(cat VERSION)"
+      - run: python3 tools/release.py check
+      - name: Godot 4.7.1
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/4.7.1-stable/Godot_v4.7.1-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v4.7.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - run: python3 tools/api_surface.py
+
+  build:
+    needs: check
+    uses: ./.github/workflows/native-build.yml
+
+  publish:
+    name: Package and publish
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: current-native-*
+          path: native/addons/current_native/bin
+          merge-multiple: true
+      - name: Package (fails if any platform is missing)
+        run: python3 tools/release.py package --strict
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/release.py notes > notes.md
+          gh release create "$GITHUB_REF_NAME" build/release/*.zip build/release/SHA256SUMS \
+            --title "The Current $(cat VERSION)" --notes-file notes.md

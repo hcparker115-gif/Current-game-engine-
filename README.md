@@ -12,7 +12,14 @@ fork. It ships as an editor add-on and native GDExtension modules that you drop 
 Game rules stay in GDScript, where the AI tooling can read and edit them. Hot loops move into Current Native,
 behind small interfaces that check their inputs.
 
+Version **0.2.0** ([changelog](CHANGELOG.md)). One version covers all three parts; [docs/stability.md](docs/stability.md)
+says what it promises, and CI checks the public API against it.
+
 ## Quick start
+
+Download `current_ai`, `current_native` and `current_kit` from a GitHub release. Each zip holds `addons/<name>/`
+with Current Native's binaries for every platform, ready to unzip into a project. To use the repository
+instead:
 
 1. Copy `ai/addons/current_ai` into your project and enable **Current AI** under Project Settings → Plugins.
 2. In the Current AI dock, click **Copy Claude Code setup** and run the copied command in your project folder.
@@ -30,11 +37,13 @@ cd native && ./bootstrap.sh && scons -j4
 | Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 81 |
 | Current Native unit tests | `cd native && scons tests` | 840 |
 | Current Kit (SaveFile, behaviour trees) | `GODOT=/path/to/godot kit/tests/run.sh` | 92 |
-| Determinism (two battles, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly |
+| Determinism (two battles, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly with and without threads |
+| Public API and versions | `GODOT=/path/to/godot tools/api_surface.py`, `tools/release.py check` | 230 API items against `api/surface.txt` |
 | Binding fuzz (hostile calls to every method) | see [adding a module](docs/adding-a-module.md#4-fuzz-it) | 12,000 calls per Godot version |
 
 All of these run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on
-4.7.1 on Windows and macOS. Current Native is built for Linux, Windows, macOS and the web.
+4.7.1 on Windows and macOS. CI builds Current Native for Linux, Windows, macOS, the web (with and without threads),
+Android (arm64, x86_64) and iOS (arm64).
 
 ## Docs
 
@@ -42,6 +51,9 @@ All of these run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 
 - [Determinism](docs/determinism.md): the rule, what is tested, and what a module must do.
 - [Adding a native module](docs/adding-a-module.md): core, binding, tests, fuzzing, docs and benchmark.
 - [API reference](docs/api/): every Current Native class, generated from `native/doc_classes`.
+- [API stability and versions](docs/stability.md): what is public, what each version number promises, and how to
+  release.
+- [Asset Library](docs/asset-library/README.md): the three entries, ready to submit.
 
 ## Proving ground
 

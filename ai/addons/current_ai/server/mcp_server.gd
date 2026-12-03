@@ -15,7 +15,7 @@ const INSTRUCTIONS := """Current AI drives a live Godot editor. Ground rules:
 5. After running the game, read only new log lines with `logs` using the returned cursor.
 6. If you made a mistake, `undo` reverts your last change."""
 
-var version := "0.1.0"
+var version := "0.2.0"
 var tools: Dictionary = {}  # name -> tool dict
 var tool_order: Array[String] = []
 var on_call: Callable  # optional hook(name, args, result) for the journal/UI

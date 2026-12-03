@@ -109,23 +109,26 @@ func _validate_tree(path: Array, out: PackedStringArray) -> void:
 	path.pop_back()
 
 
-## Override to report problems with this node's own settings.
+## Virtual. Override to report problems with this node's own settings.
 func _check() -> PackedStringArray:
 	return PackedStringArray()
 
 
+## Virtual. Called when the node starts running (the first tick after it last finished).
 func _enter(_ctx: BTContext) -> void:
 	pass
 
 
+## Virtual. Does this node's work for one tick; returns SUCCESS, FAILURE or RUNNING.
 func _tick(_ctx: BTContext) -> int:
 	return SUCCESS
 
 
+## Virtual. Called when the node finishes with SUCCESS or FAILURE, or after [method _abort].
 func _exit(_ctx: BTContext) -> void:
 	pass
 
 
-## Called when the node is aborted, before [method _exit].
+## Virtual. Called when the node is aborted, before [method _exit].
 func _abort(_ctx: BTContext) -> void:
 	pass

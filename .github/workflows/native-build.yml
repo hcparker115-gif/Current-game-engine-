@@ -1,0 +1,57 @@
+name: Native build
+# Builds Current Native for every platform in its .gdextension, debug and release,
+# and uploads one artifact per platform. Called by ci.yml and release.yml.
+on:
+  workflow_call:
+
+env:
+  EMSDK_VERSION: 4.0.11
+
+jobs:
+  native-build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux, os: ubuntu-latest, args: "" }
+          - { platform: windows, os: windows-latest, args: "" }
+          - { platform: macos, os: macos-latest, args: "" }
+          - { platform: web, os: ubuntu-latest, args: "threads=no" }
+          - { platform: web-threads, os: ubuntu-latest, args: "threads=yes" }
+          - { platform: android-arm64, os: ubuntu-latest, args: "arch=arm64" }
+          - { platform: android-x86_64, os: ubuntu-latest, args: "arch=x86_64" }
+          - { platform: ios, os: macos-latest, args: "arch=arm64" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install scons
+      - name: Emscripten
+        if: startsWith(matrix.platform, 'web')
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
+          "$HOME/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$HOME/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Android NDK
+        if: startsWith(matrix.platform, 'android')
+        # The version godot-cpp expects (tools/android.py, ndk_version).
+        run: echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.1.13356709" > /dev/null
+      - name: Build
+        shell: bash
+        working-directory: native
+        run: |
+          [ -f "$HOME/emsdk/emsdk_env.sh" ] && source "$HOME/emsdk/emsdk_env.sh"
+          ./bootstrap.sh
+          platform=${{ matrix.platform }}
+          platform=${platform%%-*}  # web-threads -> web, android-arm64 -> android
+          scons -j4 platform=$platform target=template_release ${{ matrix.args }}
+          scons -j4 platform=$platform target=template_debug ${{ matrix.args }}
+          find addons/current_native/bin -maxdepth 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-native-${{ matrix.platform }}
+          path: native/addons/current_native/bin

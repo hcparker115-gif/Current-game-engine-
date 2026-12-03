@@ -77,7 +77,7 @@ func _ready() -> void:
 	crowd.name = "Crowd"
 	add_child(crowd)
 	crowd.max_steps = 3
-	crowd.threaded = not OS.has_feature("web")
+	crowd.threaded = not OS.has_feature("nothreads")  # threaded web builds run on workers too
 	overlay = Node2D.new()
 	overlay.z_index = 2
 	overlay.draw.connect(_draw_overlay)
@@ -546,7 +546,9 @@ func _build_ui() -> void:
 
 
 func _update_stats() -> void:
-	var platform := "WebAssembly, 1 thread" if OS.has_feature("web") else "native, threaded"
+	var platform := "native, threaded"
+	if OS.has_feature("web"):
+		platform = "WebAssembly, 1 thread" if OS.has_feature("nothreads") else "WebAssembly, %d threads" % OS.get_processor_count()
 	stats.text = "[color=#9aa7b6]Agents[/color]  [b]%s[/b]\n[color=#9aa7b6]Sim per step[/color]  [b]%.2f ms[/b]  [color=#9aa7b6](60 steps/s)[/color]\n[color=#9aa7b6]Crowd draw[/color]  [b]%.2f ms[/b]  [color=#9aa7b6]· 3 draw calls[/color]\n[color=#9aa7b6]Frame rate[/color]  [b]%d fps[/b]\n[color=#9aa7b6]Running on[/color]  [b]%s[/b]\n[color=#9aa7b6]State checksum[/color]  [b]%08x[/b]" % [
 		_fmt(crowd.count()), sim_avg, draw_avg, roundi(fps_avg), platform, int(crowd.get_checksum()) & 0xffffffff]
 

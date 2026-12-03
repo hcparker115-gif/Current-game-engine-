@@ -39,12 +39,13 @@ jobs:
           - { name: "Windows MSVC", os: windows-latest }
           - { name: "macOS clang arm64", os: macos-latest }
           - { name: "WebAssembly", os: ubuntu-latest }
+          - { name: "WebAssembly threads", os: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Emscripten
-        if: matrix.name == 'WebAssembly'
+        if: startsWith(matrix.name, 'WebAssembly')
         run: |
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
           "$HOME/emsdk/emsdk" install "$EMSDK_VERSION"
@@ -66,6 +67,10 @@ jobs:
               node determinism.js --check tests/determinism_expected.txt
               em++ -O2 -std=c++17 -ffp-contract=off -Isrc/core -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 tests/test_dmath.cpp -o test_dmath.js
               node test_dmath.js tests/dmath_expected.txt ;;
+            "WebAssembly threads")
+              source "$HOME/emsdk/emsdk_env.sh"
+              em++ -O2 -std=c++17 -ffp-contract=off -pthread -sPTHREAD_POOL_SIZE=8 -sEXIT_RUNTIME=1 -Isrc/core -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 $SRC -o determinism.js
+              node determinism.js --check tests/determinism_expected.txt ;;
             *)
               c++ -O2 -std=c++17 -ffp-contract=off -pthread -Isrc/core $SRC -o determinism
               ./determinism --check tests/determinism_expected.txt
@@ -74,44 +79,8 @@ jobs:
           esac
 
   native-build:
-    name: Native build (${{ matrix.platform }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { platform: linux, os: ubuntu-latest, args: "" }
-          - { platform: windows, os: windows-latest, args: "" }
-          - { platform: macos, os: macos-latest, args: "" }
-          - { platform: web, os: ubuntu-latest, args: "threads=no" }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install scons
-      - name: Emscripten
-        if: matrix.platform == 'web'
-        run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
-          "$HOME/emsdk/emsdk" install "$EMSDK_VERSION"
-          "$HOME/emsdk/emsdk" activate "$EMSDK_VERSION"
-      - name: Build
-        shell: bash
-        working-directory: native
-        run: |
-          [ -f "$HOME/emsdk/emsdk_env.sh" ] && source "$HOME/emsdk/emsdk_env.sh"
-          ./bootstrap.sh
-          scons -j4 platform=${{ matrix.platform }} target=template_release ${{ matrix.args }}
-          if [ "${{ matrix.platform }}" != web ]; then
-            scons -j4 platform=${{ matrix.platform }} target=template_debug
-          fi
-          find addons/current_native/bin -maxdepth 2
-      - uses: actions/upload-artifact@v4
-        with:
-          name: current-native-${{ matrix.platform }}
-          path: native/addons/current_native/bin
+    name: Native build
+    uses: ./.github/workflows/native-build.yml
 
   perf:
     name: Native perf gate
@@ -187,6 +156,12 @@ jobs:
           unzip -q godot.zip -d "$HOME/godot"
           echo "GODOT=$HOME/godot/Godot_v${{ matrix.godot }}-stable_linux.x86_64" >> "$GITHUB_ENV"
       - run: kit/tests/run.sh
+      - name: Public API unchanged, or changed with the right version bump (docs/stability.md)
+        if: matrix.godot == '4.7.1'
+        run: python3 tools/api_surface.py
+      - name: VERSION, its copies and CHANGELOG agree
+        if: matrix.godot == '4.7.1'
+        run: python3 tools/release.py check
 
   ai-e2e:
     name: Current AI e2e (Godot ${{ matrix.godot }}, Linux)

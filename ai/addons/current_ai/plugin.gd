@@ -21,7 +21,7 @@ class Context:
 	var logs
 	var journal
 	var bridge
-	var version := "0.1.0"
+	var version := "0.2.0"
 
 var ctx := Context.new()
 var http: HttpServer
