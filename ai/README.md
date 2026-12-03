@@ -17,7 +17,7 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
   "run arbitrary code" tool.
 - **Grounded in your engine version.** The `api` tool reads the live ClassDB, so the AI checks real APIs instead of
   guessing Godot 3 names.
-- **Small toolset.** 18 tools, with batch editing, so it fits every client.
+- **Small toolset.** 19 tools, with batch editing, so it fits every client.
 
 ## Tools
 
@@ -33,7 +33,8 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
 | `project` | Project settings and input map (type-checked, verified) |
 | `run`, `stop` | Play the game, waiting until the in-game runtime connects |
 | `logs` | Cursor-based editor and game logs (errors include file:line) |
-| `game` | Live game: `tree`, `get`, `set` (incl. time_scale), `input` (actions, keys, left/right clicks, drags), `wait`, `screenshot`, `perf` (frame-time percentiles + custom monitors) |
+| `game` | Live game: `tree`, `get`, `set` (incl. time_scale), `input` (actions, keys, left/right clicks, drags), `wait`, `screenshot`, `perf` (frame-time percentiles + custom monitors), `call` (a method on a live node), `watch` (properties sampled over time), `check` and `until` (conditions, now or within a timeout) |
+| `playtest` | A whole scripted play session in one call: launch, steps (input, waits, calls, checks, watches, screenshots, perf budgets), one pass/fail report with every error the game logged. Save a scenario with `save_as` and re-run it with `file`, so a playtest becomes a regression test |
 
 ## Install
 
@@ -57,9 +58,28 @@ C# files can be read and written, but Current AI does not compile-check them. Wr
 
 ## Tests
 
-`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 68 end-to-end checks over real MCP:
+`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 81 end-to-end checks over real MCP:
 security, protocol, API grounding, atomic edits, undo, scripts, and a full play-test loop. The play-test loop
-launches the game, checks live physics, injects a jump, reads game logs and takes a screenshot.
+launches the game, checks live physics, injects a jump, reads game logs, takes a screenshot, calls and watches live
+nodes, and runs scripted playtests that pass, fail, save and re-run.
+
+## Playtests
+
+A playtest is a list of steps, run in one call:
+
+```json
+{"scene": "main", "steps": [
+  {"label": "settle", "wait": {"ms": 800}},
+  {"label": "jump", "input": [{"action": "jump", "hold_ms": 50}]},
+  {"label": "rises", "until": {"node": "Player", "property": "position:y", "op": "<", "value": 180, "timeout_ms": 2000}},
+  {"label": "frame budget", "perf": {"ms": 1000, "max_p95_ms": 20}},
+  {"screenshot": {}}
+]}
+```
+
+The report says which step failed and why, and lists every error and warning the game logged during the run (an
+error fails the playtest unless `fail_on_errors` is false). Save a scenario with `save_as: "res://tests/playtests/jump.json"`;
+`playtest` with `file` re-runs it, so a playtest an assistant wrote once becomes a regression test.
 
 ```bash
 GODOT=/path/to/godot tests/run_e2e.sh

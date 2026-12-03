@@ -288,8 +288,49 @@ if r.get("runtime_connected"):
     check("compile checks don't pollute the project log", not any("gdscript://" in str(e.get("file", "")) for e in errs["entries"]), errs)
     r = call("game", action="perf", ms=800)
     check("perf: frame-time percentiles", not r["_isError"] and r["frames"] > 5 and r["frame_ms"]["p95"] >= r["frame_ms"]["p50"], r)
+    call("game", action="wait", ms=1000)
+    r = call("game", action="call", node="Player", method="is_on_floor")
+    check("live call: method result", not r["_isError"] and r["result"] is True, r)
+    r = call("game", action="call", node="Player", method="no_such_method")
+    check("live call: missing method -> error", r["_isError"] and "no method" in r["error"], r)
+    r = call("game", action="call", node="Player", method="is_on_floor", args=[1, 2])
+    check("live call: too many args -> error", r["_isError"] and "at most" in r["error"], r)
+    r = call("game", action="watch", node="Player", properties=["position:y", "velocity"], ms=500, every_ms=100)
+    check("watch: time series and summary", not r["_isError"] and r["samples"] >= 4 and "Player:position:y" in r["summary"]
+          and len(r["values"]["Player:velocity"]) == r["samples"], r)
+    r = call("game", action="check", node="Player", property="position:y", op=">", value=0)
+    check("check: passes", not r["_isError"] and r["ok"] is True, r)
+    r = call("game", action="check", node="Nope", op="missing")
+    check("check: missing node", not r["_isError"] and r["ok"] is True, r)
+    r = call("game", action="until", node="Player", property="position:y", op="<", value=-100000, timeout_ms=300)
+    check("until: times out with the last value", not r["_isError"] and r["ok"] is False and r["waited_ms"] >= 300 and "actual" in r, r)
     r = call("stop")
     check("stop", r.get("stopped") is True, r)
+
+    floor_y = float(p1["values"]["position"].split(",")[1].strip(" )"))
+    has_display = bool(os.environ.get("DISPLAY")) or sys.platform in ("win32", "darwin")
+    steps = [
+        {"label": "settle", "wait": {"ms": 800}},
+        {"label": "on the floor", "call": {"node": "Player", "method": "is_on_floor"}},
+        {"label": "jump", "input": [{"action": "jump", "hold_ms": 50}]},
+        {"label": "rises", "until": {"node": "Player", "property": "position:y", "op": "<", "value": floor_y - 30, "timeout_ms": 2000}},
+        {"label": "lands again", "until": {"node": "Player", "property": "velocity:y", "op": "==", "value": 0, "timeout_ms": 3000}},
+        {"perf": {"ms": 300, "max_p95_ms": 1000}},
+    ] + ([{"screenshot": {"max_width": 320}}] if has_display else [])
+    r = call("playtest", steps=steps, save_as="res://tests/playtests/jump.json")
+    check("playtest: passes, saves the scenario", not r["_isError"] and r["passed"] is True and r["saved_as"] == "res://tests/playtests/jump.json"
+          and len(r["steps"]) == len(steps) and r["summary"].startswith("PASSED"), r)
+    if has_display:
+        check("playtest: screenshot attached", sum(1 for c in r["_content"] if c["type"] == "image") == 1, r)
+    r = call("playtest", file="res://tests/playtests/jump.json")
+    check("playtest: re-run from file", not r["_isError"] and r["passed"] is True, r)
+    r = call("playtest", steps=[{"wait": {"ms": 200}}, {"label": "impossible", "check": {"node": "Player", "property": "position:y", "op": "<", "value": -100000}}, {"wait": {"ms": 100}}])
+    check("playtest: failing check reported", not r["_isError"] and r["passed"] is False and r["failed_step"] == 2
+          and "impossible" in r["summary"] and len(r["steps"]) == 2, r)
+    r = call("playtest", steps=[{"jump": {}}])
+    check("playtest: bad step rejected before launch", r["_isError"] and "step 1" in r["error"], r)
+    r = call("playtest", file="res://nope.json")
+    check("playtest: missing file", r["_isError"] and "no scenario" in r["error"], r)
 
 print(f"\n{passed} passed, {len(failed)} failed")
 if failed:

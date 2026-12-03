@@ -42,9 +42,9 @@ func tools() -> Array[Dictionary]:
 		},
 		{
 			"name": "game",
-			"description": "Interact with the RUNNING game. action=tree (live node tree with positions/text), get (read live properties), set (change live properties for testing, and/or time_scale to fast-forward), input (actions, keys, left/right clicks, drags, mouse moves — coordinates are window pixels), wait (physics frames and/or ms), screenshot (PNG image), perf (sample frame-time avg/p50/p95/max, process/physics time, draw calls, memory, and every Performance custom monitor the game registers, over `ms`).",
+			"description": "Interact with the RUNNING game. action=tree (live node tree with positions/text), get (read live properties), set (change live properties for testing, and/or time_scale to fast-forward), call (call a method on a live node, e.g. a stats getter: `method`, `args`), watch (sample `properties` of `node`, or several `targets`, every `every_ms` for `ms`: time series plus min/max/first/last), check (evaluate `node` `property` `op` `value` now), until (wait up to `timeout_ms` for that check to pass), input (actions, keys, left/right clicks, drags, mouse moves — coordinates are window pixels), wait (physics frames and/or ms), screenshot (PNG image), perf (sample frame-time avg/p50/p95/max, process/physics time, draw calls, memory, and every Performance custom monitor the game registers, over `ms`).",
 			"inputSchema": {"type": "object", "properties": {
-				"action": {"type": "string", "enum": ["tree", "get", "set", "input", "wait", "screenshot", "perf"]},
+				"action": {"type": "string", "enum": ["tree", "get", "set", "input", "wait", "screenshot", "perf", "call", "watch", "check", "until"]},
 				"node": {"type": "string", "description": "get: path relative to the current scene, or /root/..."},
 				"properties": {"type": "array", "items": {"type": "string"}, "description": "get: property names (sub-properties like 'velocity:x' ok)"},
 				"root": {"type": "string", "description": "tree: subtree to list"},
@@ -57,6 +57,14 @@ func tools() -> Array[Dictionary]:
 						"drag": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
 						"move": {"type": "array", "items": {"type": "number"}}, "key": {"type": "string"}}}},
 				"values": {"type": "object", "description": "set: property -> value on `node`"},
+				"method": {"type": "string", "description": "call: method name on `node`"},
+				"args": {"type": "array", "items": {}, "description": "call: arguments (strings like 'Vector2(1, 2)' are parsed)"},
+				"targets": {"type": "array", "description": "watch: [{node, properties}] to sample several nodes", "items": {"type": "object", "properties": {"node": {"type": "string"}, "properties": {"type": "array", "items": {"type": "string"}}}}},
+				"every_ms": {"type": "integer", "description": "watch: sampling interval (default 100)"},
+				"property": {"type": "string", "description": "check/until: property path on `node` (e.g. 'hp', 'position:x')"},
+				"op": {"type": "string", "enum": ["==", "!=", "<", "<=", ">", ">=", "contains", "exists", "missing"]},
+				"value": {"description": "check/until: value to compare with"},
+				"timeout_ms": {"type": "integer", "description": "until: give up after this long (default 5000)"},
 				"time_scale": {"type": "number", "description": "set: game speed multiplier (e.g. 4 to fast-forward)"},
 				"physics_frames": {"type": "integer"},
 				"ms": {"type": "integer"},
@@ -116,8 +124,10 @@ func game(args: Dictionary) -> Dictionary:
 	var timeout := 5000
 	if action == "wait":
 		timeout = int(args.get("ms", 0)) + int(args.get("physics_frames", 0)) * 50 + 5000
-	elif action == "perf":
+	elif action == "perf" or action == "watch":
 		timeout = int(args.get("ms", 2000)) + 5000
+	elif action == "until":
+		timeout = int(args.get("timeout_ms", 5000)) + 5000
 	elif action == "input":
 		for e in args.get("events", []):
 			timeout += int(e.get("hold_ms", 0)) if e is Dictionary else 0

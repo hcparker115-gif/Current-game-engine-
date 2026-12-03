@@ -37,7 +37,7 @@ work in the live editor.
 | Folder | Role |
 |---|---|
 | `server/` | HTTP and MCP on 127.0.0.1 only, with a per-project token written to `current_ai_connection.json` |
-| `tools/` | The 18 tools: inspect, API lookup, edit, scripts, project settings, run and play |
+| `tools/` | The 19 tools: inspect, API lookup, edit, scripts, project settings, run, play and scripted playtests |
 | `core/` | The journal (every AI change is one undo step), path safety, value conversion, log capture |
 | `runtime/` | An autoload in the running game plus a debugger bridge: input, screenshots, frame timings |
 | `ui/` | The dock: status, connection setup, journal |
@@ -49,7 +49,7 @@ Safety rules every tool follows:
 - **Checked against the real engine.** API lookups and script checks ask the running editor's ClassDB and
   GDScript parser, not a model's memory of the API.
 
-The end-to-end suite (`ai/tests/e2e.py`, 68 checks) drives a real headless editor over real MCP. CI runs it on
+The end-to-end suite (`ai/tests/e2e.py`, 81 checks) drives a real headless editor over real MCP. CI runs it on
 Godot 4.5, 4.6 and 4.7 on Linux, and on 4.7 on Windows and macOS.
 
 ## Current Kit (`kit/`)

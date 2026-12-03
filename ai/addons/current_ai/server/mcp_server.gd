@@ -129,6 +129,9 @@ func _tool_result(out: Dictionary) -> Dictionary:
 	if out.has("_image_png_base64"):
 		content.append({"type": "image", "data": out._image_png_base64, "mimeType": "image/png"})
 		out.erase("_image_png_base64")
+	for img in out.get("_images_png_base64", []):
+		content.append({"type": "image", "data": img, "mimeType": "image/png"})
+	out.erase("_images_png_base64")
 	content.push_front({"type": "text", "text": JSON.stringify(out, "  ", false)})
 	return {"content": content, "isError": is_error}
 

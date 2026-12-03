@@ -56,6 +56,10 @@ func _handle(id: int, action: String, args: Dictionary) -> void:
 		"perf": result = await _perf(args)
 		"screenshot": result = await _screenshot(args)
 		"wait": result = await _wait(args)
+		"call": result = _call(args)
+		"watch": result = await _watch(args)
+		"check": result = _check(args)
+		"until": result = await _until(args)
 		_: result = {"error": "unknown action '%s'" % action}
 	EngineDebugger.send_message("current_ai:reply", [id, result])
 
@@ -270,6 +274,127 @@ func _set_props(args: Dictionary) -> Dictionary:
 				return {"error": "%s did not accept %s (holds %s)" % [p, var_to_str(v), var_to_str(back)], "applied": applied}
 		out["applied"] = applied
 	return out
+
+
+## Call a method on a live node, e.g. a debug or stats getter. Strings that
+## look like Godot values ("Vector2(1, 2)") are converted, as in `set`.
+func _call(args: Dictionary) -> Dictionary:
+	var n := _find(str(args.get("node", ".")))
+	if n == null:
+		return {"error": "node '%s' not found in the running game" % args.get("node")}
+	var method := str(args.get("method", ""))
+	if method == "":
+		return {"error": "call needs `method`"}
+	if not n.has_method(method):
+		var own: Array = []
+		if n.get_script():
+			own = (n.get_script() as Script).get_script_method_list().map(func(m): return m.name).filter(func(m): return not m.begins_with("_"))
+		return {"error": "%s has no method '%s'" % [n.get_class(), method], "script_methods": own.slice(0, 40)}
+	if method in ["free", "queue_free"] and n == _scene_root():
+		return {"error": "refusing to free the scene root; use `stop` to end the game"}
+	var call_args: Array = []
+	for a in args.get("args", []):
+		if a is String:
+			var parsed: Variant = str_to_var(a)
+			call_args.append(parsed if parsed != null else a)
+		else:
+			call_args.append(a)
+	var want := n.get_method_argument_count(method)
+	if call_args.size() > want:
+		return {"error": "%s takes at most %d argument(s), got %d" % [method, want, call_args.size()]}
+	var ret: Variant = n.callv(method, call_args)
+	return {"node": str(n.get_path()), "method": method, "result": _jsonable(ret)}
+
+
+## Sample properties every `every_ms` for `ms`, as time series. Numbers also
+## get min, max, first and last, so a trend is visible at a glance.
+func _watch(args: Dictionary) -> Dictionary:
+	var targets: Array = args.get("targets", [])
+	if targets.is_empty() and args.has("properties"):
+		targets = [{"node": args.get("node", "."), "properties": args.properties}]
+	if targets.is_empty():
+		return {"error": "watch needs `properties` (with `node`) or `targets`: [{node, properties}]"}
+	var ms := clampi(int(args.get("ms", 1000)), 0, 60000)
+	var every := clampi(int(args.get("every_ms", 100)), 16, 10000)
+	var series := {}
+	var keys: Array = []
+	for t in targets:
+		for p in t.get("properties", []):
+			var key := "%s:%s" % [t.get("node", "."), p]
+			keys.append([str(t.get("node", ".")), str(p), key])
+			series[key] = []
+	var times: Array = []
+	var start := Time.get_ticks_msec()
+	while true:
+		times.append(Time.get_ticks_msec() - start)
+		for k in keys:
+			var n := _find(k[0])
+			if n == null:
+				series[k[2]].append(null)
+				continue
+			var r := _read_path(n, k[1])
+			if r.has("error"):
+				return {"error": "%s: %s" % [k[2], r.error]}
+			series[k[2]].append(r.value)
+		if Time.get_ticks_msec() - start + every > ms or times.size() >= 600:
+			break
+		await get_tree().create_timer(every / 1000.0, true, false, true).timeout
+	var summary := {}
+	for key in series:
+		var nums: Array = series[key].filter(func(v): return v is int or v is float)
+		if nums.size() == series[key].size() and not nums.is_empty():
+			summary[key] = {"first": nums[0], "last": nums[-1], "min": nums.min(), "max": nums.max()}
+	return {"samples": times.size(), "t_ms": times, "values": series, "summary": summary}
+
+
+const _OPS := ["==", "!=", "<", "<=", ">", ">=", "contains", "exists", "missing"]
+
+## Evaluate {node, property, op, value} now.
+func _check(args: Dictionary) -> Dictionary:
+	var op := str(args.get("op", "=="))
+	if op not in _OPS:
+		return {"error": "op must be one of %s" % ", ".join(_OPS)}
+	var n := _find(str(args.get("node", ".")))
+	if op == "exists" or op == "missing":
+		return {"ok": (n != null) == (op == "exists"), "actual": n != null}
+	if n == null:
+		return {"ok": false, "actual": null, "reason": "node '%s' not found" % args.get("node")}
+	var r := _read_path(n, str(args.get("property", "")))
+	if r.has("error"):
+		return {"error": "%s: %s" % [args.get("property"), r.error]}
+	return {"ok": _compare(r.value, op, args.get("value")), "actual": r.value}
+
+
+## Wait (up to timeout_ms, in game time unaffected by time_scale) until a check passes.
+func _until(args: Dictionary) -> Dictionary:
+	var timeout := clampi(int(args.get("timeout_ms", 5000)), 0, 120000)
+	var start := Time.get_ticks_msec()
+	var last := {}
+	while true:
+		last = _check(args)
+		if last.has("error") or last.ok:
+			break
+		if Time.get_ticks_msec() - start >= timeout:
+			break
+		await get_tree().process_frame
+	last["waited_ms"] = Time.get_ticks_msec() - start
+	return last
+
+
+static func _compare(actual: Variant, op: String, expected: Variant) -> bool:
+	var both_num := (actual is int or actual is float) and (expected is int or expected is float)
+	match op:
+		"==": return actual == expected if both_num else str(actual) == str(expected)
+		"!=": return actual != expected if both_num else str(actual) != str(expected)
+		"contains": return str(expected) in str(actual)
+	if not both_num:
+		return false
+	match op:
+		"<": return actual < expected
+		"<=": return actual <= expected
+		">": return actual > expected
+		">=": return actual >= expected
+	return false
 
 
 ## Sample real frame timings over a window. Percentiles, not just averages:
