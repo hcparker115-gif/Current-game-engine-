@@ -12,7 +12,8 @@ The first module is **CrowdSim**: thousands of hostile agents that path, target,
 ```
 src/core/     engine-free C++17: no Godot headers, unit-tested and benchmarked on their own
 src/godot/    thin bindings: Godot types in, Godot types out, ERR_FAIL_* on bad input
-tests/        test_crowd.cpp (unit tests), bench_crowd.cpp (microbenchmark)
+tests/        unit tests, the determinism battle, bench_crowd.cpp (benchmarks); tests/godot/ binding tests and fuzzer
+tools/        api_docs.py, perf_gate.py, prepare_project.sh
 addons/current_native/ drop-in addon: current_native.gdextension + built libraries in bin/
 ```
 
@@ -38,7 +39,7 @@ scons tests
 ```
 
 `bootstrap.sh` fetches godot-cpp pinned at `godot-4.5-stable`. `scons -j4` builds the addon into
-`addons/current_native/bin/`. `scons tests` runs the unit tests (671 checks) and builds the benchmark.
+`addons/current_native/bin/`. `scons tests` runs the unit tests and builds the benchmark.
 
 godot-cpp `master` tracks the next engine release (4.8 at the time of writing) and its bindings crashed the 4.7.1
 editor, so the build pins the 4.5 bindings. These are forward compatible and load on 4.5, 4.6 and 4.7.
@@ -104,16 +105,28 @@ size stays constant.
   meaningful. An empty scene runs at only 40–50 FPS there. The CPU costs above transfer to real hardware; the
   frame rate does not.
 
-### Engine-free microbenchmark
+### Engine-free benchmarks
 
-`build/bench_crowd`, Xeon 2.1 GHz, one thread:
+`build/bench_crowd`, Xeon 2.1 GHz. Median ms per fixed step (or per field rebuild):
 
-| agents | mean ms / step | ns / agent |
-|---:|---:|---:|
-| 1,000 | 0.29 | 288 |
-| 5,000 | 1.82 | 364 |
-| 10,000 | 5.22 | 522 |
-| 20,000 | 14.5 | 727 |
+| Case | p50 ms | ns / item |
+|---|---:|---:|
+| 1,000 agents | 0.21 | 207 |
+| 5,000 agents | 1.34 | 268 |
+| 20,000 agents | 11.6 | 580 |
+| 50,000 agents | 53.6 | 1,071 |
+| 20,000 agents, 4 threads | 3.61 | 181 |
+| 50,000 agents, 4 threads | 15.2 | 304 |
+| Flow field rebuild, 64×64 | 0.54 | 132 per cell |
+| Flow field rebuild, 256×256 | 8.8 | 135 per cell |
+
+CI runs these at every commit and at the one before it on the same machine, and fails if the geometric mean of
+the per-case changes is more than 10% slower (`tools/perf_gate.py`; the table goes in the job summary).
+To check a change locally against `main`:
+
+```bash
+python3 tools/perf_gate.py --bin build/bench_crowd --ref main --build 'g++ -O2 -std=c++17 -ffp-contract=off -pthread -Isrc/core tests/bench_crowd.cpp src/core/*.cpp -o {out}'
+```
 
 Cost per agent rises with density because packed crowds have more neighbours per cell. Above 1,024 agents the
 per-agent loop runs on Godot's WorkerThreadPool (`threaded`, on by default) with identical results.

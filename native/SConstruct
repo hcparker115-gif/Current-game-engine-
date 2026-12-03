@@ -35,6 +35,8 @@ test_bin = test_env.Program("build/test_crowd", ["tests/test_crowd.cpp"] + core_
 bench_bin = test_env.Program("build/bench_crowd", ["tests/bench_crowd.cpp"] + core_objs)
 det_bin = test_env.Program("build/determinism", ["tests/determinism.cpp"] + core_objs)
 golden_bin = test_env.Program("build/test_golden", ["tests/test_golden.cpp"])
+perf_bin = test_env.Program("build/test_perf", ["tests/test_perf.cpp"])
+run_perf = test_env.Command("build/.perf_passed", perf_bin, "$SOURCE && touch $TARGET")
 run_golden = test_env.Command("build/.golden_passed", golden_bin, "$SOURCE && touch $TARGET")
 dmath_bin = test_env.Program("build/test_dmath", ["tests/test_dmath.cpp"])
 run_dmath = test_env.Command("build/.dmath_passed", [dmath_bin, "tests/dmath_expected.txt"],
@@ -42,4 +44,4 @@ run_dmath = test_env.Command("build/.dmath_passed", [dmath_bin, "tests/dmath_exp
 run_tests = test_env.Command("build/.tests_passed", test_bin, "$SOURCE && touch $TARGET")
 run_det = test_env.Command("build/.determinism_passed", [det_bin, "tests/determinism_expected.txt"],
                            "${SOURCES[0]} --check ${SOURCES[1]} && touch $TARGET")
-Alias("tests", [run_tests, run_det, run_dmath, run_golden, bench_bin])
+Alias("tests", [run_tests, run_det, run_dmath, run_golden, run_perf, bench_bin])

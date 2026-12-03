@@ -113,6 +113,30 @@ jobs:
           name: current-native-${{ matrix.platform }}
           path: native/addons/current_native/bin
 
+  perf:
+    name: Native perf gate
+    # Runs the crowd benchmarks at this commit and the previous one on the same
+    # runner, alternating, and fails if the geometric mean got >10% slower.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Benchmarks against the previous commit
+        working-directory: native
+        run: |
+          BUILD='g++ -O2 -std=c++17 -ffp-contract=off -pthread -Isrc/core tests/bench_crowd.cpp src/core/*.cpp -o {out}'
+          mkdir -p build
+          eval "${BUILD/\{out\}/build/bench_crowd}"
+          if git rev-parse -q --verify HEAD~1 >/dev/null; then
+            python3 tools/perf_gate.py --bin build/bench_crowd --ref HEAD~1 --build "$BUILD" --out perf.md
+          else
+            python3 tools/perf_gate.py --bin build/bench_crowd --out perf.md
+          fi
+      - if: always()
+        run: '[ -f native/perf.md ] && cat native/perf.md >> "$GITHUB_STEP_SUMMARY" || true'
+
   native-fuzz:
     name: Bindings in Godot ${{ matrix.godot }} (tests and fuzz)
     # 16,000 hostile calls per seed: bad input must give an error, never a crash.

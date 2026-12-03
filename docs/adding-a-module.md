@@ -139,8 +139,31 @@ property has no description. The same XML is compiled into debug builds, so the 
 
 ## 6. Benchmark it
 
-Add a benchmark against the GDScript it replaces and put the numbers in `native/README.md`. Give the hardware
-and say what was measured. A module that isn't measurably faster should not exist.
+Write the benchmark on `src/core/perf.h`. Setup is not timed; each call to `measure` is:
+
+```cpp
+#include "perf.h"
+using namespace current;
+
+int main(int argc, char **argv) {
+	perf::Suite s("heatmap");
+	for (int n : {64, 256}) {
+		s.add("step/" + std::to_string(n), [n](perf::Run &r) {
+			Heatmap m;
+			m.resize(n, n);
+			r.items(n * n);  // also report ns per cell
+			r.warmup(10, [&] { m.step(Heatmap::FIXED_DT); });
+			r.measure(200, [&] { m.step(Heatmap::FIXED_DT); });
+		});
+	}
+	return perf::run_cli(argc, argv, s);
+}
+```
+
+Running it prints a table; `--json` prints what `tools/perf_gate.py` reads. Add it to the perf job in
+`.github/workflows/ci.yml` (or to `bench_crowd.cpp`), and CI will fail any commit that makes it more than 10%
+slower than the one before. Also measure it against the GDScript it replaces and put both numbers in
+`native/README.md`, with the hardware. A module that isn't measurably faster should not exist.
 
 ## 7. Add it to the architecture page
 

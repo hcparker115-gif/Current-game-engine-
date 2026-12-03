@@ -1,88 +1,116 @@
-// Crowd core benchmark on a Sentinel-Rise-sized map (60x34, ~18% ruins).
-// Prints mean and p95 per fixed step for each crowd size.
+// Crowd benchmarks on a Sentinel-Rise-sized map (60x34, ~18% ruins) and on a
+// big open grid. Run with --json for tools/perf_gate.py; see src/core/perf.h.
 #include "crowd.h"
+#include "drandom.h"
+#include "perf.h"
 
-#include <algorithm>
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
-#include <vector>
 #include <atomic>
-#include <thread>
 #include <functional>
+#include <memory>
+#include <thread>
+#include <vector>
 
 using namespace current;
 
-int main(int argc, char **argv) {
-	std::vector<int> sizes = {1000, 2000, 5000, 10000, 20000, 50000};
-	int threads = 1;
-	if (argc > 1) {
-		threads = std::atoi(argv[1]);
+namespace {
+
+constexpr int W = 60, H = 34;
+constexpr float T = 32.0f;
+
+void use_threads(Crowd &c, int threads) {
+	if (threads <= 1) return;
+	c.set_parallel([threads](int count, const std::function<void(int)> &fn) {
+		std::atomic<int> next{0};
+		std::vector<std::thread> ts;
+		for (int t = 0; t < threads; t++)
+			ts.emplace_back([&] { for (int k; (k = next.fetch_add(1)) < count;) fn(k); });
+		for (auto &t : ts) t.join();
+	});
+}
+
+// The battlefield: ruins in the right two thirds, a goal on the left, soldiers
+// in the middle, agents scattered over reachable cells and recycled on arrival.
+std::unique_ptr<Crowd> battlefield(int agents, int threads) {
+	auto c = std::make_unique<Crowd>();
+	c->seed(7);
+	use_threads(*c, threads);
+	Rng rng;
+	rng.seed(1);
+	GridField &g = c->grid();
+	g.resize(W, H, T);
+	std::vector<uint8_t> b(W * H, 0);
+	for (int i = 0; i < W * H; i++) {
+		const int x = i % W;
+		if (x > 12 && x < W - 3 && rng.below(100) < 18) b[i] = 1;
 	}
-	if (argc > 2) {
-		sizes.clear();
-		for (int i = 2; i < argc; i++) sizes.push_back(std::atoi(argv[i]));
+	g.set_blocked(b);
+	std::vector<int32_t> goal;
+	for (int y = 15; y < 19; y++)
+		for (int x = 5; x < 11; x++) goal.push_back(y * W + x);
+	g.set_goal(goal);
+	g.rebuild();
+	c->set_goal_rect({5 * T, 15 * T}, {6 * T, 4 * T});
+	c->set_recycle(true, {(W - 12) * T, 1 * T}, {10 * T, (H - 2) * T});
+	CrowdKind k;
+	k.speed = 2.1f;
+	k.radius = 0.32f;
+	c->add_kind(k);
+	std::vector<CrowdTarget> targets;
+	for (int s = 0; s < 30; s++) targets.push_back({int64_t(s + 1), TARGET_SOLDIER, {(14 + s % 6) * T, (8 + s) * T * 0.5f}, {0, 0}, 13});
+	c->set_targets(targets);
+	c->set_frozen(true);
+	for (int placed = 0; placed < agents;) {
+		const int x = 16 + int(rng.below(W - 18)), y = 1 + int(rng.below(H - 2));
+		if (b[y * W + x] || g.distance(y * W + x) >= GridField::UNREACHABLE) continue;
+		c->spawn(0, g.center_of(y * W + x), 14, 5, 0.9f, false);
+		placed++;
 	}
-	std::printf("threads: %d\n", threads);
-	const int W = 60, H = 34;
-	const float T = 32.0f;
-	std::printf("%8s %10s %10s %12s\n", "agents", "mean ms", "p95 ms", "ns/agent");
-	for (int n : sizes) {
-		Crowd c;
-		c.seed(7);
-		if (threads > 1) {
-			c.set_parallel([threads](int count, const std::function<void(int)> &fn) {
-				std::atomic<int> next{0};
-				std::vector<std::thread> ts;
-				for (int t = 0; t < threads; t++)
-					ts.emplace_back([&] { for (int k; (k = next.fetch_add(1)) < count;) fn(k); });
-				for (auto &t : ts) t.join();
-			});
-		}
-		GridField &g = c.grid();
-		g.resize(W, H, T);
-		std::vector<uint8_t> b(W * H, 0);
-		srand(1);
-		for (int i = 0; i < W * H; i++) {
-			int x = i % W;
-			if (x > 12 && x < W - 3 && rand() % 100 < 18) b[i] = 1;
-		}
+	return c;
+}
+
+void crowd_step(perf::Run &r, int agents, int threads) {
+	auto c = battlefield(agents, threads);
+	r.items(agents);
+	auto step = [&] {
+		c->step(Crowd::FIXED_DT);
+		c->attacks().clear();
+	};
+	r.warmup(60, step);  // let the crowd spread out
+	r.measure(300, step);
+}
+
+// Rebuilding the flow field after a wall breaks, on a size x size grid.
+void field_rebuild(perf::Run &r, int size) {
+	GridField g;
+	g.resize(size, size, T);
+	Rng rng;
+	rng.seed(2);
+	std::vector<uint8_t> b(size_t(size) * size, 0);
+	for (auto &v : b) v = rng.below(100) < 15;
+	b[0] = 0;
+	g.set_blocked(b);
+	g.set_goal({0});
+	r.items((long long)size * size);
+	int flip = 1;
+	auto rebuild = [&] {
+		b[flip] = !b[flip];  // something changes every time, as in play
 		g.set_blocked(b);
-		std::vector<int32_t> goal;
-		for (int y = 15; y < 19; y++)
-			for (int x = 5; x < 11; x++) goal.push_back(y * W + x);
-		g.set_goal(goal);
 		g.rebuild();
-		c.set_goal_rect({5 * T, 15 * T}, {6 * T, 4 * T});
-		c.set_recycle(true, {(W - 12) * T, 1 * T}, {10 * T, (H - 2) * T});
-		CrowdKind k;
-		k.speed = 2.1f;
-		k.radius = 0.32f;
-		c.add_kind(k);
-		std::vector<CrowdTarget> targets;
-		for (int s = 0; s < 30; s++) targets.push_back({int64_t(s + 1), TARGET_SOLDIER, {(14 + s % 6) * T, (8 + s) * T * 0.5f}, {0, 0}, 13});
-		c.set_targets(targets);
-		c.set_frozen(true);
-		int placed = 0;
-		while (placed < n) {
-			int x = 16 + rand() % (W - 18), y = 1 + rand() % (H - 2);
-			if (b[y * W + x] || g.distance(y * W + x) >= GridField::UNREACHABLE) continue;
-			c.spawn(0, g.center_of(y * W + x), 14, 5, 0.9f, false);
-			placed++;
-		}
-		for (int s = 0; s < 60; s++) c.step(Crowd::FIXED_DT);  // warm up / spread
-		std::vector<double> ms;
-		for (int s = 0; s < 300; s++) {
-			auto t0 = std::chrono::steady_clock::now();
-			c.step(Crowd::FIXED_DT);
-			ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
-			c.attacks().clear();
-		}
-		std::sort(ms.begin(), ms.end());
-		double mean = 0;
-		for (double v : ms) mean += v;
-		mean /= ms.size();
-		std::printf("%8d %10.3f %10.3f %12.1f\n", n, mean, ms[ms.size() * 95 / 100], mean * 1e6 / n);
-	}
-	return 0;
+		flip = 1 + (flip * 7919) % (size * size - 1);
+	};
+	r.warmup(3, rebuild);
+	r.measure(size >= 256 ? 20 : 200, rebuild);
+}
+
+} // namespace
+
+int main(int argc, char **argv) {
+	perf::Suite s("crowd");
+	for (int n : {1000, 5000, 20000, 50000})
+		s.add("step/agents=" + std::to_string(n), [n](perf::Run &r) { crowd_step(r, n, 1); });
+	for (int n : {20000, 50000})
+		s.add("step/agents=" + std::to_string(n) + "/threads=4", [n](perf::Run &r) { crowd_step(r, n, 4); });
+	for (int size : {64, 256})
+		s.add("field_rebuild/" + std::to_string(size) + "x" + std::to_string(size), [size](perf::Run &r) { field_rebuild(r, size); });
+	return perf::run_cli(argc, argv, s);
 }

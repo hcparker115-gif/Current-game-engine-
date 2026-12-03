@@ -61,7 +61,7 @@ One GDExtension library, `libcurrent_native`, holding every native module.
 | `src/core/` | Engine-free C++17. No Godot headers. Unit-tested, benchmarked and determinism-tested on its own |
 | `src/godot/` | Bindings: Godot types in and out, every argument validated |
 | `doc_classes/` | The class reference, compiled into debug builds (editor help) and rendered to `docs/api/` |
-| `tests/` | Unit tests, the determinism battle, a microbenchmark; `tests/godot/` holds the binding tests and fuzzer |
+| `tests/` | Unit tests, the determinism battle, benchmarks (`src/core/perf.h`); `tests/godot/` holds the binding tests and fuzzer |
 | `addons/current_native/` | What you copy into a project: the `.gdextension` file and built libraries |
 
 The library is built against godot-cpp `godot-4.5-stable`. Those bindings load on Godot 4.5, 4.6 and 4.7.
@@ -72,7 +72,7 @@ The library is built against godot-cpp `godot-4.5-stable`. Those bindings load o
 |---|---|
 | Bad input from script never crashes the game | Every binding validates; `tests/godot/fuzz.gd` calls every method with hostile values on 4.5, 4.6, 4.7 |
 | Same inputs, same result, everywhere | [Determinism rules](determinism.md); one battle checked on Linux, Windows, macOS and WebAssembly, serial and threaded |
-| Faster than what it replaces | Each module ships with a benchmark against the code it replaced |
+| Faster than what it replaces, and stays fast | Each module ships with a benchmark against the code it replaced; `tools/perf_gate.py` in CI fails a commit that makes the benchmarks >10% slower than its parent |
 | Every binding is documented | `tools/api_docs.py --check` in CI |
 
 ### Modules
@@ -82,6 +82,7 @@ The library is built against godot-cpp `godot-4.5-stable`. Those bindings load o
 | Crowds: flow-field pathing, spatial hashing, batched drawing | `CrowdSim` (Node2D) | [API](api/CrowdSim.md) |
 | Deterministic maths: fdlibm trig, exp and log; PCG32 and Mulberry32; hashes; fixed steps | `DeterministicMath` (static), `src/core/dmath.h`, `drandom.h` | [API](api/DeterministicMath.md) |
 | Golden tests: checkpoint hashes, saved traces, first-divergence reports | `GoldenTrace` (RefCounted), `src/core/golden.h` | [API](api/GoldenTrace.md) |
+| Benchmarks: timed cases, p50/p95, JSON for the CI gate | `src/core/perf.h`, `tools/perf_gate.py` | — |
 
 To add one, see [Adding a native module](adding-a-module.md).
 
