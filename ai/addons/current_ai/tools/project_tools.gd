@@ -74,6 +74,10 @@ func _apply_settings(settings: Dictionary) -> Dictionary:
 		if not r.ok:
 			return {"error": "%s: %s. Nothing was changed." % [k, r.error]}
 		planned[k] = r.value
+	var cerr: String = ctx.checkpoint("res://project.godot")
+	if cerr != "":
+		return {"error": cerr + ". Nothing was changed."}
+	_remember(planned.keys().map(func(k): return str(k)), "settings " + ", ".join(planned.keys()))
 	for k in planned:
 		ProjectSettings.set_setting(k, planned[k])
 	var e := ProjectSettings.save()
@@ -108,6 +112,10 @@ func _set_inputs(inputs: Dictionary) -> Dictionary:
 				return {"error": "'%s': %s. Nothing was changed." % [action, ev]}
 			events.append(ev)
 		planned[action] = events
+	var cerr: String = ctx.checkpoint("res://project.godot")
+	if cerr != "":
+		return {"error": cerr + ". Nothing was changed."}
+	_remember(planned.keys().map(func(a): return "input/" + str(a)), "input map " + ", ".join(planned.keys()))
 	for action in planned:
 		ProjectSettings.set_setting("input/" + action, {"deadzone": 0.2, "events": planned[action]})
 	var e := ProjectSettings.save()
@@ -147,3 +155,17 @@ static func _describe_event(ev: Variant) -> String:
 			if MOUSE[k] == ev.button_index:
 				return "mouse:" + k
 	return str(ev)
+
+
+## In an open changeset, remember these settings' current values so a rollback can
+## put them back in memory (the file itself is restored from its checkpoint).
+func _remember(keys: Array, what: String) -> void:
+	if ctx.changeset == null:
+		return
+	var old := {}
+	for k in keys:
+		old[k] = ProjectSettings.get_setting(k) if ProjectSettings.has_setting(k) else null
+	ctx.changeset.add_revert(what, func():
+		for k in old:
+			ProjectSettings.set_setting(k, old[k])
+		ProjectSettings.save())

@@ -1,4 +1,5 @@
-# Prints every Current AI tool as `tool <name>(<param>: <type>[?], ...)`, one per line.
+# Prints every Current AI tool as `ai tool <name>(<param>: <type>[?], ...)`, one per line;
+# tools marked "experimental" print as `ai experimental-tool ...`.
 # Run by tools/api_surface.py on a scratch project holding addons/current_ai.
 extends SceneTree
 
@@ -20,7 +21,8 @@ func _init() -> void:
 				if ty is Array:
 					ty = "|".join(PackedStringArray(ty))
 				ps.append("%s: %s%s" % [k, ty, "" if req.has(k) else "?"])
-			lines.append("ai tool %s(%s)" % [t.name, ", ".join(ps)])
+			var kind := "experimental-tool" if t.get("experimental", false) else "tool"
+			lines.append("ai %s %s(%s)" % [kind, t.name, ", ".join(ps)])
 	print("\n".join(lines))
 	print("AI DUMP OK")
 	quit()

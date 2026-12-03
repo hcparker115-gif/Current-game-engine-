@@ -21,7 +21,21 @@ class Context:
 	var logs
 	var journal
 	var bridge
+	var changeset  # core/changeset.gd while one is open, else null
 	var version := "0.2.0"
+
+	## Checkpoint `path` in the open changeset, if any, BEFORE writing it. "" or an error.
+	func checkpoint(path: String) -> String:
+		if changeset == null:
+			return ""
+		changeset.calls += 1
+		return changeset.touch(path)
+
+	## Record the edited scene's undo position in the open changeset before changing it.
+	func checkpoint_scene(root: Node) -> void:
+		if changeset != null:
+			changeset.calls += 1
+			changeset.touch_scene(root)
 
 var ctx := Context.new()
 var http: HttpServer
@@ -57,7 +71,7 @@ func _enter_tree() -> void:
 
 	mcp = McpServer.new()
 	mcp.version = ctx.version
-	for path in ["inspect_tools.gd", "edit_tools.gd", "script_tools.gd", "run_tools.gd", "playtest_tools.gd", "project_tools.gd"]:
+	for path in ["inspect_tools.gd", "edit_tools.gd", "script_tools.gd", "run_tools.gd", "playtest_tools.gd", "project_tools.gd", "spatial_tools.gd", "changeset_tools.gd", "check_tools.gd", "view_tools.gd"]:
 		var mod = load("res://addons/current_ai/tools/" + path).new(ctx)
 		_tool_modules.append(mod)
 		for t in mod.tools():

@@ -65,6 +65,9 @@ func playtest(args: Dictionary) -> Dictionary:
 		var sp := Paths.sanitize(args.save_as, ["json"])
 		if not sp.ok:
 			return {"error": sp.error}
+		var cerr: String = ctx.checkpoint(sp.path)
+		if cerr != "":
+			return {"error": cerr}
 		Paths.ensure_dir(sp.path)
 		var f := FileAccess.open(sp.path, FileAccess.WRITE)
 		if f == null:

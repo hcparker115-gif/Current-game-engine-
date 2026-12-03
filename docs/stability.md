@@ -13,7 +13,7 @@ from the code:
 |---|---|
 | Current Native | Every class, method, argument, default, property, signal and constant in `native/doc_classes/*.xml`. `tools/api_docs.py --check` proves the XML matches the compiled bindings. |
 | Current Kit | In each `class_name` script: functions, variables, signals, constants and enums whose names don't start with `_`, plus `_` methods whose doc comment starts with `Virtual.` (the override points, such as `BTNode._tick`). |
-| Current AI | Every MCP tool's name and parameters, with their types and which are optional. |
+| Current AI | Every MCP tool's name and parameters, with their types and which are optional. Tools marked experimental are listed too (as `ai experimental-tool`), but are not covered: see below. |
 | Behaviour | The recorded results in `native/tests/determinism_expected.txt` and `dmath_expected.txt`. The same inputs give the same bits on every platform; a change that alters those bits is a breaking change, even if no signature moved. |
 
 Also covered, by the rules below but not by the generated file:
@@ -62,11 +62,23 @@ tools/release.py check
 - **A line removed or changed is a breaking change.** It fails unless `VERSION` has had a breaking bump since the
   file was recorded (major, or minor while 0.x).
 - **A line added is an addition.** It fails until the file is updated.
+- **A tool that gains optional parameters**, with every existing parameter unchanged, is an addition, not a
+  breaking change: existing calls keep working.
+- **An experimental line** (`ai experimental-tool ...`) can change or disappear in any release. The check still
+  lists the change so it shows up in review, and `--update` records it without a version bump.
 
 So every change to the public surface shows up in review as a diff of `api/surface.txt`. To accept a change, run
 `tools/api_surface.py --update`, which refuses breaking changes without the bump.
 
 `release.py check` confirms that `VERSION`, the copies of it in Current AI and `CHANGELOG.md` agree.
+
+## Experimental
+
+Some Current AI tools are marked experimental: their description starts with "(Experimental)" and their
+`tools/list` entry has `"_meta": {"thecurrent/experimental": true}`. They are the Phase II tools (`spatial`, `view`, `changeset`,
+`check`) and the 3D helper ops of `edit` (`snap`, `align`, `distribute`, `frame`, `bake_navigation`). They can
+change shape, change results or be removed in any release, including a patch, until a release notes them as
+stable. Build on them, but expect to adjust.
 
 ## Making a release
 

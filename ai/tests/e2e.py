@@ -354,6 +354,146 @@ if r.get("runtime_connected"):
     r = call("playtest", file="res://nope.json")
     check("playtest: missing file", r["_isError"] and "no scenario" in r["error"], r)
 
+
+print("== 3D: spatial, edit helpers, check, changeset, view (experimental)")
+def body(name, size, pos, kind="StaticBody3D", parent="."):
+    ops = [{"op": "add", "type": kind, "name": name, "parent": parent, "properties": {"position": pos}},
+           {"op": "add", "type": "MeshInstance3D", "parent": (name if parent == "." else parent + "/" + name), "name": "Mesh",
+            "properties": {"mesh": "new:BoxMesh", "mesh:size": size}}]
+    if kind == "StaticBody3D":
+        ops.append({"op": "add", "type": "CollisionShape3D", "parent": (name if parent == "." else parent + "/" + name), "name": "Shape",
+                    "properties": {"shape": "new:BoxShape3D", "shape:size": size}})
+    return ops
+r = call("scene_create", path="res://room3d.tscn", root_type="Node3D")
+check("3D scene created", not r["_isError"], r)
+r = call("edit", description="Build the room", save=True, ops=
+    body("Floor", [10, 0.2, 10], [0, -0.1, 0]) + body("Crate", [1, 1, 1], [2, 0.8, 2]) + body("Crate2", [1, 1, 1], [-2, 0.5, 2])
+    + body("WallL", [2, 3, 0.2], [-1.25, 1.5, -4]) + body("WallR", [2, 3, 0.2], [1.25, 1.5, -4])
+    + [{"op": "group", "node": "Floor", "group": "ground"},
+       {"op": "add", "type": "Marker3D", "name": "Door", "properties": {"position": [0, 0, -4]}},
+       {"op": "group", "node": "Door", "group": "doorway"},
+       {"op": "add", "type": "Camera3D", "name": "Cam", "properties": {"position": [0, 2, 8]}},
+       {"op": "add", "type": "NavigationRegion3D", "name": "Nav"}])
+check("room built through edit", not r["_isError"], r)
+tl = rpc("tools/list")["result"]["tools"]
+exp = {t["name"] for t in tl if t.get("_meta", {}).get("thecurrent/experimental")}
+check("experimental tools are flagged in tools/list", {"spatial", "view", "changeset", "check"} <= exp and "edit" not in exp, exp)
+
+r = call("spatial", action="ground", node="Crate")
+check("spatial ground: floating crate, 0.3 m gap", r.get("status") == "floating" and abs(r["gap"] - 0.3) < 1e-3 and r["geometry"] == "mesh", r)
+r = call("spatial", action="ground", node="Crate2")
+check("spatial ground: resting crate", r.get("status") == "resting", r)
+r = call("spatial", action="measure", node="Crate", other="Crate2")
+check("spatial measure: distance between crates", not r["_isError"] and "distance" in json.dumps(r), r)
+r = call("spatial", action="raycast", **{"from": [2, 5, 2], "to": [2, -5, 2]}, using="physics")
+check("spatial raycast (physics) hits the crate's collider", r.get("hit") and "Crate" in json.dumps(r), r)
+r = call("spatial", action="clearance", at=[0, 0, -4], size=[0.6, 1.8, 0.05])
+check("spatial clearance: 0.5 m doorway blocks a 0.6 m agent", r.get("clear") is False and len(r.get("blocked_by", [])) == 2, r)
+r = call("spatial", action="inspect", node=".", fields=["bounds"], limit=3)
+check("spatial inspect pages", not r["_isError"] and len(r["nodes"]) == 3, r)
+
+r = call("edit", dry_run=True, ops=[{"op": "snap", "node": "Crate"}])
+g = call("spatial", action="ground", node="Crate")
+check("edit dry_run reports, changes nothing", r.get("dry_run") is True and g.get("status") == "floating", [r, g])
+r = call("edit", ops=[{"op": "snap", "node": "Crate"}, {"op": "align", "nodes": ["Crate", "Crate2"], "axis": "z"}])
+check("helpers refuse a node already moved in the same batch", r["_isError"] and "separate edit" in r["error"], r)
+
+path3d = os.path.join(PROJ, "room3d.tscn")
+r = call("check", action="list")
+check("check list: every check states its evidence class", all(c["evidence"] in ("deterministic", "heuristic") for c in r["checks"]), r)
+r = call("check", action="run", save_as="res://tests/checks/room3d.json")
+found = {(f["check"], f["node"]) for f in r.get("findings", [])}
+check("check finds the floating crate and the tight doorway",
+      ("ground_contact", "Crate") in found and ("doorway_clearance", "Door") in found and r["result"] == "fail", r)
+check("check: no false positives on the resting crate, floor or walls",
+      not any(n in ("Crate2", "Floor", "WallL", "WallR") for c, n in found if c != "missing_resources"), found)
+check("check report saved", os.path.exists(os.path.join(PROJ, "tests/checks/room3d.json")), r)
+r = call("check", action="run", checks=["navigation"], overrides={"agent": {"radius": 0.2}})
+check("check: profile override (narrower agent fits)", r.get("result") == "pass", r)
+r = call("check", action="run", checks=["ground_contact"],
+         overrides={"exceptions": [{"check": "ground_contact", "node": "Crate", "reason": "test"}]})
+check("check: exception waives a finding", r.get("result") == "pass" and r["waived"][0]["node"] == "Crate", r)
+r = call("check", action="run", overrides={"colour": 1})
+check("check: unknown profile key rejected", r["_isError"] and "colour" in r["error"], r)
+
+# Fix inside a changeset, then commit.
+r = call("changeset", action="begin", label="Fix the floating crate")
+check("changeset begin", not r["_isError"], r)
+r = call("edit", description="Snap crate", save=True, ops=[{"op": "snap", "node": "Crate"}])
+check("snap the floating crate", not r["_isError"] and abs(r["applied"][0]["moved_y"] + 0.3) < 1e-3, r)
+r = call("check", action="run", baseline="res://tests/checks/room3d.json")
+check("check vs baseline: crate fixed, no regressions",
+      r["baseline"]["regressions"] == [] and any("Crate" in m for m in r["baseline"]["fixed"]), r)
+r = call("changeset", action="commit")
+check("changeset commit lists the scene", any(f["path"] == "res://room3d.tscn" for f in r["committed"]["files"]), r)
+good = open(path3d, "rb").read()
+
+# A bad change across several tools, rolled back as one.
+call("changeset", action="begin", label="A bad idea")
+r = call("edit", description="Sink the crate", save=True, ops=[{"op": "set", "node": "Crate", "properties": {"position": [2, 0.2, 2]}}])
+check("bad edit applied", not r["_isError"], r)
+r = call("script_write", path="res://cs_new/extra.gd", content="extends Node\n")
+check("changeset: script written", not r["_isError"], r)
+r = call("project", action="set", settings={"application/config/description": "changeset test"})
+check("changeset: setting changed", not r["_isError"], r)
+r = call("check", action="run", baseline="res://tests/checks/room3d.json")
+check("check vs baseline catches the regression", r["result"] == "regressed" and any("Crate" in m for m in r["baseline"]["regressions"]), r)
+r = call("changeset", action="status")
+check("changeset status", r.get("open") is True and len(r["files"]) == 3, r)
+r = call("changeset", action="rollback")
+check("rollback: undone, restored, removed", not r["_isError"] and "res://cs_new/extra.gd" in r["removed"]
+      and "res://room3d.tscn" in r["restored"] and len(r["undone"]) == 1, r)
+check("rollback: scene file byte-for-byte", open(path3d, "rb").read() == good)
+check("rollback: created files and folders gone", not os.path.exists(os.path.join(PROJ, "cs_new")))
+g = call("spatial", action="ground", node="Crate")
+check("rollback: the edited scene in memory is back too", g.get("status") == "resting", g)
+r = call("project", action="get", keys=["application/config/description"])
+check("rollback: project setting reverted", r["settings"]["application/config/description"] != "changeset test", r)
+r = call("changeset", action="rollback")
+check("rollback with nothing open -> error", r["_isError"], r)
+
+# Navigation, framing, visibility.
+r = call("spatial", action="reach", **{"from": [-3, 0, 3], "to": [3, 0, 3]})
+check("reach before baking -> clear error", r["_isError"] and "bake" in r["error"], r)
+r = call("edit", ops=[{"op": "bake_navigation", "node": "Nav", "source": "scene", "agent": {"radius": 0.3}}])
+check("bake_navigation", not r["_isError"] and r["applied"][0]["polygons"] > 0, r)
+r = call("spatial", action="reach", **{"from": [-3, 0, 3], "to": [3, 0, 3]})
+check("reach across the room", r.get("reachable") is True and r["path_length"] > 5.9, r)
+r = call("edit", ops=[{"op": "frame", "node": "Cam", "of": "Crate", "view": "front"}])
+check("frame the camera on the crate", not r["_isError"], r)
+r = call("spatial", action="visible", node="Crate", camera="Cam")
+check("crate visible from the framed camera", r.get("in_camera_view") is True and r["fraction"] > 0.5, r)
+r = call("undo")
+check("undo reverts the 3D helper", not r["_isError"], r)
+
+# Rendering.
+if os.environ.get("DISPLAY") or sys.platform in ("win32", "darwin"):
+    r = call("view", views=["three_quarter", "top", "camera:Cam"], mode="clay", size=[256, 192])
+    imgs = [c for c in r["_content"] if c["type"] == "image"]
+    check("view: three PNGs with measurements", not r["_isError"] and len(imgs) == 3
+          and all(0.05 < v["coverage"] <= 1 for v in r["views"]), r)
+    r = call("view", views=["front"], node="Crate", mode="silhouette", size=[64, 64])
+    check("view: silhouette framed on one node fills the frame", not r["_isError"] and r["views"][0]["coverage"] > 0.3, r)
+else:
+    r = call("view")
+    check("view without a display gives a clear reason", r["_isError"] and "display" in r["error"], r)
+r = call("view", views=["sideways"])
+check("view: unknown view rejected", r["_isError"] and "three_quarter" in r["error"], r)
+
+r = call("scene_create", path="res://room3d.tscn", root_type="Node3D", overwrite=True)
+t = call("scene_tree")
+check("scene_create overwrite of the open scene shows the new, empty scene", not r["_isError"] and not t["tree"].get("children"), [r, t])
+
+# The one changeset rule the tools cannot drive: a developer edit in between.
+open(os.path.join(PROJ, "changeset_probe.go"), "w").write("go")
+res_path = os.path.join(PROJ, "changeset_probe.txt")
+for _ in range(100):
+    if os.path.exists(res_path):
+        break
+    time.sleep(0.1)
+probe = open(res_path).read() if os.path.exists(res_path) else "(no result)"
+check("changeset refuses to roll back over a developer edit (editor probe)", probe.startswith("PASS"), probe)
+
 print(f"\n{passed} passed, {len(failed)} failed")
 if failed:
     print("FAILED:", *failed, sep="\n  ")

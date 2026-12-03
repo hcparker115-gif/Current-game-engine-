@@ -37,7 +37,7 @@ work in the live editor.
 | Folder | Role |
 |---|---|
 | `server/` | HTTP and MCP on 127.0.0.1 only, with a per-project token written to `current_ai_connection.json` |
-| `tools/` | The 19 tools: inspect, API lookup, edit, scripts, project settings, run, play and scripted playtests |
+| `tools/` | The 23 tools: inspect, API lookup, edit, scripts, project settings, run, play and scripted playtests, and the experimental 3D tools (`spatial`, `check`, `changeset`, `view`) |
 | `core/` | The journal (every AI change is one undo step), path safety, value conversion, log capture |
 | `runtime/` | An autoload in the running game plus a debugger bridge: input, screenshots, frame timings |
 | `ui/` | The dock: status, connection setup, journal |

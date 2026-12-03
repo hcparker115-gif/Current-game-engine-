@@ -192,6 +192,9 @@ func _write(path: String, text: String, allow_errors: bool, tool_name: String) -
 		var cached := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REUSE)
 		if cached is Script and cached.source_code != FileAccess.get_file_as_string(path):
 			return {"error": "%s has unsaved changes in the Godot script editor. Ask the developer to save (Ctrl+S) first; nothing was written." % path}
+	var cerr: String = ctx.checkpoint(path)
+	if cerr != "":
+		return {"error": cerr + "; nothing was written."}
 	Paths.ensure_dir(path)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:

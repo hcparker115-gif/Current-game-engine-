@@ -17,7 +17,7 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
   "run arbitrary code" tool.
 - **Grounded in your engine version.** The `api` tool reads the live ClassDB, so the AI checks real APIs instead of
   guessing Godot 3 names.
-- **Small toolset.** 19 tools, with batch editing, so it fits every client.
+- **Small toolset.** 23 tools (4 of them experimental), with batch editing, so it fits every client.
 
 ## Tools
 
@@ -35,6 +35,16 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
 | `logs` | Cursor-based editor and game logs (errors include file:line) |
 | `game` | Live game: `tree`, `get`, `set` (incl. time_scale), `input` (actions, keys, left/right clicks, drags), `wait`, `screenshot`, `perf` (frame-time percentiles + custom monitors), `call` (a method on a live node), `watch` (properties sampled over time), `check` and `until` (conditions, now or within a timeout) |
 | `playtest` | A whole scripted play session in one call: launch, steps (input, waits, calls, checks, watches, screenshots, perf budgets), one pass/fail report with every error the game logged. Save a scenario with `save_as` and re-run it with `file`, so a playtest becomes a regression test |
+
+**Experimental (Phase II, 3D).** These can change in any release; see [docs/stability.md](../docs/stability.md#experimental) and [docs/phase2/m1.md](../docs/phase2/m1.md).
+
+| Tool | What it does |
+|---|---|
+| `spatial` | Measure and query the edited 3D scene in metres: `inspect`, `measure`, `ground` (resting / floating / buried), `overlap`, `raycast` (meshes or physics), `clearance` (would an agent-sized box fit), `reach` (can an agent walk from A to B on the baked navigation mesh), `visible` (how much of a node a camera sees). Every answer says which geometry it used |
+| `edit` 3D ops | `snap` onto the surface below, `align`, `distribute`, `frame` a camera on a node, `bake_navigation`; and `dry_run` on any edit |
+| `check` | Scene checks with an evidence class on every finding: objects floating or sunk, surfaces cutting through each other, bad scale on bodies, implausible sizes, missing meshes and materials, triangle budgets, doorways too tight for the agent (by collider and by baked navmesh), colliders that don't match the mesh. Tuned by a JSON profile; `save_as` and `baseline` turn a report into a regression test |
+| `changeset` | Group many calls into one change: every write is checkpointed first, and `rollback` restores files byte for byte, undoes the AI's scene edits and settings, and deletes what it created. Refuses if the developer edited a touched scene in between |
+| `view` | Render the edited scene, unsaved changes included, from named views or a scene camera, `lit`, `clay` or `silhouette`, with luminance and coverage for each picture. Runs in a separate Godot process, so it works with a headless editor |
 
 ## Install
 

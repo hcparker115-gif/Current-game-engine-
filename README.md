@@ -5,7 +5,7 @@ fork. It ships as an editor add-on and native GDExtension modules that you drop 
 
 | Part | Folder | What it is |
 |---|---|---|
-| **Current AI** | [`ai/`](ai/) | Safe, undoable AI control of the live Godot editor over MCP. 19 tools; listens only on this machine and needs a token; every AI change is one Ctrl+Z; checks the AI's code against the running engine's real API; live playtesting with input, screenshots, logs and frame-time percentiles; scripted playtests that save as regression tests. |
+| **Current AI** | [`ai/`](ai/) | Safe, undoable AI control of the live Godot editor over MCP. 23 tools, including experimental 3D tools to measure, check, render and roll back scenes; listens only on this machine and needs a token; every AI change is one Ctrl+Z; checks the AI's code against the running engine's real API; live playtesting with input, screenshots, logs and frame-time percentiles; scripted playtests that save as regression tests. |
 | **Current Kit** | [`kit/`](kit/) | Pure-GDScript add-ons for what every game needs: **SaveFile** (versioned saves with atomic writes, a backup, corrupt-file recovery and migrations) and **behaviour trees** (shareable, deterministic, inspectable while running). |
 | **Current Native** | [`native/`](native/) | Native C++ performance modules. The first is **CrowdSim**: thousands of agents with flow-field pathing, spatial hashing and batched drawing, about 90–100× faster than the same logic in GDScript. |
 
@@ -67,6 +67,12 @@ the game's design. It runs on all three parts: CrowdSim for the crowds, a behavi
 SaveFile for the best night. Building it also found three bugs in Current AI, now fixed and tested.
 
 ![Long Howl](demos/long-howl/screenshots/howl.png)
+
+[Room Kit](demos/room-kit/) proves the experimental 3D tools. A script has Current AI build a room with two
+planted problems, find both, fix them inside one changeset, then make a bad change, catch it against the saved
+report and roll it back byte for byte. Building it found two bugs in Current AI and three gaps in the new
+checks. The bugs: overwriting an open scene kept its old contents, and a navigation query could read a stale
+mesh. The subtlest gap: a doorway wide enough for the agent's body was still too narrow for its baked navmesh.
 
 ## History
 

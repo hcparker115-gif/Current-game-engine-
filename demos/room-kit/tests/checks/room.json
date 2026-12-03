@@ -1,0 +1,87 @@
+{
+  "checks": [
+    {
+      "check": "ground_contact",
+      "evidence": "deterministic",
+      "findings": 0,
+      "status": "pass"
+    },
+    {
+      "check": "surface_overlap",
+      "evidence": "deterministic",
+      "findings": 0,
+      "status": "pass"
+    },
+    {
+      "check": "transform_scale",
+      "evidence": "deterministic",
+      "findings": 0,
+      "status": "pass"
+    },
+    {
+      "check": "size_sanity",
+      "evidence": "heuristic",
+      "findings": 0,
+      "status": "pass"
+    },
+    {
+      "check": "missing_resources",
+      "evidence": "deterministic",
+      "findings": 1,
+      "status": "findings"
+    },
+    {
+      "check": "mesh_budget",
+      "evidence": "deterministic",
+      "findings": 0,
+      "status": "pass"
+    },
+    {
+      "check": "doorway_clearance",
+      "evidence": "deterministic",
+      "findings": 0,
+      "status": "pass"
+    },
+    {
+      "check": "collision_alignment",
+      "evidence": "deterministic",
+      "findings": 0,
+      "status": "pass"
+    }
+  ],
+  "counts": {
+    "error": 0,
+    "info": 1,
+    "warning": 0
+  },
+  "findings": [
+    {
+      "check": "missing_resources",
+      "evidence": "deterministic",
+      "measured": {
+        "nodes": [
+          "Lamp/Mesh"
+        ]
+      },
+      "message": ". 1 mesh(es) have no material and render default grey: Lamp/Mesh",
+      "node": ".",
+      "severity": "info"
+    }
+  ],
+  "limitations": [
+    "ground_contact: Five rays per object: a support thinner than the gap between rays can be missed. Objects in ground_groups or free_groups (or inside a node that is), and the lowest object when nothing is under it, are not checked.",
+    "surface_overlap: Stops after a fixed number of edges per pair and says so; an object entirely inside another without crossing edges is not found.",
+    "size_sanity: Only as good as the profile: without kinds it only catches absurd sizes.",
+    "missing_resources: A missing material is reported as info: it can be intended during blockout.",
+    "mesh_budget: Counts the meshes as authored; LODs and culling are not taken into account. Godot's generated primitives (BoxMesh, SphereMesh...) are not checked for degenerate triangles.",
+    "doorway_clearance: Uses physics colliders: a wall without collision does not block. Only doorways marked with a group are tested. The navigation part runs only when a NavigationRegion3D is baked, and needs the bake to be current.",
+    "collision_alignment: Compares bounding boxes: a collider of the right size but the wrong shape passes."
+  ],
+  "objects": 10,
+  "profile_from": "res://current_ai_profile.json",
+  "result": "pass",
+  "scene": "res://room.tscn",
+  "scope": ".",
+  "units": "metres; +Y up",
+  "waived": []
+}

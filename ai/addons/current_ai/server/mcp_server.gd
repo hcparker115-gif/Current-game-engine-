@@ -91,6 +91,8 @@ func _handle_message(m: Variant) -> Variant:
 				var entry := {"name": t.name, "description": t.description, "inputSchema": t.inputSchema}
 				if t.has("annotations"):
 					entry["annotations"] = t.annotations
+				if t.get("experimental", false):
+					entry["_meta"] = {"thecurrent/experimental": true}
 				list.append(entry)
 			result = {"tools": list}
 		"tools/call":
@@ -133,7 +135,7 @@ func _tool_result(out: Dictionary) -> Dictionary:
 	for img in out.get("_images_png_base64", []):
 		content.append({"type": "image", "data": img, "mimeType": "image/png"})
 	out.erase("_images_png_base64")
-	content.push_front({"type": "text", "text": HttpServer.json_safe(JSON.stringify(out, "  ", false))})
+	content.push_front({"type": "text", "text": HttpServer.json_safe(JSON.stringify(out, "", false))})
 	return {"content": content, "isError": is_error}
 
 
