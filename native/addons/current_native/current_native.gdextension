@@ -12,3 +12,5 @@ windows.debug.x86_64 = "res://addons/current_native/bin/libcurrent_native.window
 windows.release.x86_64 = "res://addons/current_native/bin/libcurrent_native.windows.template_release.x86_64.dll"
 macos.debug = "res://addons/current_native/bin/libcurrent_native.macos.template_debug.framework"
 macos.release = "res://addons/current_native/bin/libcurrent_native.macos.template_release.framework"
+web.debug.wasm32 = "res://addons/current_native/bin/libcurrent_native.web.template_debug.wasm32.nothreads.wasm"
+web.release.wasm32 = "res://addons/current_native/bin/libcurrent_native.web.template_release.wasm32.nothreads.wasm"

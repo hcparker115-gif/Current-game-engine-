@@ -1,0 +1,186 @@
+<title>The Current</title>
+<style>
+/* Layout: one full-bleed game canvas; a centred boot card sits over it until the engine starts. Single dark look, matching the game. */
+:root {
+  --ink: #0c0f14;
+  --panel: #151a22;
+  --line: #2f3946;
+  --text: #e7ecf2;
+  --muted: #9aa7b6;
+  --beacon: #3d8bff;
+  --beacon-soft: #7fc4ff;
+  --amber: #f2b347;
+  --hive: #3dbbe0;
+  --display: "Rajdhani", "DejaVu Sans", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--ink); color: var(--text); font-family: var(--body); overflow: hidden; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: var(--ink); }
+#boot {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px));
+  background:
+    radial-gradient(60rem 30rem at 72% 86%, color-mix(in srgb, var(--amber) 16%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 20% 10%, color-mix(in srgb, var(--hive) 12%, transparent), transparent 70%),
+    var(--ink);
+}
+#boot[hidden] { display: none; }
+.card { width: min(34rem, 100%); display: grid; gap: 1rem; }
+.eyebrow { font: 700 0.75rem/1 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--beacon-soft); }
+h1 { margin: 0; font: 700 clamp(3rem, 11vw, 5.5rem)/0.9 var(--display); letter-spacing: 0.02em; text-wrap: balance; text-shadow: 0 4px 24px color-mix(in srgb, var(--beacon) 40%, transparent); }
+.lede { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.55; max-width: 60ch; }
+.meter { height: 6px; border-radius: 3px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--beacon), var(--beacon-soft)); transition: width 0.2s linear; }
+.status { font: 0.85rem/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.status.err { color: #ff8a7a; }
+button#play {
+  justify-self: start; font: 600 1.05rem/1 var(--body); color: var(--text);
+  background: #1d3557; border: 1px solid var(--beacon); border-radius: 4px; padding: 0.8rem 1.4rem; cursor: pointer;
+}
+button#play:disabled { opacity: 0.45; cursor: default; }
+button#play:not(:disabled):hover { background: #24426c; }
+button#play:focus-visible { outline: 2px solid var(--beacon-soft); outline-offset: 3px; }
+.keys { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+.keys b { color: var(--text); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+</style>
+
+<canvas id="canvas" tabindex="0">The Current needs a browser with WebGL 2.</canvas>
+<div id="boot">
+  <div class="card">
+    <div class="eyebrow">Engine showcase • Current Native • WebAssembly</div>
+    <h1>THE CURRENT</h1>
+    <p class="lede">Thousands of agents flow toward a beacon, steered by a flow field and kept apart by a spatial hash, all running natively in C++ compiled to WebAssembly. Build walls, drop rock, blast the stream, and watch it re-route.</p>
+    <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+    <div class="status" id="status" role="status">Downloading the engine…</div>
+    <button id="play" type="button" disabled>Loading…</button>
+    <p class="keys"><b>Left-drag</b> to paint with the current tool • <b>right-drag</b> to erase • <b>1–4</b> tools • <b>F</b> flow field • <b>Space</b> pause • <b>R</b> new map.</p>
+  </div>
+</div>
+
+<script>
+// The engine's 44 MB side module is published in four chunks (each file must stay
+// under the host's per-file limit). Download them now with real progress, then hand
+// the joined module to the engine when it asks for index.side.wasm.
+(function () {
+  const CHUNKS = ['side.0.wasm', 'side.1.wasm', 'side.2.wasm', 'side.3.wasm'];
+  const SIDE_BYTES = 44077147;
+  const bar = document.getElementById('bar');
+  const statusEl = document.getElementById('status');
+  let got = 0;
+  const mb = (n) => (n / 1048576).toFixed(1);
+  const show = (extra) => {
+    if (statusEl.classList.contains('err')) return;  // keep an error message on screen
+    bar.style.width = Math.min(100, (got / SIDE_BYTES) * 92) + '%';
+    statusEl.textContent = extra || `Downloading the engine… ${mb(got)} of ${mb(SIDE_BYTES)} MB`;
+  };
+  async function grab(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+    const reader = r.body.getReader();
+    const parts = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      show();
+    }
+    return new Blob(parts);
+  }
+  window.__sideModule = Promise.all(CHUNKS.map(grab)).then((blobs) => new Blob(blobs).arrayBuffer());
+  const realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (/index\.side\.wasm(\?|$)/.test(url)) {
+      return window.__sideModule.then((buf) => new Response(buf, {
+        status: 200, headers: { 'Content-Type': 'application/wasm', 'Content-Length': String(buf.byteLength) },
+      }));
+    }
+    // .pck is not a served type, so the game pack is published as index.pck.wasm.
+    if (/(^|\/)index\.pck(\?|$)/.test(url)) return realFetch(url.replace(/index\.pck/, 'index.pck.wasm'), init);
+    return realFetch(input, init);
+  };
+  window.__showBoot = show;
+})();
+</script>
+<script src="index.js"></script>
+<script>
+(function () {
+  const statusEl = document.getElementById('status');
+  const play = document.getElementById('play');
+  const bootEl = document.getElementById('boot');
+  const fail = (msg) => {
+    statusEl.textContent = msg;
+    statusEl.classList.add('err');
+    play.disabled = true;
+    play.textContent = 'Cannot start';
+  };
+  const GODOT_CONFIG = {
+    args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, focusCanvas: true,
+    ensureCrossOriginIsolationHeaders: false, emscriptenPoolSize: 8, godotPoolSize: 4,
+    fileSizes: { 'index.pck': 613596, 'index.wasm': 1508095 },
+    gdextensionLibs: ['libcurrent_native.web.template_release.wasm32.nothreads.wasm'],
+  };
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) {
+    fail('This browser is missing: ' + missing.join(', ') + '. Try a current Chrome, Edge, Firefox or Safari.');
+    return;
+  }
+  // Crash reporting: keep the engine's last error lines and show them over the game
+  // if the engine exits, traps, or the WebGL context is lost.
+  const recent = [];
+  const keep = (s) => { recent.push(String(s)); if (recent.length > 12) recent.shift(); };
+  let crashed = false;
+  const crash = (why) => {
+    if (crashed) return;
+    crashed = true;
+    bootEl.hidden = false;
+    fail('The game stopped: ' + why + (recent.length ? '\n\nLast engine messages:\n' + recent.join('\n') : '') + '\n\nReload the page to start again.');
+    statusEl.style.whiteSpace = 'pre-wrap';
+    console.error('[sentinel] crash:', why, recent);
+  };
+  GODOT_CONFIG.onPrintError = (...a) => { keep(a.join(' ')); console.error(...a); };
+  GODOT_CONFIG.onExit = (code) => { if (code) crash('engine exited with code ' + code); };
+  // The engine prints its banner once the renderer is up; hide the boot card then
+  // (startGame's promise does not always settle in this build).
+  const reveal = () => {
+    if (crashed || bootEl.hidden) return;
+    bootEl.hidden = true;
+    document.getElementById('canvas').focus();
+  };
+  GODOT_CONFIG.onPrint = (...a) => {
+    const line = a.join(' ');
+    console.log(line);
+    if (/^Godot Engine v|OpenGL API/.test(line)) setTimeout(reveal, 300);
+  };
+  window.addEventListener('error', (e) => { if (/RuntimeError|abort|memory|unreachable/i.test(e.message || '')) crash(e.message); });
+  window.addEventListener('unhandledrejection', (e) => {
+    const m = String(e.reason && e.reason.message || e.reason || '');
+    if (/RuntimeError|abort|memory|unreachable/i.test(m)) crash(m);
+  });
+  document.getElementById('canvas').addEventListener('webglcontextlost', () => crash('the browser dropped the WebGL context (GPU reset or memory pressure)'));
+  const engine = new Engine(GODOT_CONFIG);
+  window.__sideModule.then(() => {
+    if (statusEl.classList.contains('err')) return;
+    window.__showBoot('Engine downloaded. Press Start.');
+    document.getElementById('bar').style.width = '92%';
+    play.disabled = false;
+    play.textContent = 'Start';
+    play.focus();
+  }).catch((e) => fail('Download failed: ' + e.message + '. Reload the page to try again.'));
+  play.addEventListener('click', () => {
+    play.disabled = true;
+    play.textContent = 'Starting…';
+    statusEl.textContent = 'Starting the engine…';
+    engine.startGame({
+      onProgress: (cur, total) => {
+        if (total > 0) document.getElementById('bar').style.width = (92 + (cur / total) * 8) + '%';
+      },
+    }).then(reveal).catch((e) => fail('The engine could not start: ' + (e && e.message ? e.message : e)));
+  });
+})();
+</script>

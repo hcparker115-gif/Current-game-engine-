@@ -372,10 +372,13 @@ void CrowdSim::update_render() {
 		shown++;
 		if (hp[i] < mhp[i] && mhp[i] >= bar_min_hp_[k]) bars++;
 	}
-	rs->multimesh_set_buffer(outline_.multimesh, outline_.buffer);
-	rs->multimesh_set_buffer(body_.multimesh, body_.buffer);
-	rs->multimesh_set_visible_instances(outline_.multimesh, shown);
-	rs->multimesh_set_visible_instances(body_.multimesh, shown);
+	// Never upload into a multimesh that has no storage yet: WebGL rejects it.
+	if (outline_.capacity > 0) {
+		rs->multimesh_set_buffer(outline_.multimesh, outline_.buffer);
+		rs->multimesh_set_buffer(body_.multimesh, body_.buffer);
+		rs->multimesh_set_visible_instances(outline_.multimesh, shown);
+		rs->multimesh_set_visible_instances(body_.multimesh, shown);
+	}
 
 	ensure_layer(bars_, quad_mesh_->get_rid(), bars * 2);
 	float *qw = bars_.buffer.ptrw();
@@ -390,8 +393,10 @@ void CrowdSim::update_render() {
 			put(qw + (q++) * STRIDE, 1, 0, r * 2.0f * std::max(0.0f, hp[i] / mhp[i]), 3.0f, x, y, Color(0.702f, 0.424f, 1.0f));
 		}
 	}
-	rs->multimesh_set_buffer(bars_.multimesh, bars_.buffer);
-	rs->multimesh_set_visible_instances(bars_.multimesh, q);
+	if (bars_.capacity > 0) {
+		rs->multimesh_set_buffer(bars_.multimesh, bars_.buffer);
+		rs->multimesh_set_visible_instances(bars_.multimesh, q);
+	}
 }
 
 void CrowdSim::_notification(int what) {
