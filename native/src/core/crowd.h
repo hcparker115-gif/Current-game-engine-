@@ -31,6 +31,14 @@ struct CrowdKind {
 	float aggro_ranged = 7.0f;    // tiles
 	float civ_seek = 3.0f;        // tiles
 	uint32_t color = 0xffffffff;  // RGBA8
+	// Civilian role: the agent never attacks. It walks to the nearest shelter
+	// (set_shelters), runs from hostile agents within flee_radius at
+	// flee_speed x its speed, and leaves the crowd as "saved" on arrival.
+	// Hostile kinds hunt civilian agents with hunt_civilians and civ_seek, as
+	// they do script civilians.
+	bool civilian = false;
+	float flee_radius = 4.0f;     // tiles
+	float flee_speed = 1.5f;      // multiplier while a hostile is near
 };
 
 enum TargetKind : uint8_t { TARGET_SOLDIER = 0, TARGET_CIVILIAN = 1, TARGET_STRUCTURE = 2 };
@@ -48,10 +56,18 @@ struct CrowdTarget {
 struct AttackEvent {
 	uint32_t agent_id;
 	uint16_t kind;
-	int64_t target;  // 0 = the goal (evac point)
+	int64_t target;  // script handle; 0 = the goal (evac point); a civilian agent's id when on_agent
 	float damage;
 	bool ranged;
 	Vec2 from, to;
+	bool on_agent = false;  // hit a civilian agent: the crowd has already applied the damage
+};
+
+// A civilian agent that reached a shelter and left the crowd.
+struct SavedEvent {
+	uint32_t agent_id;
+	uint16_t kind;
+	Vec2 pos;
 };
 
 struct DeathEvent {
@@ -93,6 +109,19 @@ public:
 	void set_targets(const std::vector<CrowdTarget> &t);
 	void set_push_zones(const std::vector<float> &xyr) { push_zones_ = xyr; }
 	void set_frozen(bool f) { frozen_ = f; }
+	// Shelter cells for civilian agents. Civilians path over terrain and
+	// around walls (they cannot break them). Call rebuild_shelters() after
+	// this and whenever terrain or walls change; rebuild_fields() does both fields.
+	void set_shelters(const std::vector<int32_t> &cells) { shelters_ = cells; }
+	void rebuild_shelters();
+	void rebuild_fields() { grid_.rebuild(); rebuild_shelters(); }
+	const GridField &shelter_field() const { return safe_; }
+	// Whether nearest(), query_radius(), query_segment() and the *_radius
+	// effects see civilian agents. Off by default: a game's guns aim at the
+	// hostiles. damage(id) always works.
+	void set_queries_include_civilians(bool on) { queries_civ_ = on; }
+	bool queries_include_civilians() const { return queries_civ_; }
+	int kind_of(uint32_t id) const;  // -1 when not alive
 
 	uint32_t spawn(int kind, Vec2 pos, float hp, float damage, float rate, bool frenzied);
 	void clear();
@@ -124,6 +153,7 @@ public:
 
 	std::vector<AttackEvent> &attacks() { return attacks_; }
 	std::vector<DeathEvent> &deaths() { return deaths_; }
+	std::vector<SavedEvent> &saved() { return saved_; }
 
 	// Raw SoA access for renderers.
 	const std::vector<float> &px() const { return px_; }
@@ -148,6 +178,9 @@ private:
 	void ensure_hash() { if (hash_dirty_) build_hash(); }
 	int target_index(int64_t handle) const;
 	int64_t pick_target(size_t i);
+	uint32_t nearest_civilian(Vec2 p, float r) const;  // slot or INVALID; reads the step snapshot
+	void step_civilian(size_t i, float dt, std::vector<uint32_t> &saved);
+	bool chase_civilian(size_t i, float dt, float speed, std::vector<AttackEvent> &out);
 	void move(size_t i, Vec2 dir, float dist);
 	void separate();
 	void kill(size_t i);
@@ -162,6 +195,8 @@ private:
 	std::vector<uint16_t> kind_;
 	std::vector<uint8_t> frenzied_;
 	std::vector<int64_t> target_;
+	std::vector<uint32_t> prey_;      // civilian agent id being hunted, or INVALID
+	std::vector<float> flee_x_, flee_y_;  // civilians: direction away from threats, (0,0) when safe
 	std::vector<uint32_t> id_;
 	std::vector<uint32_t> slot_of_;   // id -> slot
 	std::vector<uint16_t> gen_;       // per id index, 12-bit generation
@@ -188,11 +223,22 @@ private:
 	uint64_t step_count_ = 0;
 	ParallelFor parallel_;
 	std::vector<AttackEvent> chunk_attacks_[CHUNKS];
+	std::vector<uint32_t> chunk_saved_[CHUNKS];
+	// Civilians: shelter field, and positions as they were when the step began
+	// (agents read each other's positions, so they must not see this step's moves).
+	GridField safe_;
+	std::vector<int32_t> shelters_;
+	int civilian_kinds_ = 0;
+	bool queries_civ_ = false;
+	bool skip(size_t i) const { return hp_[i] <= 0.0f || (!queries_civ_ && kinds_[kind_[i]].civilian); }
+	void apply_push_zones(size_t i, float dt);
+	std::vector<float> snap_x_, snap_y_;
 	int max_steps_ = 64;  // 64 steps = ~1 s of game time per frame (covers 4x speed at 15 fps)
 	double dropped_ = 0.0;
 
 	std::vector<AttackEvent> attacks_;
 	std::vector<DeathEvent> deaths_;
+	std::vector<SavedEvent> saved_;
 };
 
 } // namespace current

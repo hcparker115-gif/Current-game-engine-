@@ -14,6 +14,8 @@ A crowd of agents on a grid. The agents follow a flow field toward a goal, attac
 
 **Every frame:** [`set_targets()`](#set_targets) with what the crowd may attack, [`advance()`](#advance), then apply [`take_attacks()`](#take_attacks) and handle [`take_deaths()`](#take_deaths).
 
+**Civilians:** a kind added with `"civilian": true` is a crowd of people to protect. They walk to the shelter cells from [`set_shelters()`](#set_shelters), run from hostile agents, and leave the crowd through [`take_saved()`](#take_saved) when they arrive. Hostile kinds hunt them as they hunt script civilians; the crowd applies that damage itself.
+
 **Your weapons:** [`nearest()`](#nearest), [`query_radius()`](#query_radius) and [`query_segment()`](#query_segment) find agents; [`damage()`](#damage), [`damage_radius()`](#damage_radius), [`push_radius()`](#push_radius) and [`slow_radius()`](#slow_radius) affect them.
 
 Positions are in pixels in the node's local space. Agent speeds and ranges in [`add_kind()`](#add_kind) are in tiles. Agent ids are generational: an id held after its agent dies never refers to a different agent, so [`is_alive()`](#is_alive) is always safe to call.
@@ -48,6 +50,7 @@ func _physics_process(delta):
 | [`dropped_seconds`](#dropped_seconds) | `float` | `0.0` |
 | [`frozen`](#frozen) | `bool` | `false` |
 | [`max_steps`](#max_steps) | `int` | `64` |
+| [`queries_include_civilians`](#queries_include_civilians) | `bool` | `false` |
 | [`recycle_rect`](#recycle_rect) | `Rect2` | `Rect2(0, 0, 0, 0)` |
 | [`render_ms`](#render_ms) | `float` | `0.0` |
 | [`self_draw`](#self_draw) | `bool` | `true` |
@@ -66,11 +69,13 @@ func _physics_process(delta):
 | `int` | [`count`](#count)`()` |
 | `void` | [`damage`](#damage)`(id: int, amount: float)` |
 | `int` | [`damage_radius`](#damage_radius)`(position: Vector2, radius: float, amount: float)` |
+| `int` | [`get_agent_kind`](#get_agent_kind)`(id: int)` |
 | `Vector2` | [`get_agent_position`](#get_agent_position)`(id: int)` |
 | `float` | [`get_agent_radius`](#get_agent_radius)`(id: int)` |
 | `int` | [`get_checksum`](#get_checksum)`()` |
 | `PackedInt32Array` | [`get_field`](#get_field)`()` |
 | `PackedVector2Array` | [`get_positions`](#get_positions)`()` |
+| `PackedInt32Array` | [`get_shelter_field`](#get_shelter_field)`()` |
 | `bool` | [`is_alive`](#is_alive)`(id: int)` |
 | `int` | [`nearest`](#nearest)`(position: Vector2, radius: float)` |
 | `void` | [`push_radius`](#push_radius)`(position: Vector2, radius: float, distance: float)` |
@@ -79,6 +84,7 @@ func _physics_process(delta):
 | `void` | [`rebuild_field`](#rebuild_field)`()` |
 | `void` | [`set_goal`](#set_goal)`(cells: PackedInt32Array, rect: Rect2)` |
 | `void` | [`set_push_zones`](#set_push_zones)`(xyr: PackedFloat32Array)` |
+| `void` | [`set_shelters`](#set_shelters)`(cells: PackedInt32Array)` |
 | `void` | [`set_targets`](#set_targets)`(handles: PackedInt64Array, kinds: PackedByteArray, rects: PackedFloat32Array, radii: PackedFloat32Array)` |
 | `void` | [`set_terrain`](#set_terrain)`(blocked: PackedByteArray)` |
 | `void` | [`set_walls`](#set_walls)`(handles: PackedInt64Array)` |
@@ -86,6 +92,7 @@ func _physics_process(delta):
 | `int` | [`spawn`](#spawn)`(kind: int, position: Vector2, hp: float, damage: float, rate: float, frenzied: bool)` |
 | `Dictionary` | [`take_attacks`](#take_attacks)`()` |
 | `Dictionary` | [`take_deaths`](#take_deaths)`()` |
+| `Dictionary` | [`take_saved`](#take_saved)`()` |
 | `void` | [`update_render`](#update_render)`()` |
 
 ## Property descriptions
@@ -113,6 +120,12 @@ When `true`, agents keep moving but never attack. Useful for benchmarks and cuts
 `int max_steps = 64`
 
 The most fixed steps one call to [`advance()`](#advance) may take, from 1 to 1,024. Limits how long the game stalls catching up after a hitch.
+
+### queries_include_civilians
+
+`bool queries_include_civilians = false`
+
+When `false`, [`nearest()`](#nearest), [`query_radius()`](#query_radius), [`query_segment()`](#query_segment), [`damage_radius()`](#damage_radius), [`push_radius()`](#push_radius) and [`slow_radius()`](#slow_radius) ignore civilian agents, so your weapons hit only hostiles. [`damage()`](#damage) works on any agent either way.
 
 ### recycle_rect
 
@@ -159,11 +172,14 @@ Adds an agent type and returns its index for [`spawn()`](#spawn). Keys, all opti
 - `hunt_civilians`: if above 0, seeks civilians within this many tiles before anything else (default 0).
 - `struct_seek`: if above 0, attacks structures within this many tiles even when not blocked by them (default 0).
 - `aggro_melee`, `aggro_ranged`: how far, in tiles, melee and ranged agents notice soldiers (defaults 4.5 and 7).
-- `civ_seek`: how far, in tiles, agents notice civilians (default 3).
+- `civ_seek`: how far, in tiles, agents notice civilians (default 3). Civilians are script targets of kind 1 and civilian agents; the nearer one is chosen.
+- `civilian` ([bool]): agents of this kind are civilians. They never attack. They walk to the nearest shelter (see [`set_shelters()`](#set_shelters)) around terrain and walls, run from hostile agents within `flee_radius`, and on reaching a shelter leave the crowd and appear in [`take_saved()`](#take_saved) (default `false`).
+- `flee_radius`: civilians only: how near, in tiles, a hostile must be before they run (default 4).
+- `flee_speed`: civilians only: speed multiplier while running, 0 to 10 (default 1.5).
 - `color`, `outline` (`Color`): body and outline colours. The outline defaults to the body colour lightened.
 - `bar_min_hp`: health bars show only for agents with at least this much maximum health (default 25).
 
-Speeds and ranges must be between 0 and 1000. Returns `-1` if a value is out of range or 1,024 kinds already exist.
+Speeds, ranges and `flee_radius` must be between 0 and 1000. Returns `-1` if a value is out of range or 1,024 kinds already exist.
 
 ### add_to_canvas_item
 
@@ -207,6 +223,12 @@ Takes `amount` health from one agent. At 0 or below it dies and appears in [`tak
 
 Takes `amount` health from every agent whose centre is within `radius` pixels of `position`. Returns how many were hit.
 
+### get_agent_kind
+
+`int get_agent_kind(id: int)`
+
+Returns the kind index of a living agent, or `-1` if `id` is not alive. Safe for any value.
+
 ### get_agent_position
 
 `Vector2 get_agent_position(id: int)`
@@ -236,6 +258,12 @@ Returns the flow field: each cell's path cost to the goal, row by row. A straigh
 `PackedVector2Array get_positions()`
 
 Returns every agent's position, in internal order. The order changes as agents die, so use it for drawing or statistics, not to identify agents.
+
+### get_shelter_field
+
+`PackedInt32Array get_shelter_field()`
+
+Returns the civilians' distance to the nearest shelter for every cell, row by row, in tenths of a tile (`1073741824` for no path). Empty until [`rebuild_field()`](#rebuild_field) has run with shelters set. For debugging and overlays.
 
 ### is_alive
 
@@ -271,7 +299,7 @@ Finds agents whose body touches the segment from `from` to `to`, widened by `ext
 
 `void rebuild_field()`
 
-Recomputes the flow field from the terrain, walls and goal. Call it after [`set_terrain()`](#set_terrain), [`set_walls()`](#set_walls) or [`set_goal()`](#set_goal), for example when a wall is destroyed.
+Recomputes the flow field from the terrain, walls and goal, and the civilians' field from the terrain, walls and shelters. Call it after [`set_terrain()`](#set_terrain), [`set_walls()`](#set_walls), [`set_goal()`](#set_goal) or [`set_shelters()`](#set_shelters), for example when a wall is destroyed.
 
 ### set_goal
 
@@ -284,6 +312,12 @@ Sets where the crowd is heading. `cells` are the goal cells for pathing, as `y *
 `void set_push_zones(xyr: PackedFloat32Array)`
 
 Sets circles that push agents out, as x, y, radius triples in pixels. Agents inside drift outward at 2 tiles per second on top of their own movement. Use them for shields and for units the crowd should flow around. They stay in effect until the next call.
+
+### set_shelters
+
+`void set_shelters(cells: PackedInt32Array)`
+
+Sets the cells civilian agents run to, as `y * width + x`. Civilians path over open terrain and cannot pass walls; a civilian with no path to a shelter waits where it is unless it is running from a hostile. Call [`rebuild_field()`](#rebuild_field) afterwards. Fails with an error if a cell is outside the grid.
 
 ### set_targets
 
@@ -326,13 +360,19 @@ Adds an agent and returns its id. `hp` is its health, `damage` what each attack 
 
 `Dictionary take_attacks()`
 
-Returns and clears the attacks made since the last call, as parallel arrays: `agent` (attacker id), `kind` (attacker kind), `target` (the handle from [`set_targets()`](#set_targets), or 0 for the goal), `damage`, `ranged` (1 for ranged), and `from` and `to` (positions, for drawing shots). The crowd does not change targets' health; your script applies the damage.
+Returns and clears the attacks made since the last call, as parallel arrays: `agent` (attacker id), `kind` (attacker kind), `target` (the handle from [`set_targets()`](#set_targets), or 0 for the goal), `damage`, `ranged` (1 for ranged), and `from` and `to` (positions, for drawing shots), and `on_agent`. When `on_agent` is 1, `target` is the id of a civilian agent and the crowd has already applied the damage (a kill appears in [`take_deaths()`](#take_deaths)); draw it, but don't apply it. Otherwise the crowd does not change targets' health; your script applies the damage.
 
 ### take_deaths
 
 `Dictionary take_deaths()`
 
 Returns and clears the agents that died since the last call, as parallel arrays: `id`, `kind`, `pos` and `radius` (pixels).
+
+### take_saved
+
+`Dictionary take_saved()`
+
+Returns and clears the civilian agents that reached a shelter since the last call, as parallel arrays: `id`, `kind` and `pos`. They have left the crowd; they are not deaths.
 
 ### update_render
 

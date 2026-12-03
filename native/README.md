@@ -62,8 +62,32 @@ It gives back:
 - **What it hit:** `take_attacks()` returns packed arrays of agent, kind, target (0 = the goal), damage, ranged,
   from and to.
 - **What died:** `take_deaths()`.
+- **Who got away:** `take_saved()`, for civilian agents (below).
 - **Queries for the game's weapons:** `nearest`, `query_radius`, `query_segment` (nearest-first, pierce limit),
   `damage`, `damage_radius`, `push_radius`, `slow_radius`, `get_positions`.
+
+### Civilian agents
+
+A kind added with `"civilian": true` is a crowd to protect rather than fight. Civilians never attack. They walk to
+the cells given to `set_shelters` on a second flow field, which treats walls as solid, and leave the crowd through
+`take_saved()` when they arrive. A hostile within `flee_radius` tiles makes them run, `flee_speed` times faster,
+away from the threat and toward shelter where those agree. Hostile kinds hunt them with `hunt_civilians` and
+`civ_seek`, choosing the nearer of a civilian agent and a script civilian. The crowd applies that damage itself;
+the attack still appears in `take_attacks()` with `on_agent` set so the game can draw it. The game's weapons skip
+civilians unless `queries_include_civilians` is on.
+
+```gdscript
+var people := crowd.add_kind({"civilian": true, "speed": 1.8, "flee_radius": 5.0, "color": Color.WHEAT})
+crowd.set_shelters(bunker_cells)
+crowd.rebuild_field()                     # rebuilds both fields
+...
+var saved := crowd.take_saved()
+score += saved.id.size()
+```
+
+Civilians see each other's and the hostiles' positions as they were at the start of the step, so mixed crowds stay
+deterministic across threads (the second battle in `tests/determinism.cpp`). Threat scans run a few times a second
+rather than every step. With a third of 20,000 agents civilian, a step costs about 1.3× an all-hostile crowd.
 
 ### Inside
 
@@ -137,6 +161,7 @@ size stays constant.
 | 50,000 agents | 53.6 | 1,071 |
 | 20,000 agents, 4 threads | 3.61 | 181 |
 | 50,000 agents, 4 threads | 15.2 | 304 |
+| 20,000 agents, a third civilian | 16.4 | 819 |
 | Flow field rebuild, 64×64 | 0.32 | 78 per cell |
 | Flow field rebuild, 256×256 | 4.9 | 75 per cell |
 

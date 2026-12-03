@@ -18,6 +18,7 @@ server, or catch a gameplay change in a test by comparing checksums.
 The check is [`native/tests/determinism.cpp`](../native/tests/determinism.cpp). It plays one scripted battle
 that uses every crowd system: terrain, a breakable wall that forces field rebuilds, four agent kinds, soldiers,
 civilians, structures, ranged attackers, push zones, area damage, piercing shots, recycling, deaths and respawns.
+A second battle mixes in civilian agents that flee, reach shelters and are hunted, with a wall broken mid-run.
 It prints a checksum of every agent's position, health and id every 150 steps. Every platform must print exactly
 [`determinism_expected.txt`](../native/tests/determinism_expected.txt).
 

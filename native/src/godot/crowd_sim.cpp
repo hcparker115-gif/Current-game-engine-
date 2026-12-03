@@ -177,7 +177,23 @@ void CrowdSim::set_goal(const PackedInt32Array &cells, const Rect2 &rect) {
 }
 
 void CrowdSim::rebuild_field() {
-	crowd_.grid().rebuild();
+	crowd_.rebuild_fields();
+}
+
+void CrowdSim::set_shelters(const PackedInt32Array &cells) {
+	const int64_t n = int64_t(crowd_.grid().width()) * crowd_.grid().height();
+	for (int64_t i = 0; i < cells.size(); i++) {
+		ERR_FAIL_COND_MSG(cells[i] < 0 || cells[i] >= n, vformat("CrowdSim.set_shelters: cell %d is outside the %d-cell grid", cells[i], n));
+	}
+	crowd_.set_shelters(std::vector<int32_t>(cells.ptr(), cells.ptr() + cells.size()));
+}
+
+PackedInt32Array CrowdSim::get_shelter_field() const {
+	const auto &d = crowd_.shelter_field().distances();
+	PackedInt32Array out;
+	out.resize(d.size());
+	for (size_t i = 0; i < d.size(); i++) out.set(i, d[i]);
+	return out;
 }
 
 PackedInt32Array CrowdSim::get_field() const {
@@ -200,7 +216,11 @@ int CrowdSim::add_kind(const Dictionary &def) {
 	k.aggro_melee = float(def.get("aggro_melee", 4.5));
 	k.aggro_ranged = float(def.get("aggro_ranged", 7.0));
 	k.civ_seek = float(def.get("civ_seek", 3.0));
-	const float tiles[] = { k.speed, k.range, k.hunt_civilians, k.struct_seek, k.aggro_melee, k.aggro_ranged, k.civ_seek };
+	k.civilian = bool(def.get("civilian", false));
+	k.flee_radius = float(def.get("flee_radius", 4.0));
+	k.flee_speed = float(def.get("flee_speed", 1.5));
+	ERR_FAIL_COND_V_MSG(!fin(k.flee_speed) || k.flee_speed < 0.0f || k.flee_speed > 10.0f, -1, "CrowdSim.add_kind: flee_speed must be between 0 and 10");
+	const float tiles[] = { k.speed, k.range, k.hunt_civilians, k.struct_seek, k.aggro_melee, k.aggro_ranged, k.civ_seek, k.flee_radius };
 	for (float v : tiles) {
 		ERR_FAIL_COND_V_MSG(!fin(v) || v < 0.0f || v > 1000.0f, -1, "CrowdSim.add_kind: speed and ranges must be between 0 and 1000 tiles");
 	}
@@ -257,16 +277,18 @@ Dictionary CrowdSim::take_attacks() {
 	PackedInt64Array agents, targets;
 	PackedInt32Array kinds;
 	PackedFloat32Array dmg;
-	PackedByteArray ranged;
+	PackedByteArray ranged, on_agent;
 	PackedVector2Array from, to;
 	const int64_t n = int64_t(a.size());
 	agents.resize(n); kinds.resize(n); targets.resize(n); dmg.resize(n); ranged.resize(n); from.resize(n); to.resize(n);
+	on_agent.resize(n);
 	for (int64_t i = 0; i < n; i++) {
 		agents.set(i, a[i].agent_id);
 		kinds.set(i, a[i].kind);
 		targets.set(i, a[i].target);
 		dmg.set(i, a[i].damage);
 		ranged.set(i, a[i].ranged ? 1 : 0);
+		on_agent.set(i, a[i].on_agent ? 1 : 0);
 		from.set(i, Vector2(a[i].from.x, a[i].from.y));
 		to.set(i, Vector2(a[i].to.x, a[i].to.y));
 	}
@@ -277,9 +299,35 @@ Dictionary CrowdSim::take_attacks() {
 	d["target"] = targets;
 	d["damage"] = dmg;
 	d["ranged"] = ranged;
+	d["on_agent"] = on_agent;
 	d["from"] = from;
 	d["to"] = to;
 	return d;
+}
+
+Dictionary CrowdSim::take_saved() {
+	auto &a = crowd_.saved();
+	PackedInt64Array ids;
+	PackedInt32Array kinds;
+	PackedVector2Array pos;
+	const int64_t n = int64_t(a.size());
+	ids.resize(n); kinds.resize(n); pos.resize(n);
+	for (int64_t i = 0; i < n; i++) {
+		ids.set(i, a[i].agent_id);
+		kinds.set(i, a[i].kind);
+		pos.set(i, Vector2(a[i].pos.x, a[i].pos.y));
+	}
+	a.clear();
+	Dictionary d;
+	d["id"] = ids;
+	d["kind"] = kinds;
+	d["pos"] = pos;
+	return d;
+}
+
+int CrowdSim::get_agent_kind(int64_t id) const {
+	if (id < 0 || id > int64_t(0xffffffffu)) return -1;
+	return crowd_.kind_of(uint32_t(id));
 }
 
 Dictionary CrowdSim::take_deaths() {
@@ -505,6 +553,8 @@ void CrowdSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_walls", "handles"), &CrowdSim::set_walls);
 	ClassDB::bind_method(D_METHOD("set_goal", "cells", "rect"), &CrowdSim::set_goal);
 	ClassDB::bind_method(D_METHOD("rebuild_field"), &CrowdSim::rebuild_field);
+	ClassDB::bind_method(D_METHOD("set_shelters", "cells"), &CrowdSim::set_shelters);
+	ClassDB::bind_method(D_METHOD("get_shelter_field"), &CrowdSim::get_shelter_field);
 	ClassDB::bind_method(D_METHOD("get_field"), &CrowdSim::get_field);
 	ClassDB::bind_method(D_METHOD("add_kind", "definition"), &CrowdSim::add_kind);
 	ClassDB::bind_method(D_METHOD("set_targets", "handles", "kinds", "rects", "radii"), &CrowdSim::set_targets);
@@ -512,6 +562,11 @@ void CrowdSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("advance", "delta"), &CrowdSim::advance);
 	ClassDB::bind_method(D_METHOD("take_attacks"), &CrowdSim::take_attacks);
 	ClassDB::bind_method(D_METHOD("take_deaths"), &CrowdSim::take_deaths);
+	ClassDB::bind_method(D_METHOD("take_saved"), &CrowdSim::take_saved);
+	ClassDB::bind_method(D_METHOD("get_agent_kind", "id"), &CrowdSim::get_agent_kind);
+	ClassDB::bind_method(D_METHOD("set_queries_include_civilians", "on"), &CrowdSim::set_queries_include_civilians);
+	ClassDB::bind_method(D_METHOD("get_queries_include_civilians"), &CrowdSim::get_queries_include_civilians);
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "queries_include_civilians"), "set_queries_include_civilians", "get_queries_include_civilians");
 	ClassDB::bind_method(D_METHOD("spawn", "kind", "position", "hp", "damage", "rate", "frenzied"), &CrowdSim::spawn);
 	ClassDB::bind_method(D_METHOD("clear"), &CrowdSim::clear);
 	ClassDB::bind_method(D_METHOD("count"), &CrowdSim::count);

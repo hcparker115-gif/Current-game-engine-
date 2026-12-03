@@ -19,6 +19,7 @@ func _init() -> void:
 	_deterministic_math()
 	_golden_trace()
 	_flow_field()
+	_crowd_civilians()
 	print("%d checks, %d failed" % [checks, failed])
 	print("BINDINGS OK" if failed == 0 else "BINDINGS FAILED")
 	quit(1 if failed else 0)
@@ -137,3 +138,60 @@ func _flow_field() -> void:
 	check(f.get_cell_distance(Vector2i(1, 0)) == 1.0, "bad calls left the field unchanged")
 	var empty := FlowField.new()
 	check(empty.direction_at(Vector2.ZERO) == Vector2.ZERO and empty.get_path(Vector2.ZERO).is_empty(), "unconfigured field returns safe values")
+
+
+func _crowd_civilians() -> void:
+	# 30x10 tiles of 16 px: hostile goal on the left edge, shelter column on the right.
+	var c := CrowdSim.new()
+	c.threaded = false
+	c.configure(30, 10, 16.0, 3)
+	var goal := PackedInt32Array()
+	var shelter := PackedInt32Array()
+	for y in 10:
+		goal.append(y * 30)
+		shelter.append(y * 30 + 29)
+	c.set_goal(goal, Rect2(0, 0, 16, 160))
+	c.set_shelters(shelter)
+	c.rebuild_field()
+	var field := c.get_shelter_field()
+	check(field.size() == 300 and field[29] == 0 and field[28] == 10, "shelter field distances")
+	var hostile := c.add_kind({"speed": 2.0, "civ_seek": 6.0})
+	var civ := c.add_kind({"civilian": true, "speed": 3.0, "flee_radius": 3.0, "flee_speed": 2.0})
+	check(civ == hostile + 1, "civilian kind added")
+	check(c.add_kind({"civilian": true, "flee_speed": -1.0}) == -1, "bad flee_speed refused")
+	check(c.add_kind({"civilian": true, "flee_radius": INF}) == -1, "bad flee_radius refused")
+	var walker := c.spawn(civ, Vector2(20 * 16 + 8, 5 * 16 + 8), 20.0, 0.0, 1.0, false)
+	check(c.get_agent_kind(walker) == civ and c.get_agent_kind(-5) == -1, "get_agent_kind")
+	check(c.nearest(c.get_agent_position(walker), 16.0) == -1, "queries skip civilians by default")
+	c.queries_include_civilians = true
+	check(c.nearest(c.get_agent_position(walker), 16.0) == walker, "queries_include_civilians")
+	c.queries_include_civilians = false
+	var saved := {}
+	for i in 240:
+		c.advance(1.0 / 60.0)
+		var s := c.take_saved()
+		if s.id.size() > 0:
+			saved = s
+			break
+	check(saved.size() > 0 and saved.id[0] == walker and saved.kind[0] == civ, "civilian reaches shelter and is saved")
+	check(saved.size() > 0 and saved.pos[0].x >= 29 * 16, "saved at the shelter")
+	check(not c.is_alive(walker) and c.take_deaths().id.size() == 0, "saved, not dead")
+	# A hunter kills a civilian that cannot move; the crowd applies the damage.
+	var still := c.add_kind({"civilian": true, "speed": 0.0})
+	var victim := c.spawn(still, Vector2(10 * 16 + 8, 5 * 16 + 8), 10.0, 0.0, 1.0, false)
+	c.spawn(hostile, Vector2(5 * 16 + 8, 5 * 16 + 8), 30.0, 4.0, 0.3, false)
+	var hits_on_agent := 0
+	for i in 600:
+		c.advance(1.0 / 60.0)
+		var a := c.take_attacks()
+		for k in a.agent.size():
+			if a.on_agent[k] == 1 and a.target[k] == victim:
+				hits_on_agent += 1
+		if not c.is_alive(victim):
+			break
+	check(hits_on_agent >= 3, "hunter hits the civilian agent (%d hits)" % hits_on_agent)
+	check(not c.is_alive(victim), "civilian killed by the crowd")
+	var d := c.take_deaths()
+	check(d.id.size() == 1 and d.id[0] == victim and d.kind[0] == still, "civilian death reported")
+	c.set_shelters(PackedInt32Array([300]))  # out of range: error, no change
+	c.free()

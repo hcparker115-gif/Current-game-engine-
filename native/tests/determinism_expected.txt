@@ -11,3 +11,10 @@
 1650 crowd d31813f87a9e9848 agents=5272
 1800 crowd 49b68d4d337301af agents=5559
 1800 events 5ad50ed6057cad2f attacks=1115 deaths=541 walls_broken=2
+150 civilians 4980734e602b9c7d agents=2143
+300 civilians 413787b5d6fb1d2f agents=2247
+450 civilians 78819beb85e44815 agents=2317
+600 civilians 3d6c731a6f9c950a agents=2458
+750 civilians 790f4e7f6bca46ef agents=2409
+900 civilians 8e44fe4e8497e61c agents=2209
+900 civilian_events 7c75fc00561001e5 hits_on_civilians=757 other_attacks=85 deaths=706 saved=344

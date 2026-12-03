@@ -40,6 +40,7 @@ float Crowd::rand01() {
 
 int Crowd::add_kind(const CrowdKind &k) {
 	kinds_.push_back(k);
+	if (k.civilian) civilian_kinds_++;
 	return int(kinds_.size()) - 1;
 }
 
@@ -81,7 +82,7 @@ uint32_t Crowd::spawn(int kind, Vec2 pos, float hp, float damage, float rate, bo
 	const size_t s = n_++;
 	auto grow = [&](auto &v) { if (v.size() < n_) v.resize(n_ * 2); };
 	grow(px_); grow(py_); grow(hx_); grow(hy_); grow(hp_); grow(max_hp_); grow(dmg_); grow(rate_);
-	grow(cd_); grow(slow_); grow(retarget_); grow(kind_); grow(frenzied_); grow(target_); grow(id_);
+	grow(cd_); grow(slow_); grow(retarget_); grow(kind_); grow(frenzied_); grow(target_); grow(id_); grow(prey_); grow(flee_x_); grow(flee_y_);
 	px_[s] = pos.x;
 	py_[s] = pos.y;
 	hx_[s] = -1.0f;
@@ -96,6 +97,9 @@ uint32_t Crowd::spawn(int kind, Vec2 pos, float hp, float damage, float rate, bo
 	kind_[s] = uint16_t(kind);
 	frenzied_[s] = frenzied ? 1 : 0;
 	target_[s] = 0;
+	prey_[s] = INVALID;
+	flee_x_[s] = 0.0f;
+	flee_y_[s] = 0.0f;
 	id_[s] = id;
 	slot_of_[index] = uint32_t(s);
 	hash_dirty_ = true;
@@ -137,6 +141,7 @@ void Crowd::compact() {
 			hp_[i] = hp_[last]; max_hp_[i] = max_hp_[last]; dmg_[i] = dmg_[last]; rate_[i] = rate_[last];
 			cd_[i] = cd_[last]; slow_[i] = slow_[last]; retarget_[i] = retarget_[last];
 			kind_[i] = kind_[last]; frenzied_[i] = frenzied_[last]; target_[i] = target_[last]; id_[i] = id_[last];
+			prey_[i] = prey_[last]; flee_x_[i] = flee_x_[last]; flee_y_[i] = flee_y_[last];
 			slot_of_[id_[i] & INDEX_MASK] = uint32_t(i);
 		}
 	}
@@ -161,11 +166,31 @@ Vec2 Crowd::position(uint32_t id) const {
 	return {px_[s], py_[s]};
 }
 
+int Crowd::kind_of(uint32_t id) const {
+	return alive(id) ? int(kind_[slot_of_[id & INDEX_MASK]]) : -1;
+}
+
 float Crowd::radius_px(uint32_t id) const {
 	if (!alive(id)) {
 		return 0.0f;
 	}
 	return kinds_[kind_[slot_of_[id & INDEX_MASK]]].radius * grid_.tile();
+}
+
+void Crowd::rebuild_shelters() {
+	const int w = grid_.width(), h = grid_.height();
+	if (safe_.width() != w || safe_.height() != h || safe_.tile() != grid_.tile()) safe_.resize(w, h, grid_.tile());
+	safe_.set_diagonals(grid_.diagonals());
+	for (int y = 0; y < h; y++) {
+		for (int x = 0; x < w; x++) safe_.set_blocked_cell(y * w + x, grid_.solid(x, y));
+	}
+	std::vector<int32_t> goal;
+	goal.reserve(shelters_.size());
+	for (int32_t c : shelters_) {
+		if (c >= 0 && int64_t(c) < int64_t(w) * h) goal.push_back(c);
+	}
+	safe_.set_goal(goal);
+	safe_.rebuild();
 }
 
 // ------------------------------------------------------------------ hashing
@@ -221,7 +246,7 @@ uint32_t Crowd::nearest(Vec2 p, float r) {
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
 		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
 			const uint32_t i = sorted_[k];
-			if (hp_[i] <= 0.0f) continue;
+			if (skip(i)) continue;
 			const float dx = px_[i] - p.x, dy = py_[i] - p.y;
 			const float d = dx * dx + dy * dy;
 			// Ties broken by id so results don't depend on slot order.
@@ -241,7 +266,7 @@ void Crowd::query_radius(Vec2 p, float r, std::vector<uint32_t> &out) {
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
 		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
 			const uint32_t i = sorted_[k];
-			if (hp_[i] <= 0.0f) continue;
+			if (skip(i)) continue;
 			const float dx = px_[i] - p.x, dy = py_[i] - p.y;
 			if (dx * dx + dy * dy <= r2) out.push_back(id_[i]);
 		}
@@ -262,7 +287,7 @@ void Crowd::query_segment(Vec2 a, Vec2 b, float extra, int max_hits, std::vector
 	for_cells(hw_, hh_, t, mid, half, [&](int c) {
 		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
 			const uint32_t i = sorted_[k];
-			if (hp_[i] <= 0.0f) continue;
+			if (skip(i)) continue;
 			const Vec2 p(px_[i], py_[i]);
 			float u = ab2 > 0.0f ? clampf((p - a).dot(ab) / ab2, 0.0f, 1.0f) : 0.0f;
 			const Vec2 cp = a + ab * u;
@@ -358,14 +383,74 @@ int64_t Crowd::pick_target(size_t i) {
 		}
 		return out;
 	};
+	// Civilians: script ones and, when the crowd has a civilian kind, civilian
+	// agents; the nearer wins (a script civilian on a tie).
+	prey_[i] = INVALID;
+	auto civilian_within = [&](float r) -> int {
+		const int js = nearest_of(TARGET_CIVILIAN, r, false);
+		if (civilian_kinds_ == 0) return js;
+		const uint32_t s = nearest_civilian(p, r);
+		if (s == INVALID) return js;
+		if (js >= 0 && (targets_[js].rect_pos - p).length_sq() <= (Vec2(snap_x_[s], snap_y_[s]) - p).length_sq()) return js;
+		prey_[i] = id_[s];
+		return -1;
+	};
 	int j = -1;
 	if (k.hunt_civilians > 0.0f) {
-		j = nearest_of(TARGET_CIVILIAN, k.hunt_civilians * t, false);
+		j = civilian_within(k.hunt_civilians * t);
+		if (prey_[i] != INVALID) return 0;
 	}
 	if (j < 0) j = nearest_of(TARGET_SOLDIER, (k.range > 0.0f ? k.aggro_ranged : k.aggro_melee) * t, false);
-	if (j < 0) j = nearest_of(TARGET_CIVILIAN, k.civ_seek * t, false);
+	if (j < 0) {
+		j = civilian_within(k.civ_seek * t);
+		if (prey_[i] != INVALID) return 0;
+	}
 	if (j < 0 && k.struct_seek > 0.0f) j = nearest_of(TARGET_STRUCTURE, k.struct_seek * t, true);
 	return j < 0 ? 0 : targets_[j].handle;
+}
+
+uint32_t Crowd::nearest_civilian(Vec2 p, float r) const {
+	float best = r * r;
+	uint32_t out = INVALID;
+	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
+		for (uint32_t k = cell_start_[c]; k < cell_start_[c + 1]; k++) {
+			const uint32_t o = sorted_[k];
+			if (hp_[o] <= 0.0f || !kinds_[kind_[o]].civilian) continue;
+			const float dx = snap_x_[o] - p.x, dy = snap_y_[o] - p.y;
+			const float d = dx * dx + dy * dy;
+			if (d < best || (d == best && out != INVALID && id_[o] < id_[out])) {
+				best = d;
+				out = o;
+			}
+		}
+	});
+	return out;
+}
+
+bool Crowd::chase_civilian(size_t i, float dt, float speed, std::vector<AttackEvent> &out) {
+	const uint32_t id = prey_[i];
+	const uint32_t index = id & INDEX_MASK;
+	if (index >= slot_of_.size() || slot_of_[index] == INVALID) return false;
+	const uint32_t s = slot_of_[index];
+	if (id_[s] != id || hp_[s] <= 0.0f) return false;
+	const CrowdKind &k = kinds_[kind_[i]];
+	const float t = grid_.tile();
+	const Vec2 p(px_[i], py_[i]);
+	const Vec2 tp(snap_x_[s], snap_y_[s]);
+	const float d = std::sqrt((tp - p).length_sq());
+	const float reach = k.range * t;
+	const float attack_r = reach > 0.0f ? reach : k.radius * t + 10.0f + kinds_[kind_[s]].radius * t;
+	if (d <= attack_r) {
+		if (cd_[i] <= 0.0f && !frozen_) {
+			cd_[i] = rate_[i];
+			out.push_back({id_[i], kind_[i], int64_t(id), dmg_[i], reach > 0.0f, p, tp, true});
+		}
+		const Vec2 h = normalized(tp - p);
+		if (h.length_sq() > 0.0f) { hx_[i] = h.x; hy_[i] = h.y; }
+		return true;
+	}
+	move(i, normalized(tp - p), speed * dt);
+	return true;
 }
 
 void Crowd::move(size_t i, Vec2 dir, float dist) {
@@ -406,13 +491,44 @@ void Crowd::run_chunks(const std::function<void(size_t, size_t, int)> &fn) {
 
 void Crowd::step(float dt) {
 	if (needs_compact_) compact();
+	const bool civ = civilian_kinds_ > 0;
+	if (civ) {
+		// Agents look at each other this step: give them the hash and the
+		// positions from before anyone moved, whatever order chunks run in.
+		ensure_hash();
+		snap_x_.assign(px_.begin(), px_.begin() + n_);
+		snap_y_.assign(py_.begin(), py_.begin() + n_);
+	}
 	run_chunks([&](size_t b, size_t e, int c) {
 		std::vector<AttackEvent> &out = chunk_attacks_[c];
 		out.clear();
-		for (size_t i = b; i < e; i++) step_agent(i, dt, out);
+		chunk_saved_[c].clear();
+		for (size_t i = b; i < e; i++) {
+			if (civ && kinds_[kind_[i]].civilian) {
+				step_civilian(i, dt, chunk_saved_[c]);
+			} else {
+				step_agent(i, dt, out);
+			}
+		}
 	});
+	const size_t first = attacks_.size();
 	for (int c = 0; c < CHUNKS; c++) {
 		attacks_.insert(attacks_.end(), chunk_attacks_[c].begin(), chunk_attacks_[c].end());
+	}
+	if (civ) {
+		// In merge order: hits on civilian agents, then arrivals at shelters.
+		for (size_t a = first; a < attacks_.size(); a++) {
+			if (attacks_[a].on_agent) damage(uint32_t(attacks_[a].target), attacks_[a].damage);
+		}
+		for (int c = 0; c < CHUNKS; c++) {
+			for (uint32_t id : chunk_saved_[c]) {
+				if (!alive(id)) continue;
+				const uint32_t s = slot_of_[id & INDEX_MASK];
+				saved_.push_back({id, kind_[s], {px_[s], py_[s]}});
+				hp_[s] = 0.0f;
+				needs_compact_ = true;
+			}
+		}
 	}
 	separate();
 	step_count_++;
@@ -426,21 +542,17 @@ void Crowd::step_agent(size_t i, float dt, std::vector<AttackEvent> &out) {
 	cd_[i] = std::max(0.0f, cd_[i] - dt);
 	slow_[i] = std::max(0.0f, slow_[i] - dt);
 	const float speed = k.speed * t * (slow_[i] > 0.0f ? 0.5f : 1.0f);
-	Vec2 p(px_[i], py_[i]);
-	for (size_t z = 0; z + 2 < push_zones_.size(); z += 3) {
-		const Vec2 zc(push_zones_[z], push_zones_[z + 1]);
-		const float r = push_zones_[z + 2];
-		if ((p - zc).length_sq() < r * r) {
-			p = p + normalized(p - zc) * (t * 2.0f * dt);
-		}
-	}
-	px_[i] = p.x;
-	py_[i] = p.y;
+	apply_push_zones(i, dt);
+	const Vec2 p(px_[i], py_[i]);
 
 	retarget_[i] -= dt;
 	if (retarget_[i] <= 0.0f) {
 		retarget_[i] = 0.3f + agent_rand(i, 1) * 0.2f;
 		target_[i] = pick_target(i);
+	}
+	if (prey_[i] != INVALID) {
+		if (chase_civilian(i, dt, speed, out)) return;
+		prey_[i] = INVALID;
 	}
 	const float reach = k.range * t;
 	const float melee_r = k.radius * t + 10.0f;
@@ -492,6 +604,78 @@ void Crowd::step_agent(size_t i, float dt, std::vector<AttackEvent> &out) {
 		}
 		dir = normalized((nx != ci ? grid_.center_of(nx) : goal_c) - p);
 	}
+	move(i, dir, speed * dt);
+}
+
+void Crowd::apply_push_zones(size_t i, float dt) {
+	const float t = grid_.tile();
+	Vec2 p(px_[i], py_[i]);
+	for (size_t z = 0; z + 2 < push_zones_.size(); z += 3) {
+		const Vec2 zc(push_zones_[z], push_zones_[z + 1]);
+		const float r = push_zones_[z + 2];
+		if ((p - zc).length_sq() < r * r) {
+			p = p + normalized(p - zc) * (t * 2.0f * dt);
+		}
+	}
+	px_[i] = p.x;
+	py_[i] = p.y;
+}
+
+void Crowd::step_civilian(size_t i, float dt, std::vector<uint32_t> &saved) {
+	if (hp_[i] <= 0.0f) return;
+	const CrowdKind &k = kinds_[kind_[i]];
+	const float t = grid_.tile();
+	cd_[i] = std::max(0.0f, cd_[i] - dt);
+	slow_[i] = std::max(0.0f, slow_[i] - dt);
+	apply_push_zones(i, dt);
+	const Vec2 p(px_[i], py_[i]);
+
+	const int ci = safe_.width() == grid_.width() && safe_.height() == grid_.height() ? safe_.cell_index_of(p) : -1;
+	if (ci >= 0 && safe_.distance(ci) == 0) {
+		saved.push_back(id_[i]);
+		return;
+	}
+	Vec2 dir;
+	if (ci >= 0 && safe_.distance(ci) < GridField::UNREACHABLE && safe_.next(ci) != ci) {
+		dir = normalized(safe_.center_of(safe_.next(ci)) - p);
+	}
+
+	// Run from hostiles in reach, the nearest pushing hardest. Rescanned a few
+	// times a second, like hostiles retargeting.
+	retarget_[i] -= dt;
+	const float r = k.flee_radius * t;
+	if (retarget_[i] <= 0.0f && r > 0.0f) {
+		retarget_[i] = 0.1f + agent_rand(i, 4) * 0.05f;
+		Vec2 away;
+		bool threat = false;
+		for_cells(hw_, hh_, t, p, r, [&](int c) {
+			for (uint32_t q = cell_start_[c]; q < cell_start_[c + 1]; q++) {
+				const uint32_t o = sorted_[q];
+				if (o == i || hp_[o] <= 0.0f || kinds_[kind_[o]].civilian) continue;
+				const float dx = p.x - snap_x_[o], dy = p.y - snap_y_[o];
+				const float d2 = dx * dx + dy * dy;
+				if (d2 > r * r) continue;
+				const float d = std::sqrt(d2);
+				threat = true;
+				if (d < 0.01f) continue;
+				const float w = (r - d) / (r * d);
+				away = away + Vec2(dx * w, dy * w);
+			}
+		});
+		Vec2 a = normalized(away);
+		if (threat && a.length_sq() == 0.0f) a = Vec2(hx_[i] == 0.0f && hy_[i] == 0.0f ? 1.0f : -hx_[i], -hy_[i]);
+		flee_x_[i] = threat ? a.x : 0.0f;
+		flee_y_[i] = threat ? a.y : 0.0f;
+	}
+	float speed = k.speed * t * (slow_[i] > 0.0f ? 0.5f : 1.0f);
+	if (flee_x_[i] != 0.0f || flee_y_[i] != 0.0f) {
+		speed *= k.flee_speed;
+		const Vec2 a(flee_x_[i], flee_y_[i]);
+		// Toward shelter where that is not toward the threat; straight away otherwise.
+		const Vec2 mix = normalized(dir + a * 1.5f);
+		dir = mix.length_sq() > 0.0f ? mix : a;
+	}
+	if (dir.length_sq() == 0.0f) return;
 	move(i, dir, speed * dt);
 }
 

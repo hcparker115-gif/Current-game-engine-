@@ -7,6 +7,7 @@
 		A crowd of agents on a grid. The agents follow a flow field toward a goal, attack what the script tells them they can attack, and report what they hit. The game rules (health of soldiers and buildings, scoring, effects) stay in script.
 		[b]Setup, once per map:[/b] [method configure], [method set_terrain], [method set_walls], [method set_goal], [method rebuild_field], and [method add_kind] for each agent type.
 		[b]Every frame:[/b] [method set_targets] with what the crowd may attack, [method advance], then apply [method take_attacks] and handle [method take_deaths].
+		[b]Civilians:[/b] a kind added with [code]"civilian": true[/code] is a crowd of people to protect. They walk to the shelter cells from [method set_shelters], run from hostile agents, and leave the crowd through [method take_saved] when they arrive. Hostile kinds hunt them as they hunt script civilians; the crowd applies that damage itself.
 		[b]Your weapons:[/b] [method nearest], [method query_radius] and [method query_segment] find agents; [method damage], [method damage_radius], [method push_radius] and [method slow_radius] affect them.
 		Positions are in pixels in the node's local space. Agent speeds and ranges in [method add_kind] are in tiles. Agent ids are generational: an id held after its agent dies never refers to a different agent, so [method is_alive] is always safe to call.
 		The simulation runs in fixed steps of 1/60 s and is deterministic: the same calls in the same order give the same result on every platform, whether [member threaded] is on or off. See [code]docs/determinism.md[/code].
@@ -45,10 +46,13 @@
 				- [code]hunt_civilians[/code]: if above 0, seeks civilians within this many tiles before anything else (default 0).
 				- [code]struct_seek[/code]: if above 0, attacks structures within this many tiles even when not blocked by them (default 0).
 				- [code]aggro_melee[/code], [code]aggro_ranged[/code]: how far, in tiles, melee and ranged agents notice soldiers (defaults 4.5 and 7).
-				- [code]civ_seek[/code]: how far, in tiles, agents notice civilians (default 3).
+				- [code]civ_seek[/code]: how far, in tiles, agents notice civilians (default 3). Civilians are script targets of kind 1 and civilian agents; the nearer one is chosen.
+				- [code]civilian[/code] ([bool]): agents of this kind are civilians. They never attack. They walk to the nearest shelter (see [method set_shelters]) around terrain and walls, run from hostile agents within [code]flee_radius[/code], and on reaching a shelter leave the crowd and appear in [method take_saved] (default [code]false[/code]).
+				- [code]flee_radius[/code]: civilians only: how near, in tiles, a hostile must be before they run (default 4).
+				- [code]flee_speed[/code]: civilians only: speed multiplier while running, 0 to 10 (default 1.5).
 				- [code]color[/code], [code]outline[/code] ([Color]): body and outline colours. The outline defaults to the body colour lightened.
 				- [code]bar_min_hp[/code]: health bars show only for agents with at least this much maximum health (default 25).
-				Speeds and ranges must be between 0 and 1000. Returns [code]-1[/code] if a value is out of range or 1,024 kinds already exist.
+				Speeds, ranges and [code]flee_radius[/code] must be between 0 and 1000. Returns [code]-1[/code] if a value is out of range or 1,024 kinds already exist.
 			</description>
 		</method>
 		<method name="add_to_canvas_item">
@@ -104,6 +108,13 @@
 				Takes [param amount] health from every agent whose centre is within [param radius] pixels of [param position]. Returns how many were hit.
 			</description>
 		</method>
+		<method name="get_agent_kind">
+			<return type="int" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns the kind index of a living agent, or [code]-1[/code] if [param id] is not alive. Safe for any value.
+			</description>
+		</method>
 		<method name="get_agent_position">
 			<return type="Vector2" />
 			<param index="0" name="id" type="int" />
@@ -128,6 +139,12 @@
 			<return type="PackedInt32Array" />
 			<description>
 				Returns the flow field: each cell's path cost to the goal, row by row. A straight step costs 10, a diagonal 14, and entering a wall cell 160 more. Unreachable and blocked cells hold 1,073,741,824. Useful for debugging overlays.
+			</description>
+		</method>
+		<method name="get_shelter_field">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the civilians' distance to the nearest shelter for every cell, row by row, in tenths of a tile ([code]1073741824[/code] for no path). Empty until [method rebuild_field] has run with shelters set. For debugging and overlays.
 			</description>
 		</method>
 		<method name="get_positions">
@@ -181,7 +198,7 @@
 		<method name="rebuild_field">
 			<return type="void" />
 			<description>
-				Recomputes the flow field from the terrain, walls and goal. Call it after [method set_terrain], [method set_walls] or [method set_goal], for example when a wall is destroyed.
+				Recomputes the flow field from the terrain, walls and goal, and the civilians' field from the terrain, walls and shelters. Call it after [method set_terrain], [method set_walls], [method set_goal] or [method set_shelters], for example when a wall is destroyed.
 			</description>
 		</method>
 		<method name="set_goal">
@@ -197,6 +214,13 @@
 			<param index="0" name="xyr" type="PackedFloat32Array" />
 			<description>
 				Sets circles that push agents out, as x, y, radius triples in pixels. Agents inside drift outward at 2 tiles per second on top of their own movement. Use them for shields and for units the crowd should flow around. They stay in effect until the next call.
+			</description>
+		</method>
+		<method name="set_shelters">
+			<return type="void" />
+			<param index="0" name="cells" type="PackedInt32Array" />
+			<description>
+				Sets the cells civilian agents run to, as [code]y * width + x[/code]. Civilians path over open terrain and cannot pass walls; a civilian with no path to a shelter waits where it is unless it is running from a hostile. Call [method rebuild_field] afterwards. Fails with an error if a cell is outside the grid.
 			</description>
 		</method>
 		<method name="set_targets">
@@ -252,13 +276,19 @@
 		<method name="take_attacks">
 			<return type="Dictionary" />
 			<description>
-				Returns and clears the attacks made since the last call, as parallel arrays: [code]agent[/code] (attacker id), [code]kind[/code] (attacker kind), [code]target[/code] (the handle from [method set_targets], or 0 for the goal), [code]damage[/code], [code]ranged[/code] (1 for ranged), and [code]from[/code] and [code]to[/code] (positions, for drawing shots). The crowd does not change targets' health; your script applies the damage.
+				Returns and clears the attacks made since the last call, as parallel arrays: [code]agent[/code] (attacker id), [code]kind[/code] (attacker kind), [code]target[/code] (the handle from [method set_targets], or 0 for the goal), [code]damage[/code], [code]ranged[/code] (1 for ranged), and [code]from[/code] and [code]to[/code] (positions, for drawing shots), and [code]on_agent[/code]. When [code]on_agent[/code] is 1, [code]target[/code] is the id of a civilian agent and the crowd has already applied the damage (a kill appears in [method take_deaths]); draw it, but don't apply it. Otherwise the crowd does not change targets' health; your script applies the damage.
 			</description>
 		</method>
 		<method name="take_deaths">
 			<return type="Dictionary" />
 			<description>
 				Returns and clears the agents that died since the last call, as parallel arrays: [code]id[/code], [code]kind[/code], [code]pos[/code] and [code]radius[/code] (pixels).
+			</description>
+		</method>
+		<method name="take_saved">
+			<return type="Dictionary" />
+			<description>
+				Returns and clears the civilian agents that reached a shelter since the last call, as parallel arrays: [code]id[/code], [code]kind[/code] and [code]pos[/code]. They have left the crowd; they are not deaths.
 			</description>
 		</method>
 		<method name="update_render">
@@ -280,6 +310,9 @@
 		</member>
 		<member name="max_steps" type="int" setter="set_max_steps" getter="get_max_steps" default="64">
 			The most fixed steps one call to [method advance] may take, from 1 to 1,024. Limits how long the game stalls catching up after a hitch.
+		</member>
+		<member name="queries_include_civilians" type="bool" setter="set_queries_include_civilians" getter="get_queries_include_civilians" default="false">
+			When [code]false[/code], [method nearest], [method query_radius], [method query_segment], [method damage_radius], [method push_radius] and [method slow_radius] ignore civilian agents, so your weapons hit only hostiles. [method damage] works on any agent either way.
 		</member>
 		<member name="recycle_rect" type="Rect2" setter="set_recycle_rect" getter="get_recycle_rect" default="Rect2(0, 0, 0, 0)">
 			Benchmark mode. When the rect has an area, agents that reach the goal move to a random point in it instead of attacking, so a crowd keeps flowing forever.

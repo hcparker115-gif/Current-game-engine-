@@ -30,7 +30,9 @@ void use_threads(Crowd &c, int threads) {
 
 // The battlefield: ruins in the right two thirds, a goal on the left, soldiers
 // in the middle, agents scattered over reachable cells and recycled on arrival.
-std::unique_ptr<Crowd> battlefield(int agents, int threads) {
+// civ_every > 0: every civ_every-th agent is a civilian (no shelter, so they
+// keep fleeing and being chased: the costliest case).
+std::unique_ptr<Crowd> battlefield(int agents, int threads, int civ_every = 0) {
 	auto c = std::make_unique<Crowd>();
 	c->seed(7);
 	use_threads(*c, threads);
@@ -55,6 +57,11 @@ std::unique_ptr<Crowd> battlefield(int agents, int threads) {
 	k.speed = 2.1f;
 	k.radius = 0.32f;
 	c->add_kind(k);
+	CrowdKind civ;
+	civ.civilian = true;
+	civ.speed = 1.8f;
+	civ.radius = 0.28f;
+	c->add_kind(civ);
 	std::vector<CrowdTarget> targets;
 	for (int s = 0; s < 30; s++) targets.push_back({int64_t(s + 1), TARGET_SOLDIER, {(14 + s % 6) * T, (8 + s) * T * 0.5f}, {0, 0}, 13});
 	c->set_targets(targets);
@@ -62,14 +69,14 @@ std::unique_ptr<Crowd> battlefield(int agents, int threads) {
 	for (int placed = 0; placed < agents;) {
 		const int x = 16 + int(rng.below(W - 18)), y = 1 + int(rng.below(H - 2));
 		if (b[y * W + x] || g.distance(y * W + x) >= GridField::UNREACHABLE) continue;
-		c->spawn(0, g.center_of(y * W + x), 14, 5, 0.9f, false);
+		c->spawn(civ_every > 0 && placed % civ_every == 0 ? 1 : 0, g.center_of(y * W + x), 14, 5, 0.9f, false);
 		placed++;
 	}
 	return c;
 }
 
-void crowd_step(perf::Run &r, int agents, int threads) {
-	auto c = battlefield(agents, threads);
+void crowd_step(perf::Run &r, int agents, int threads, int civ_every = 0) {
+	auto c = battlefield(agents, threads, civ_every);
 	r.items(agents);
 	auto step = [&] {
 		c->step(Crowd::FIXED_DT);
@@ -110,6 +117,7 @@ int main(int argc, char **argv) {
 		s.add("step/agents=" + std::to_string(n), [n](perf::Run &r) { crowd_step(r, n, 1); });
 	for (int n : {20000, 50000})
 		s.add("step/agents=" + std::to_string(n) + "/threads=4", [n](perf::Run &r) { crowd_step(r, n, 4); });
+	s.add("step/agents=20000/civilians=1in3", [](perf::Run &r) { crowd_step(r, 20000, 1, 3); });
 	for (int size : {64, 256})
 		s.add("field_rebuild/" + std::to_string(size) + "x" + std::to_string(size), [size](perf::Run &r) { field_rebuild(r, size); });
 	return perf::run_cli(argc, argv, s);

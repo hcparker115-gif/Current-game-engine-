@@ -26,6 +26,8 @@ public:
 	void set_walls(const godot::PackedInt64Array &handles);
 	void set_goal(const godot::PackedInt32Array &cells, const godot::Rect2 &rect);
 	void rebuild_field();
+	void set_shelters(const godot::PackedInt32Array &cells);
+	godot::PackedInt32Array get_shelter_field() const;
 	godot::PackedInt32Array get_field() const;
 	int add_kind(const godot::Dictionary &def);
 
@@ -36,6 +38,10 @@ public:
 	int advance(double delta);
 	godot::Dictionary take_attacks();
 	godot::Dictionary take_deaths();
+	godot::Dictionary take_saved();
+	int get_agent_kind(int64_t id) const;
+	void set_queries_include_civilians(bool on) { crowd_.set_queries_include_civilians(on); }
+	bool get_queries_include_civilians() const { return crowd_.queries_include_civilians(); }
 
 	// --- agents ---
 	int64_t spawn(int kind, const godot::Vector2 &pos, float hp, float damage, float rate, bool frenzied);

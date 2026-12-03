@@ -9,6 +9,8 @@
 //   determinism --check FILE         compare with FILE (exit 1 and report the first difference)
 //   determinism --record FILE        write a new expected file (only when results change on purpose)
 //
+// A second battle adds civilian agents: fleeing, sheltering and being hunted.
+//
 // The battle also runs with the per-agent work split across threads and in
 // reversed chunk order; both must match the serial run exactly.
 //
@@ -57,6 +59,100 @@ Crowd::ParallelFor scheduler(Mode m) {
 		};
 #endif
 	return nullptr;
+}
+
+// Second battle: civilian agents flee hostiles toward two shelters, hostiles
+// hunt them, a wall in their way is broken mid-run and both fields rebuilt.
+void civilian_battle(Mode mode, golden::Trace &out) {
+	constexpr int CW = 80, CH = 48;
+	Crowd c;
+	c.set_parallel(scheduler(mode));
+	c.seed(77);
+	GridField &g = c.grid();
+	g.resize(CW, CH, T);
+	std::vector<uint8_t> blocked(CW * CH, 0);
+	for (int y = 0; y < CH; y++)
+		for (int x = 8; x < CW - 8; x++)
+			if (mix(uint32_t(y * CW + x) + 5u) % 100 < 7) blocked[y * CW + x] = 1;
+	std::vector<int64_t> walls(CW * CH, 0);
+	for (int y = 0; y < CH; y++) {  // a wall with two gaps between the civilians and the east shelter
+		const int i = y * CW + 56;
+		blocked[i] = 0;
+		if (y != 10 && y != 37) walls[i] = 500 + y;
+	}
+	g.set_blocked(blocked);
+	g.set_walls(walls);
+	std::vector<int32_t> goal, shelters;
+	for (int y = 20; y < 28; y++) goal.push_back(y * CW + CW - 2);
+	for (int y = 2; y < 6; y++)
+		for (int x = 74; x < 78; x++) shelters.push_back(y * CW + x);
+	for (int y = 42; y < 46; y++)
+		for (int x = 30; x < 34; x++) shelters.push_back(y * CW + x);
+	for (int32_t s : shelters) blocked[s] = 0;
+	g.set_blocked(blocked);
+	g.set_goal(goal);
+	c.set_goal_rect({(CW - 2) * T, 20 * T}, {2 * T, 8 * T});
+	c.set_shelters(shelters);
+	c.rebuild_fields();
+
+	CrowdKind grunt; grunt.speed = 2.4f; grunt.civ_seek = 5.0f;
+	CrowdKind hunter; hunter.speed = 3.8f; hunter.radius = 0.26f; hunter.hunt_civilians = 8.0f;
+	CrowdKind spitter; spitter.speed = 1.9f; spitter.range = 4.0f; spitter.civ_seek = 6.0f;
+	CrowdKind walker; walker.civilian = true; walker.speed = 1.8f; walker.flee_radius = 5.0f;
+	CrowdKind runner; runner.civilian = true; runner.speed = 2.6f; runner.radius = 0.25f; runner.flee_speed = 1.3f;
+	c.add_kind(grunt); c.add_kind(hunter); c.add_kind(spitter);
+	const int civ0 = c.add_kind(walker);
+	c.add_kind(runner);
+
+	uint32_t n = 0;
+	auto wave = [&](int hostiles, int civilians) {
+		for (int k = 0; k < hostiles; k++, n++) {
+			const int kind = int(mix(n + 9000) % 3);
+			c.spawn(kind, {(1.0f + unit(n, 3) * 7.0f) * T, (1.0f + unit(n, 4) * (CH - 2)) * T}, 15.0f + 5.0f * float(kind), 4.0f, 0.8f, false);
+		}
+		for (int k = 0; k < civilians; k++, n++) {
+			const Vec2 p{(24.0f + unit(n, 5) * 28.0f) * T, (2.0f + unit(n, 6) * (CH - 4)) * T};
+			if (!g.solid_at(p)) c.spawn(civ0 + int(n % 2), p, 20.0f, 0.0f, 1.0f, false);
+		}
+	};
+	wave(1200, 900);
+
+	uint64_t on_agent = 0, other = 0, deaths = 0, saved = 0;
+	golden::Hash events;
+	for (int step = 1; step <= 900; step++) {
+		std::vector<CrowdTarget> targets;
+		for (int i = 0; i < 8; i++) {  // a soldier line that the hostiles also fight
+			CrowdTarget t;
+			t.handle = 7000 + i;
+			t.rect_pos = {40.0f * T, (6.0f + i * 5.0f) * T};
+			t.radius = 6.0f;
+			targets.push_back(t);
+		}
+		c.set_targets(targets);
+		c.step(Crowd::FIXED_DT);
+		for (const AttackEvent &a : c.attacks()) (a.on_agent ? on_agent : other)++;
+		c.attacks().clear();
+		for (const DeathEvent &d : c.deaths()) events.u64(d.agent_id).f32(d.pos.x).f32(d.pos.y);
+		for (const SavedEvent &s : c.saved()) events.u64(s.agent_id).u64(s.kind).f32(s.pos.x).f32(s.pos.y);
+		deaths += c.deaths().size();
+		saved += c.saved().size();
+		c.deaths().clear();
+		c.saved().clear();
+		if (step == 300) {  // the soldiers blow the wall: both fields change
+			for (int y = 0; y < CH; y++) walls[y * CW + 56] = 0;
+			g.set_walls(walls);
+			c.rebuild_fields();
+		}
+		if (step % 200 == 0) {
+			c.damage_radius({30.0f * T, 24.0f * T}, 6.0f * T, 30.0f);  // spares civilians
+			c.push_radius({30.0f * T, 24.0f * T}, 8.0f * T, 1.5f * T);
+		}
+		if (step % 150 == 0) wave(150, 60);
+		if (step % 150 == 0) out.checkpoint(step, "civilians", c.checksum(), "agents=" + std::to_string(c.count()));
+	}
+	out.checkpoint(900, "civilian_events", events.u64(on_agent).u64(other).u64(deaths).u64(saved).value(),
+		"hits_on_civilians=" + std::to_string(on_agent) + " other_attacks=" + std::to_string(other) +
+		" deaths=" + std::to_string(deaths) + " saved=" + std::to_string(saved));
 }
 
 golden::Trace run(Mode mode) {
@@ -182,6 +278,7 @@ golden::Trace run(Mode mode) {
 	}
 	out.checkpoint(1800, "events", golden::Hash().u64(attacks).u64(deaths).u64(walls_broken).value(),
 		"attacks=" + std::to_string(attacks) + " deaths=" + std::to_string(deaths) + " walls_broken=" + std::to_string(walls_broken));
+	civilian_battle(mode, out);
 	return out;
 }
 

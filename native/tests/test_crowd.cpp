@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <queue>
 #include <set>
+#include <tuple>
 
 using namespace current;
 
@@ -377,6 +378,193 @@ static void test_field_options() {
 	CHECK(g.distance(29) == 290, "cap 0 means no cap");
 }
 
+// 30x10 open map, hostile goal on the left, shelter on the right (x = 28..29).
+static int make_civ_map(Crowd &c, float civ_speed = 2.0f) {
+	GridField &g = c.grid();
+	g.resize(30, 10, T);
+	std::vector<int32_t> goal, shelter;
+	for (int y = 0; y < 10; y++) {
+		goal.push_back(y * 30);
+		shelter.push_back(y * 30 + 28);
+		shelter.push_back(y * 30 + 29);
+	}
+	g.set_goal(goal);
+	c.set_goal_rect({0, 0}, {T, 10 * T});
+	c.set_shelters(shelter);
+	c.rebuild_fields();
+	CrowdKind hostile;
+	hostile.name = "hostile";
+	hostile.speed = 2.0f;
+	hostile.civ_seek = 0.0f;
+	hostile.aggro_melee = 0.0f;
+	c.add_kind(hostile);  // kind 0
+	CrowdKind civ;
+	civ.name = "civilian";
+	civ.civilian = true;
+	civ.speed = civ_speed;
+	civ.flee_radius = 4.0f;
+	return c.add_kind(civ);  // kind 1
+}
+
+static void test_civilians() {
+	{
+		Crowd c;
+		const int ck = make_civ_map(c);
+		CHECK(c.shelter_field().distance(28) == 0, "shelter cells are the shelter field's goal");
+		const uint32_t id = c.spawn(ck, {5.5f * T, 5.5f * T}, 10, 0, 1, false);
+		int steps = 0;
+		while (c.saved().empty() && steps < 1200) { c.step(Crowd::FIXED_DT); steps++; }
+		CHECK(c.saved().size() == 1 && c.saved()[0].agent_id == id, "civilian walks to the shelter and is saved");
+		CHECK(c.saved()[0].pos.x >= 28 * T, "saved at the shelter");
+		CHECK(c.deaths().empty(), "being saved is not a death");
+		c.step(Crowd::FIXED_DT);
+		CHECK(c.count() == 0 && !c.alive(id), "saved civilian leaves the crowd");
+		CHECK(c.attacks().empty(), "civilians never attack");
+	}
+	{
+		// Walls the hostiles could break are solid to civilians.
+		Crowd c;
+		const int ck = make_civ_map(c);
+		std::vector<int64_t> walls(300, 0);
+		for (int y = 0; y < 10; y++) walls[y * 30 + 20] = 7;
+		c.grid().set_walls(walls);
+		c.rebuild_fields();
+		CHECK(c.shelter_field().distance(5 * 30 + 10) == GridField::UNREACHABLE, "a full wall line cuts civilians off");
+		const uint32_t id = c.spawn(ck, {10.5f * T, 5.5f * T}, 10, 0, 1, false);
+		for (int s = 0; s < 120; s++) c.step(Crowd::FIXED_DT);
+		CHECK(c.alive(id) && std::fabs(c.position(id).x - 10.5f * T) < 1.0f, "no path: the civilian waits");
+	}
+	{
+		// A nearby hostile makes a civilian run faster and away.
+		Crowd calm, scared;
+		const int ck = make_civ_map(calm);
+		make_civ_map(scared);
+		const uint32_t a = calm.spawn(ck, {10.5f * T, 5.5f * T}, 10, 0, 1, false);
+		const uint32_t b = scared.spawn(ck, {10.5f * T, 5.5f * T}, 10, 0, 1, false);
+		scared.set_frozen(true);
+		CrowdKind statue;
+		statue.speed = 0.0f;
+		statue.civ_seek = 0.0f;
+		statue.aggro_melee = 0.0f;
+		const int sk = scared.add_kind(statue);
+		scared.spawn(sk, {8.5f * T, 5.5f * T}, 10, 0, 1, false);
+		for (int s = 0; s < 30; s++) { calm.step(Crowd::FIXED_DT); scared.step(Crowd::FIXED_DT); }
+		const float dc = calm.position(a).x - 10.5f * T, ds = scared.position(b).x - 10.5f * T;
+		CHECK(dc > 0.0f && ds > dc * 1.3f, "fleeing civilians run faster");
+	}
+	{
+		// With no shelter, a civilian runs straight away from the threat.
+		Crowd c;
+		const int ck = make_civ_map(c);
+		c.set_shelters({});
+		c.rebuild_fields();
+		CrowdKind statue;
+		statue.speed = 0.0f;
+		statue.civ_seek = 0.0f;
+		statue.aggro_melee = 0.0f;
+		const int sk = c.add_kind(statue);
+		c.spawn(sk, {15.5f * T, 2.5f * T}, 10, 0, 1, false);
+		const uint32_t id = c.spawn(ck, {15.5f * T, 4.5f * T}, 10, 0, 1, false);
+		for (int s = 0; s < 20; s++) c.step(Crowd::FIXED_DT);
+		CHECK(c.position(id).y > 4.6f * T && std::fabs(c.position(id).x - 15.5f * T) < 2.0f, "flees directly away");
+		const uint32_t far = c.spawn(ck, {25.5f * T, 8.5f * T}, 10, 0, 1, false);
+		for (int s = 0; s < 20; s++) c.step(Crowd::FIXED_DT);
+		CHECK(std::fabs(c.position(far).x - 25.5f * T) < 1.0f, "no threat and no shelter: stays put");
+	}
+	{
+		// Hostiles hunt civilian agents and the crowd applies the damage itself.
+		Crowd c;
+		const int ck = make_civ_map(c, 0.0f);
+		CrowdKind hunter;
+		hunter.name = "hunter";
+		hunter.speed = 3.0f;
+		hunter.civ_seek = 8.0f;
+		const int hk = c.add_kind(hunter);
+		const uint32_t civ = c.spawn(ck, {14.5f * T, 5.5f * T}, 25, 0, 1, false);
+		const uint32_t h = c.spawn(hk, {9.5f * T, 5.5f * T}, 50, 10, 0.5f, false);
+		bool hit = false;
+		for (int s = 0; s < 600 && c.alive(civ); s++) {
+			c.step(Crowd::FIXED_DT);
+			for (const AttackEvent &a : c.attacks()) {
+				if (a.on_agent && a.target == int64_t(civ) && a.agent_id == h) hit = true;
+			}
+			c.attacks().clear();
+		}
+		CHECK(hit, "hunter attacks the civilian agent (on_agent event)");
+		CHECK(!c.alive(civ), "three hits of 10 kill a 25 hp civilian");
+		CHECK(c.deaths().size() == 1 && c.deaths()[0].agent_id == civ && c.deaths()[0].kind == ck, "civilian death is reported");
+		CHECK(c.alive(h), "the hunter lives on");
+		// Script civilians nearer than agent civilians win.
+		c.deaths().clear();
+		const uint32_t civ2 = c.spawn(ck, {20.5f * T, 5.5f * T}, 25, 0, 1, false);
+		CrowdTarget st;
+		st.handle = 99;
+		st.kind = TARGET_CIVILIAN;
+		st.rect_pos = c.position(h) + Vec2(T, 0);
+		c.set_targets({st});
+		bool on_script = false, on_agent = false;
+		for (int s = 0; s < 120; s++) {
+			c.step(Crowd::FIXED_DT);
+			for (const AttackEvent &a : c.attacks()) {
+				on_script |= !a.on_agent && a.target == 99;
+				on_agent |= a.on_agent;
+			}
+			c.attacks().clear();
+		}
+		CHECK(on_script && !on_agent && c.alive(civ2), "the nearer script civilian is chosen");
+	}
+	{
+		// Queries skip civilians unless asked.
+		Crowd c;
+		const int ck = make_civ_map(c, 0.0f);
+		const uint32_t id = c.spawn(ck, {14.5f * T, 5.5f * T}, 25, 0, 1, false);
+		c.step(Crowd::FIXED_DT);
+		CHECK(c.nearest({14.5f * T, 5.5f * T}, T) == Crowd::INVALID, "nearest skips civilians");
+		CHECK(c.damage_radius({14.5f * T, 5.5f * T}, T, 100) == 0 && c.alive(id), "area damage spares civilians");
+		c.set_queries_include_civilians(true);
+		CHECK(c.nearest({14.5f * T, 5.5f * T}, T) == id, "nearest sees civilians when asked");
+		CHECK(c.kind_of(id) == ck && c.kind_of(Crowd::INVALID) == -1, "kind_of");
+		c.damage(id, 100);
+		CHECK(!c.alive(id), "damage(id) always works");
+	}
+	{
+		// Mixed crowds stay identical across thread counts and chunk orders.
+		auto run = [](Crowd::ParallelFor pf) {
+			Crowd c;
+			c.seed(11);
+			const int ck = make_civ_map(c);
+			CrowdKind hunter;
+			hunter.speed = 2.5f;
+			hunter.civ_seek = 5.0f;
+			hunter.hunt_civilians = 2.0f;
+			const int hk = c.add_kind(hunter);
+			if (pf) c.set_parallel(pf);
+			Rng r(5);
+			for (int k = 0; k < 2500; k++) {
+				const bool civ = k % 3 == 0;
+				c.spawn(civ ? ck : hk, {(2 + r.next_float() * 25) * T, r.next_float() * 10 * T}, civ ? 20 : 40, 6, 0.6f, false);
+			}
+			uint64_t h = 0;
+			size_t saved = 0, dead = 0;
+			for (int s = 0; s < 240; s++) {
+				c.step(Crowd::FIXED_DT);
+				saved += c.saved().size();
+				dead += c.deaths().size();
+				c.saved().clear();
+				c.deaths().clear();
+				c.attacks().clear();
+				if (s % 40 == 0) h = h * 31 + c.checksum();
+			}
+			return std::make_tuple(h ^ c.checksum(), saved, dead);
+		};
+		const auto serial = run(nullptr);
+		CHECK(std::get<1>(serial) > 0 && std::get<2>(serial) > 0, "the mixed battle saves and kills civilians");
+		CHECK(run(thread_pool(4)) == serial, "civilians: 4 threads match serial");
+		CHECK(run([](int count, const std::function<void(int)> &fn) { for (int c = count - 1; c >= 0; c--) fn(c); }) == serial,
+				"civilians: reversed chunk order matches serial");
+	}
+}
+
 int main() {
 	test_threads_deterministic();
 	test_advance_time();
@@ -388,6 +576,7 @@ int main() {
 	test_damage_and_ids();
 	test_segment();
 	test_targeting();
+	test_civilians();
 	std::printf("\n%d checks, %d failed\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }
