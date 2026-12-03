@@ -21,6 +21,48 @@ jobs:
         working-directory: native
         run: ./bootstrap.sh && scons tests -j4
 
+  determinism:
+    name: Determinism (${{ matrix.name }})
+    # One scripted battle; every platform must print the checksums recorded in
+    # native/tests/determinism_expected.txt, bit for bit.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Linux GCC", os: ubuntu-latest }
+          - { name: "Windows MSVC", os: windows-latest }
+          - { name: "macOS clang arm64", os: macos-latest }
+          - { name: "WebAssembly", os: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Emscripten
+        if: matrix.name == 'WebAssembly'
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
+          "$HOME/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$HOME/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Build and compare
+        shell: bash
+        working-directory: native
+        run: |
+          SRC="tests/determinism.cpp src/core/crowd.cpp src/core/grid_field.cpp"
+          case "${{ matrix.name }}" in
+            "Windows MSVC")
+              cl //nologo //O2 //std:c++17 //EHsc //fp:precise //Isrc/core $SRC //Fe:determinism.exe
+              ./determinism.exe --check tests/determinism_expected.txt ;;
+            WebAssembly)
+              source "$HOME/emsdk/emsdk_env.sh"
+              em++ -O2 -std=c++17 -ffp-contract=off -Isrc/core -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 $SRC -o determinism.js
+              node determinism.js --check tests/determinism_expected.txt ;;
+            *)
+              c++ -O2 -std=c++17 -ffp-contract=off -Isrc/core $SRC -o determinism
+              ./determinism --check tests/determinism_expected.txt ;;
+          esac
+
   native-build:
     name: Native build (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}

@@ -524,9 +524,14 @@ void Crowd::separate() {
 					if (l < 0.01f) {
 						// Exactly stacked: split along a direction fixed by the id pair.
 						const uint32_t h = (id_[i] * 2654435761u) ^ (id_[o] * 40503u);
-						const float a = float(h & 0xffff) * (6.2831853f / 65536.0f);
-						dx = std::cos(a) * (id_[i] < id_[o] ? 1.0f : -1.0f);
-						dy = std::sin(a) * (id_[i] < id_[o] ? 1.0f : -1.0f);
+						// No sin/cos here: libm results differ between platforms, sqrt does not.
+						float ux = float(int32_t(h & 0xffff) - 32768) + 0.5f;
+						float uy = float(int32_t((h >> 16) & 0xffff) - 32768) + 0.5f;
+						const float ul = std::sqrt(ux * ux + uy * uy);
+						ux /= ul;
+						uy /= ul;
+						dx = ux * (id_[i] < id_[o] ? 1.0f : -1.0f);
+						dy = uy * (id_[i] < id_[o] ? 1.0f : -1.0f);
 						push_x_[i] += dx * min_d * 0.25f;
 						push_y_[i] += dy * min_d * 0.25f;
 						continue;

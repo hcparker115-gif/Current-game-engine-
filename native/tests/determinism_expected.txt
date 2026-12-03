@@ -1,0 +1,13 @@
+step  150 agents  2740 checksum 0858341aab17a6bc
+step  300 agents  3100 checksum e24104b0655528b5
+step  450 agents  3340 checksum 138a4962faa29527
+step  600 agents  3700 checksum 52dcde2e94260feb
+step  750 agents  3940 checksum 8ca5f28c78456d5a
+step  900 agents  4281 checksum 0901101bf4c8cc81
+step 1050 agents  4420 checksum c79a8f1955a8444c
+step 1200 agents  4676 checksum 270c4f2d8ed6cac8
+step 1350 agents  4803 checksum e30a8ee00a5f0ca7
+step 1500 agents  5092 checksum d0369e4348d2160a
+step 1650 agents  5272 checksum d31813f87a9e9848
+step 1800 agents  5559 checksum 49b68d4d337301af
+events attacks 1115 deaths 541 walls_broken 2
