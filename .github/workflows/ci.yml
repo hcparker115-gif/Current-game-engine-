@@ -110,6 +110,9 @@ jobs:
     name: Bindings in Godot ${{ matrix.godot }} (tests and fuzz)
     # 16,000 hostile calls per seed: bad input must give an error, never a crash.
     needs: native-build
+    # Only the Linux build is needed, so run even if another platform failed or
+    # never got a runner (macOS queues can be long); a missing Linux artifact still fails.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
