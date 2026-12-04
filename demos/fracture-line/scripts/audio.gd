@@ -129,6 +129,15 @@ func _build_sfx() -> void:
 	_sfx.heal = _make(0.4, func(t): return _arp(t, [523.25, 659.25, 783.99], 0.06, 10.0) * 0.35)
 	_sfx.wave_start = _make(1.4, func(t): return (_saw(t, 110.0) * 0.18 + _saw(t, 164.8) * 0.14 + _tone(t, 220.0, 1.0) * 0.3) * minf(t * 6.0, 1.0) * minf((1.4 - t) * 3.0, 1.0))
 	_sfx.wave_clear = _make(1.2, func(t): return _arp(t, [523.25, 659.25, 783.99, 1046.5], 0.11, 3.5) * 0.35)
+	# Relay Six: a hard-light bolt, the drum's click, the cells charging, the crystal pulse
+	_sfx.relay = _make(0.32, func(t): return _tone(t, 1900.0 - t * 2600.0, 11.0) * 0.45 + _tone(t, 950.0 - t * 900.0, 14.0) * 0.35 + _noise(t, 45.0) * 0.35 + sin(TAU * 110.0 * t) * exp(-t * 30.0) * 0.5)
+	_sfx.drum = _make(0.06, func(t): return _noise(t, 160.0) * 0.5 + _tone(t, 3200.0, 120.0) * 0.35 + _tone(t, 1100.0, 90.0) * 0.25)
+	_sfx.charge = _make(0.5, func(t): return _tone(t, 500.0 + t * 1500.0, 2.5) * 0.3 * minf(t * 10.0, 1.0) + _arp(t, [1318.5, 1567.98, 1760.0, 2093.0, 2349.3, 2637.0], 0.06, 30.0) * 0.18)
+	# the forged family: a pack or cassette seating, the Javelin's collar forming and its beam hum
+	_sfx.seat = _make(0.3, func(t): return _noise(t, 120.0) * 0.45 + _tone(t, 2200.0, 60.0) * 0.3 + _tone(maxf(t - 0.04, 0.0), 1760.0, 9.0) * 0.25 * float(t > 0.04))
+	_sfx.collar = _make(0.35, func(t): return _tone(t, 400.0 + t * 2600.0, 1.0) * 0.3 * minf(t * 20.0, 1.0) + _tone(t, 800.0 + t * 5200.0, 2.0) * 0.12)
+	_sfx.beam = _make(0.26, func(t): return (_saw(t, 110.0) * 0.12 + _tone(t, 1320.0 + sin(t * 90.0) * 40.0, 0.0) * 0.12 + _noise(t, 0.0) * 0.12) * minf(t * 60.0, 1.0))
+	_sfx.crystal = _make(0.6, func(t): return _tone(t, 880.0, 5.0) * 0.35 + _tone(t, 1320.0, 6.0) * 0.25 + _tone(t, 1760.0 + sin(t * 40.0) * 30.0, 7.0) * 0.15)
 	_sfx.click = _make(0.05, func(t): return _tone(t, 1500.0, 90.0) * 0.4)
 	_sfx.hover = _make(0.03, func(t): return _tone(t, 2400.0, 150.0) * 0.15)
 	_sfx.buy = _make(0.35, func(t): return _arp(t, [659.25, 987.77, 1318.5], 0.06, 12.0) * 0.4)

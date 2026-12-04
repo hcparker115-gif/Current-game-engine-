@@ -1,0 +1,57 @@
+{
+ "name": "longwatch",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "length (0.95-1.1 m)",
+   "measured": 1.022,
+   "range": [
+    0.95,
+    1.1
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the view-model budget",
+   "measured": 5336,
+   "max": 10000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 5336,
+ "nodes": [
+  "frame",
+  "spine",
+  "optic",
+  "tile",
+  "trigger",
+  "bar_0",
+  "bar_1",
+  "bar_2"
+ ],
+ "markers": [
+  "muzzle"
+ ],
+ "size": [
+  0.081,
+  0.27,
+  1.022
+ ],
+ "materials": [
+  "navy",
+  "navy_dark",
+  "silver",
+  "grip",
+  "glow",
+  "spine",
+  "optic",
+  "cell"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.5,
+ "glb_bytes": 157644
+}

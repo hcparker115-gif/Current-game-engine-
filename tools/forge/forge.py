@@ -25,7 +25,7 @@ def main():
     work = tempfile.mkdtemp(prefix="forge_")
     t0 = time.time()
     cmd = [a.blender, "-b", "--factory-startup", "--python-exit-code", "1",
-           "--python", os.path.join(HERE, "forge_blender.py"), "--", os.path.abspath(a.definition), glb, work]
+           "--python", os.path.join(HERE, "prop_blender.py" if spec.get("kind") == "prop" else "forge_blender.py"), "--", os.path.abspath(a.definition), glb, work]
     p = subprocess.run(cmd, capture_output=True, text=True)
     line = next((l for l in p.stdout.splitlines() if l.startswith("FORGE_REPORT ")), None)
     if p.returncode != 0 or line is None:
@@ -37,7 +37,7 @@ def main():
     json.dump(rep, open(os.path.join(out_dir, spec["name"] + ".report.json"), "w"), indent=1)
     shutil.rmtree(work, ignore_errors=True)
     failed = [c for c in rep["checks"] if not c["passed"]]
-    print(f'{spec["name"]}: {rep["tris"]} tris, {len(rep["bones"])} bones, {len(rep["clips"])} clips, '
+    print(f'{spec["name"]}: {rep["tris"]} tris, {len(rep.get("nodes", []))} nodes, {len(rep["bones"])} bones, {len(rep["clips"])} clips, '
           f'{rep["unweighted_verts"]} unweighted verts, {rep["glb_bytes"] // 1024} KB, {rep["seconds"]} s')
     for c in rep["checks"]:
         print(f'  [{"PASS" if c["passed"] else "FAIL"}] {c["name"]}: {c.get("measured")}')

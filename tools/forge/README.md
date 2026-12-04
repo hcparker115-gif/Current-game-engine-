@@ -35,9 +35,27 @@ Pose angles are in degrees in armature space: `pitch` moves a limb's tip forward
 turns toward the character's left, `roll` turns about the forward axis. Definition space is metres,
 +Y up, +Z forward; the character's right is −X, so `_L` bones are on +X.
 
+## Props
+
+A definition with `"kind": "prop"` (a gun, tool or pickup) goes to `prop_blender.py` instead: a
+hard-surface model with no skeleton. It is built from side-view outlines (`profile`, concave
+allowed), bent bars (`strip`), boxes, cylinders along any axis, hollow rings (`tube`), rings of
+strips (`ring_boxes`), hexagonal cells (`hex_cells`), diamond crystals (`crystal`) and pointed
+prisms, alone or in a ring (`prism`). Hard edges get a bevel. Materials can be see-through glass
+(`alpha`) or dark until the game lights them (`glow_color` with no `glow`). Each entry in `nodes` becomes its own
+object with a pivot, so the game can move it (a drum, hammer, trigger); `parent` hangs one node off
+another, and `markers` are empty points such as the muzzle. Prop space is metres, +Y up, muzzle
+toward −Z. Checks: `size` along an axis and a triangle budget.
+
+```bash
+godot --resolution 800x500 --path tools/forge/inspect -s inspect_prop.gd -- PROP.glb PROP.report.json OUT_DIR
+```
+
+checks every node and marker arrived and renders a six-view sheet.
+
 ## Licences
 
-`forge_blender.py` imports Blender's Python API, so it is **GPL-3.0-or-later**, and it is kept
+`forge_blender.py` and `prop_blender.py` import Blender's Python API, so they are **GPL-3.0-or-later**, and they are kept
 apart from the rest of The Current (MIT). `forge.py` only starts Blender as a separate program, and
 `inspect/` is plain Godot; both are MIT. What the forge outputs (meshes, textures, clips) is your
 content, not covered by the GPL.

@@ -88,6 +88,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--looks="):   # autoplay comparisons: forged or classic enemy models
 			settings.data.video.enemy_models = a.substr(8)
+			settings.data.video.gun_models = a.substr(8)
 	audio = Audio.new()
 	audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(audio)
@@ -735,6 +736,8 @@ func _autoplay_start() -> void:
 				await get_tree().process_frame
 			await _shot_now("menu-" + s.replace(":", ""))
 	start_level(_auto_level)
+	if _auto_glass > 0:
+		_auto_shop()        # spend the starting glass before the first wave (--glass)
 
 
 func _auto_shot(name: String) -> void:

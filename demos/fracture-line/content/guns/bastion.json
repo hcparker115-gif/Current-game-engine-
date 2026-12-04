@@ -1,0 +1,445 @@
+{
+  "about": "Bastion hard-light minigun. frame (chassis, carry handle, grip, neck and glass section), cage (stationary outer cage; its own heat-glow material), rotor (pivot exactly on the lens wheel's axis) with lens_0..5 evenly round it (lens_0 on top), pack (side power pack, on the left: the side the player sees) with charge (its strip; pivot at the rear so it drains by scaling).",
+  "offset": [0, 0.0, 0.1],
+  "bevel": 0.0016,
+  "materials": {
+    "navy": {"color": "#222b3f", "metal": 0.35, "rough": 0.4},
+    "navy_dark": {"color": "#161c2b", "metal": 0.3, "rough": 0.5},
+    "silver": {"color": "#c4c8cf", "metal": 0.55, "rough": 0.32},
+    "grip": {"color": "#121214", "metal": 0.0, "rough": 0.85},
+    "glow": {"color": "#38dcff", "glow": 4.0},
+    "glass": {"color": "#4fd8ff", "glow": 0.6, "alpha": 0.45, "rough": 0.05},
+    "lens": {"color": "#38e8ff", "glow": 2.2, "rough": 0.05},
+    "heat": {"color": "#1c2233", "glow_color": "#ff7a3a", "metal": 0.3, "rough": 0.4},
+    "cell": {"color": "#38dcff", "glow": 3.0}
+  },
+  "nodes": {
+    "frame": {
+      "parts": [
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.15,
+          "points": [
+            [-0.24, -0.05], [-0.2, -0.095], [0.04, -0.095], [0.07, -0.07], [0.07, 0.07], [0.04, 0.095], [-0.2, 0.095],
+            [-0.24, 0.05]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.003,
+          "x": 0.0755,
+          "points": [
+            [-0.235, 0.0], [-0.17, -0.01], [-0.13, -0.09], [-0.12, -0.09], [-0.16, -0.0], [-0.1, 0.06], [0.06, 0.085],
+            [0.06, 0.092], [-0.105, 0.068], [-0.17, 0.004], [-0.235, 0.007]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.003,
+          "x": -0.0755,
+          "points": [
+            [-0.235, 0.0], [-0.17, -0.01], [-0.13, -0.09], [-0.12, -0.09], [-0.16, -0.0], [-0.1, 0.06], [0.06, 0.085],
+            [0.06, 0.092], [-0.105, 0.068], [-0.17, 0.004], [-0.235, 0.007]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.003,
+          "x": 0.0755,
+          "points": [[-0.05, -0.095], [0.02, -0.04], [0.068, -0.04], [0.068, -0.034], [0.015, -0.034], [-0.06, -0.095]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.003,
+          "x": -0.0755,
+          "points": [[-0.05, -0.095], [0.02, -0.04], [0.068, -0.04], [0.068, -0.034], [0.015, -0.034], [-0.06, -0.095]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0771,
+          "points": [[-0.0772, 0.0765], [-0.0728, 0.0765], [-0.0728, -0.0041], [-0.075, -0.0196], [-0.0772, -0.0041]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0771,
+          "points": [[-0.0772, 0.0765], [-0.0728, 0.0765], [-0.0728, -0.0041], [-0.075, -0.0196], [-0.0772, -0.0041]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0771,
+          "points": [[-0.0874, 0.061], [-0.0626, 0.061], [-0.0626, 0.0573], [-0.0874, 0.0573]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0771,
+          "points": [[-0.0874, 0.061], [-0.0626, 0.061], [-0.0626, 0.0573], [-0.0874, 0.0573]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0771,
+          "points": [[-0.0787, 0.0808], [-0.0713, 0.0808], [-0.0713, 0.0771], [-0.0787, 0.0771]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0771,
+          "points": [[-0.0787, 0.0808], [-0.0713, 0.0808], [-0.0713, 0.0771], [-0.0787, 0.0771]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0777,
+          "points": [
+            [-0.0424, 0.0308], [-0.0568, 0.0354], [-0.0672, 0.0432], [-0.0711, 0.0595], [-0.0776, 0.0686],
+            [-0.0841, 0.0503], [-0.0945, 0.0412], [-0.1036, 0.0282], [-0.0945, 0.0243], [-0.1049, 0.0139],
+            [-0.0932, 0.0119], [-0.0997, -0.0004], [-0.0841, 0.0054], [-0.0815, -0.007], [-0.075, 0.0074],
+            [-0.0659, 0.0165], [-0.0477, 0.0204], [-0.062, 0.0256], [-0.0438, 0.0262]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0777,
+          "points": [
+            [-0.0424, 0.0308], [-0.0568, 0.0354], [-0.0672, 0.0432], [-0.0711, 0.0595], [-0.0776, 0.0686],
+            [-0.0841, 0.0503], [-0.0945, 0.0412], [-0.1036, 0.0282], [-0.0945, 0.0243], [-0.1049, 0.0139],
+            [-0.0932, 0.0119], [-0.0997, -0.0004], [-0.0841, 0.0054], [-0.0815, -0.007], [-0.075, 0.0074],
+            [-0.0659, 0.0165], [-0.0477, 0.0204], [-0.062, 0.0256], [-0.0438, 0.0262]
+          ]
+        },
+        {
+          "type": "strip",
+          "material": "navy",
+          "width": 0.026,
+          "thickness": 0.038,
+          "points": [[-0.19, 0.09], [-0.17, 0.155], [-0.03, 0.155], [-0.01, 0.09]],
+          "x": 0.0
+        },
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.012,
+          "thickness": 0.03,
+          "points": [[-0.195, 0.09], [-0.175, 0.162], [-0.025, 0.162], [-0.005, 0.09]],
+          "x": 0.0
+        },
+        {
+          "type": "profile",
+          "material": "grip",
+          "thickness": 0.036,
+          "points": [[-0.06, -0.09], [-0.02, -0.09], [-0.035, -0.19], [-0.075, -0.19]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.04,
+          "points": [[-0.08, -0.185], [-0.03, -0.185], [-0.03, -0.2], [-0.08, -0.2]]
+        },
+        {"type": "cylinder", "material": "navy", "at": [0, 0, -0.085], "radius": 0.08, "length": 0.04, "sides": 16, "axis": "z"},
+        {
+          "type": "cylinder",
+          "material": "silver",
+          "at": [0, 0, -0.105],
+          "radius": 0.084,
+          "length": 0.008,
+          "sides": 16,
+          "axis": "z"
+        },
+        {
+          "type": "cylinder",
+          "material": "silver",
+          "at": [0, 0, -0.065],
+          "radius": 0.084,
+          "length": 0.008,
+          "sides": 16,
+          "axis": "z"
+        },
+        {"type": "cylinder", "material": "glass", "at": [0, 0, -0.14], "radius": 0.07, "length": 0.07, "sides": 20, "axis": "z"},
+        {
+          "type": "crystal",
+          "material": "silver",
+          "at": [0.09, 0, -0.085],
+          "length": 0.05,
+          "radius": 0.014,
+          "wide": 1.0,
+          "tail": 1.0
+        },
+        {
+          "type": "crystal",
+          "material": "silver",
+          "at": [-0.09, 0, -0.085],
+          "length": 0.05,
+          "radius": 0.014,
+          "wide": 1.0,
+          "tail": 1.0
+        }
+      ]
+    },
+    "cage": {
+      "parts": [
+        {"type": "tube", "material": "navy", "at": [0, 0, -0.19], "radius": 0.088, "inner": 0.072, "length": 0.03, "sides": 20},
+        {
+          "type": "tube",
+          "material": "silver",
+          "at": [0, 0, -0.205],
+          "radius": 0.092,
+          "inner": 0.07,
+          "length": 0.006,
+          "sides": 20
+        },
+        {
+          "type": "tube",
+          "material": "silver",
+          "at": [0, 0, -0.175],
+          "radius": 0.092,
+          "inner": 0.07,
+          "length": 0.006,
+          "sides": 20
+        },
+        {"type": "tube", "material": "navy", "at": [0, 0, -0.5], "radius": 0.088, "inner": 0.072, "length": 0.026, "sides": 20},
+        {
+          "type": "tube",
+          "material": "silver",
+          "at": [0, 0, -0.513],
+          "radius": 0.092,
+          "inner": 0.07,
+          "length": 0.006,
+          "sides": 20
+        },
+        {
+          "type": "tube",
+          "material": "silver",
+          "at": [0, 0, -0.487],
+          "radius": 0.092,
+          "inner": 0.07,
+          "length": 0.006,
+          "sides": 20
+        },
+        {"type": "box", "material": "navy", "at": [0, 0.082, -0.345], "size": [0.012, 0.012, 0.3]},
+        {"type": "box", "material": "navy", "at": [0, -0.082, -0.345], "size": [0.012, 0.012, 0.3]},
+        {
+          "type": "crystal",
+          "material": "silver",
+          "at": [0.1, 0, -0.19],
+          "length": 0.05,
+          "radius": 0.014,
+          "wide": 1.0,
+          "tail": 1.0
+        },
+        {
+          "type": "crystal",
+          "material": "silver",
+          "at": [0.1, 0, -0.5],
+          "length": 0.05,
+          "radius": 0.014,
+          "wide": 1.0,
+          "tail": 1.0
+        },
+        {
+          "type": "crystal",
+          "material": "silver",
+          "at": [-0.1, 0, -0.19],
+          "length": 0.05,
+          "radius": 0.014,
+          "wide": 1.0,
+          "tail": 1.0
+        },
+        {
+          "type": "crystal",
+          "material": "silver",
+          "at": [-0.1, 0, -0.5],
+          "length": 0.05,
+          "radius": 0.014,
+          "wide": 1.0,
+          "tail": 1.0
+        },
+        {"type": "tube", "material": "heat", "at": [0, 0, -0.19], "radius": 0.0885, "inner": 0.08, "length": 0.012, "sides": 20},
+        {"type": "tube", "material": "heat", "at": [0, 0, -0.5], "radius": 0.0885, "inner": 0.08, "length": 0.01, "sides": 20}
+      ]
+    },
+    "rotor": {
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "cylinder",
+          "material": "navy_dark",
+          "at": [0, 0, -0.33],
+          "radius": 0.024,
+          "length": 0.34,
+          "sides": 6,
+          "axis": "z"
+        },
+        {
+          "type": "cylinder",
+          "material": "silver",
+          "at": [0, 0, -0.19],
+          "radius": 0.06,
+          "length": 0.012,
+          "sides": 12,
+          "axis": "z"
+        },
+        {
+          "type": "cylinder",
+          "material": "silver",
+          "at": [0, 0, -0.47],
+          "radius": 0.06,
+          "length": 0.012,
+          "sides": 12,
+          "axis": "z"
+        }
+      ]
+    },
+    "pack": {
+      "pivot": [-0.088, -0.058, 0.08],
+      "parts": [
+        {"type": "box", "material": "navy", "at": [-0.088, -0.058, 0.08], "size": [0.028, 0.06, 0.15]},
+        {"type": "box", "material": "silver", "at": [-0.1025, -0.058, 0.08], "size": [0.002, 0.046, 0.13]}
+      ]
+    },
+    "charge": {
+      "parent": "pack",
+      "pivot": [-0.104, -0.058, 0.135],
+      "parts": [{"type": "box", "material": "cell", "at": [-0.104, -0.058, 0.08], "size": [0.003, 0.012, 0.11]}]
+    },
+    "lens_0": {
+      "parent": "rotor",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "prism",
+          "material": "lens",
+          "at": [0, 0, -0.34],
+          "count": 6,
+          "only": 0,
+          "phase": 90,
+          "ring": 0.048,
+          "radius": 0.015,
+          "length": 0.3,
+          "tip": 0.04,
+          "tail_tip": 0.012
+        }
+      ]
+    },
+    "lens_1": {
+      "parent": "rotor",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "prism",
+          "material": "lens",
+          "at": [0, 0, -0.34],
+          "count": 6,
+          "only": 1,
+          "phase": 90,
+          "ring": 0.048,
+          "radius": 0.015,
+          "length": 0.3,
+          "tip": 0.04,
+          "tail_tip": 0.012
+        }
+      ]
+    },
+    "lens_2": {
+      "parent": "rotor",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "prism",
+          "material": "lens",
+          "at": [0, 0, -0.34],
+          "count": 6,
+          "only": 2,
+          "phase": 90,
+          "ring": 0.048,
+          "radius": 0.015,
+          "length": 0.3,
+          "tip": 0.04,
+          "tail_tip": 0.012
+        }
+      ]
+    },
+    "lens_3": {
+      "parent": "rotor",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "prism",
+          "material": "lens",
+          "at": [0, 0, -0.34],
+          "count": 6,
+          "only": 3,
+          "phase": 90,
+          "ring": 0.048,
+          "radius": 0.015,
+          "length": 0.3,
+          "tip": 0.04,
+          "tail_tip": 0.012
+        }
+      ]
+    },
+    "lens_4": {
+      "parent": "rotor",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "prism",
+          "material": "lens",
+          "at": [0, 0, -0.34],
+          "count": 6,
+          "only": 4,
+          "phase": 90,
+          "ring": 0.048,
+          "radius": 0.015,
+          "length": 0.3,
+          "tip": 0.04,
+          "tail_tip": 0.012
+        }
+      ]
+    },
+    "lens_5": {
+      "parent": "rotor",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "prism",
+          "material": "lens",
+          "at": [0, 0, -0.34],
+          "count": 6,
+          "only": 5,
+          "phase": 90,
+          "ring": 0.048,
+          "radius": 0.015,
+          "length": 0.3,
+          "tip": 0.04,
+          "tail_tip": 0.012
+        }
+      ]
+    }
+  },
+  "markers": {"muzzle": [0, 0, -0.55]},
+  "checks": [
+    {"name": "length (0.75-0.9 m)", "type": "size", "axis": "z", "range": [0.75, 0.9]},
+    {"name": "within the view-model budget", "type": "tris", "max": 12000}
+  ],
+  "kind": "prop",
+  "name": "bastion",
+  "root": "frame"
+}

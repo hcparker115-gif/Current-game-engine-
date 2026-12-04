@@ -1,0 +1,380 @@
+{
+  "about": "Javelin beam emitter. frame (receiver, crest plate, grip, stock), prongs (twin emitter prongs), crystal (floating diamond focus crystal), pod (underside power pod) with charge (its strip; pivot at the rear end so it drains by scaling), panel_top (removable cosmetic panel), trigger. Markers: socket (the beam socket between the prong tips) and collar (where the hard-light collar forms).",
+  "offset": [0, 0.0, 0.07],
+  "bevel": 0.0012,
+  "materials": {
+    "navy": {"color": "#222b3f", "metal": 0.35, "rough": 0.4},
+    "navy_dark": {"color": "#161c2b", "metal": 0.3, "rough": 0.5},
+    "silver": {"color": "#c4c8cf", "metal": 0.55, "rough": 0.32},
+    "grip": {"color": "#121214", "metal": 0.0, "rough": 0.85},
+    "glow": {"color": "#38dcff", "glow": 4.0},
+    "crystal": {"color": "#7fe8ff", "glow": 3.5, "rough": 0.05},
+    "cell": {"color": "#38dcff", "glow": 3.0}
+  },
+  "nodes": {
+    "frame": {
+      "parts": [
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.062,
+          "points": [[-0.14, -0.02], [0.2, -0.02], [0.22, 0.0], [0.22, 0.075], [0.16, 0.092], [-0.1, 0.092], [-0.14, 0.065]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.054,
+          "points": [[-0.12, 0.085], [0.06, 0.085], [0.08, 0.1], [-0.1, 0.1]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.066,
+          "points": [[0.14, -0.022], [0.22, -0.022], [0.22, 0.078], [0.14, 0.078]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0315,
+          "points": [[-0.0057, 0.035], [0.0116, 0.0697], [0.0484, 0.0697], [0.0657, 0.035], [0.0484, 0.0003], [0.0116, 0.0003]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0315,
+          "points": [[-0.0057, 0.035], [0.0116, 0.0697], [0.0484, 0.0697], [0.0657, 0.035], [0.0484, 0.0003], [0.0116, 0.0003]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.002,
+          "x": 0.032100000000000004,
+          "points": [[-0.0026, 0.035], [0.0132, 0.0665], [0.0468, 0.0665], [0.0625, 0.035], [0.0468, 0.0035], [0.0132, 0.0035]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.002,
+          "x": -0.032100000000000004,
+          "points": [[-0.0026, 0.035], [0.0132, 0.0665], [0.0468, 0.0665], [0.0625, 0.035], [0.0468, 0.0035], [0.0132, 0.0035]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0333,
+          "points": [[0.0282, 0.0725], [0.0318, 0.0725], [0.0318, 0.0075], [0.03, -0.005], [0.0282, 0.0075]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0333,
+          "points": [[0.0282, 0.0725], [0.0318, 0.0725], [0.0318, 0.0075], [0.03, -0.005], [0.0282, 0.0075]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0333,
+          "points": [[0.02, 0.06], [0.04, 0.06], [0.04, 0.057], [0.02, 0.057]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0333,
+          "points": [[0.02, 0.06], [0.04, 0.06], [0.04, 0.057], [0.02, 0.057]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0333,
+          "points": [[0.027, 0.076], [0.033, 0.076], [0.033, 0.073], [0.027, 0.073]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0333,
+          "points": [[0.027, 0.076], [0.033, 0.076], [0.033, 0.073], [0.027, 0.073]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": 0.0339,
+          "points": [
+            [0.0563, 0.0357], [0.0447, 0.0393], [0.0363, 0.0456], [0.0331, 0.0588], [0.0279, 0.0661], [0.0226, 0.0514],
+            [0.0142, 0.0441], [0.0069, 0.0336], [0.0142, 0.0304], [0.0058, 0.022], [0.0153, 0.0204], [0.01, 0.0105],
+            [0.0226, 0.0152], [0.0247, 0.0052], [0.03, 0.0168], [0.0374, 0.0241], [0.052, 0.0272], [0.0405, 0.0314],
+            [0.0552, 0.032]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.002,
+          "x": -0.0339,
+          "points": [
+            [0.0563, 0.0357], [0.0447, 0.0393], [0.0363, 0.0456], [0.0331, 0.0588], [0.0279, 0.0661], [0.0226, 0.0514],
+            [0.0142, 0.0441], [0.0069, 0.0336], [0.0142, 0.0304], [0.0058, 0.022], [0.0153, 0.0204], [0.01, 0.0105],
+            [0.0226, 0.0152], [0.0247, 0.0052], [0.03, 0.0168], [0.0374, 0.0241], [0.052, 0.0272], [0.0405, 0.0314],
+            [0.0552, 0.032]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "glow",
+          "thickness": 0.002,
+          "x": 0.0315,
+          "points": [[-0.1, 0.075], [0.0, 0.075], [0.0, 0.079], [-0.1, 0.079]]
+        },
+        {
+          "type": "profile",
+          "material": "glow",
+          "thickness": 0.002,
+          "x": -0.0315,
+          "points": [[-0.1, 0.075], [0.0, 0.075], [0.0, 0.079], [-0.1, 0.079]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.002,
+          "x": 0.0315,
+          "points": [[0.1, 0.0], [0.106, 0.0], [0.112, 0.02], [0.106, 0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.002,
+          "x": -0.0315,
+          "points": [[0.1, 0.0], [0.106, 0.0], [0.112, 0.02], [0.106, 0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.002,
+          "x": 0.0315,
+          "points": [[0.112, 0.0], [0.118, 0.0], [0.124, 0.02], [0.118, 0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.002,
+          "x": -0.0315,
+          "points": [[0.112, 0.0], [0.118, 0.0], [0.124, 0.02], [0.118, 0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.002,
+          "x": 0.0315,
+          "points": [[0.124, 0.0], [0.13, 0.0], [0.136, 0.02], [0.13, 0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.002,
+          "x": -0.0315,
+          "points": [[0.124, 0.0], [0.13, 0.0], [0.136, 0.02], [0.13, 0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "grip",
+          "thickness": 0.034,
+          "points": [[0.0, -0.02], [-0.02, -0.075], [-0.035, -0.135], [-0.08, -0.14], [-0.07, -0.08], [-0.055, -0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.03,
+          "points": [[-0.055, -0.02], [-0.07, -0.08], [-0.08, -0.14], [-0.088, -0.14], [-0.078, -0.08], [-0.064, -0.02]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.036,
+          "points": [[-0.032, -0.13], [-0.085, -0.135], [-0.088, -0.152], [-0.03, -0.148]]
+        },
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.008,
+          "thickness": 0.014,
+          "points": [[0.005, -0.02], [0.02, -0.058], [0.07, -0.058], [0.09, -0.04]],
+          "x": 0.0
+        },
+        {
+          "type": "strip",
+          "material": "navy",
+          "width": 0.026,
+          "thickness": 0.03,
+          "points": [[-0.13, 0.05], [-0.25, 0.045], [-0.33, 0.045]],
+          "x": 0.0
+        },
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.018,
+          "thickness": 0.024,
+          "points": [[-0.07, -0.1], [-0.2, -0.07], [-0.33, -0.07]],
+          "x": 0.0
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.044,
+          "points": [[-0.32, 0.07], [-0.35, 0.07], [-0.36, 0.05], [-0.36, -0.085], [-0.34, -0.1], [-0.32, -0.09]]
+        },
+        {
+          "type": "profile",
+          "material": "grip",
+          "thickness": 0.046,
+          "points": [[-0.36, 0.065], [-0.39, 0.06], [-0.39, -0.09], [-0.36, -0.095]]
+        },
+        {"type": "box", "material": "glow", "at": [0, 0.035, -0.31], "size": [0.003, 0.003, 0.18]},
+        {"type": "box", "material": "glow", "at": [0, 0.035, -0.47], "size": [0.002, 0.07, 0.002]}
+      ]
+    },
+    "prongs": {
+      "parts": [
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.044,
+          "points": [[0.2, 0.092], [0.5, 0.092], [0.64, 0.078], [0.64, 0.062], [0.52, 0.062], [0.3, 0.056], [0.2, 0.058]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.05,
+          "points": [[0.4, 0.092], [0.5, 0.092], [0.645, 0.078], [0.645, 0.062], [0.52, 0.062], [0.4, 0.059]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.044,
+          "points": [
+            [0.2, 0.012000000000000004], [0.3, 0.014000000000000005], [0.52, 0.008000000000000007],
+            [0.64, 0.008000000000000007], [0.64, -0.007999999999999993], [0.5, -0.021999999999999992],
+            [0.2, -0.021999999999999992]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.05,
+          "points": [
+            [0.4, 0.01100000000000001], [0.52, 0.008000000000000007], [0.645, 0.008000000000000007],
+            [0.645, -0.007999999999999993], [0.5, -0.021999999999999992], [0.4, -0.021999999999999992]
+          ]
+        },
+        {"type": "box", "material": "glow", "at": [0.0, 0.056, -0.4], "size": [0.03, 0.002, 0.16]},
+        {"type": "box", "material": "glow", "at": [0.0, 0.014, -0.4], "size": [0.03, 0.002, 0.16]}
+      ]
+    },
+    "crystal": {
+      "pivot": [0, 0.035, -0.47],
+      "parts": [
+        {
+          "type": "crystal",
+          "material": "crystal",
+          "at": [0, 0.035, -0.47],
+          "length": 0.14,
+          "radius": 0.028,
+          "wide": 0.45,
+          "tail": 1.0
+        }
+      ]
+    },
+    "pod": {
+      "pivot": [0, -0.05, -0.19],
+      "parts": [
+        {
+          "type": "cylinder",
+          "material": "navy",
+          "at": [0, -0.05, -0.19],
+          "radius": 0.034,
+          "length": 0.22,
+          "sides": 8,
+          "axis": "z",
+          "spin": 22.5
+        },
+        {
+          "type": "cylinder",
+          "material": "silver",
+          "at": [0, -0.05, -0.075],
+          "radius": 0.036,
+          "length": 0.02,
+          "sides": 8,
+          "axis": "z",
+          "spin": 22.5
+        },
+        {
+          "type": "cylinder",
+          "material": "silver",
+          "at": [0, -0.05, -0.305],
+          "radius": 0.036,
+          "length": 0.02,
+          "sides": 8,
+          "axis": "z",
+          "spin": 22.5
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.003,
+          "x": 0.033,
+          "points": [[0.12, -0.065], [0.135, -0.075], [0.15, -0.075], [0.135, -0.065]]
+        },
+        {
+          "type": "profile",
+          "material": "navy_dark",
+          "thickness": 0.003,
+          "x": -0.033,
+          "points": [[0.12, -0.065], [0.135, -0.075], [0.15, -0.075], [0.135, -0.065]]
+        }
+      ]
+    },
+    "charge": {
+      "parent": "pod",
+      "pivot": [-0.0345, -0.05, -0.11],
+      "parts": [{"type": "box", "material": "cell", "at": [-0.0345, -0.05, -0.19], "size": [0.004, 0.008, 0.16]}]
+    },
+    "panel_top": {
+      "parts": [
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.064,
+          "points": [[-0.06, 0.092], [0.12, 0.092], [0.15, 0.104], [-0.04, 0.104]]
+        }
+      ]
+    },
+    "trigger": {
+      "pivot": [0, -0.02, -0.045],
+      "parts": [
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.007,
+          "thickness": 0.008,
+          "points": [[0.045, -0.02], [0.051, -0.038], [0.045, -0.052], [0.037, -0.056]],
+          "x": 0.0
+        }
+      ]
+    }
+  },
+  "markers": {"muzzle": [0, 0.035, -0.64], "socket": [0, 0.035, -0.64], "collar": [0, 0.035, -0.69]},
+  "checks": [
+    {"name": "length (0.95-1.1 m)", "type": "size", "axis": "z", "range": [0.95, 1.1]},
+    {"name": "within the view-model budget", "type": "tris", "max": 10000}
+  ],
+  "kind": "prop",
+  "name": "javelin",
+  "root": "frame"
+}

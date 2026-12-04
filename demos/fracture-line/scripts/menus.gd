@@ -230,7 +230,7 @@ func _howto() -> void:
 	text.custom_minimum_size.x = 700
 	text.text = """Each fracture pours out the Hive in waves. Survive every wave to seal it and open the next arena.
 
-Kills earn glass. Between waves the armoury opens: buy the next gun on the ladder (revolver → breacher → Storm SMG → line rifle → Beacon lance → Chorus minigun), upgrade guns up to Mk IV, or buy gear.
+Kills earn glass. Between waves the armoury opens: buy the next gun on the ladder (revolver → Breacher → Swift SMG → Longwatch rifle → Javelin beam → Bastion minigun), upgrade guns up to Mk IV, or buy gear.
 
 %s %s %s %s move  ·  %s sprint  ·  %s jump
 %s fire  ·  %s aim  ·  %s reload  ·  %s hard-light pulse (knocks back everything close)
@@ -386,6 +386,9 @@ func _weapon_row(w: Dictionary) -> Control:
 	var res := "∞" if int(s.reserve) < 0 else str(s.reserve)
 	var line := "%s%d dmg  ·  %.1f/s  ·  %d + %s rounds  ·  reload %.1fs%s" % [pellets, roundi(float(s.dmg)), float(s.rate),
 		int(s.mag), res, float(s.reload), "  ·  pierces" if s.get("pierce", false) else ""]
+	if s.get("beam", false):   # a held beam: show it per second, and the mag as seconds of beam
+		line = "%d dmg/s beam  ·  %.1fs of charge + %s  ·  reload %.1fs  ·  pierces" % [roundi(float(s.dmg) * float(s.rate)),
+			float(s.mag) / float(s.rate), "∞" if int(s.reserve) < 0 else "%.0fs" % (float(s.reserve) / float(s.rate)), float(s.reload)]
 	v.add_child(Style.label(line, 13, Style.CYAN if owned else Color(Style.DIM, 0.7)))
 	var d := Style.label(w.desc, 13, Style.DIM)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -631,6 +634,7 @@ func _video_tab() -> Control:
 	_row(v, "Anti-aliasing", _options("video", "aa", Settings.AA_MODES.keys(), Settings.AA_MODES.values()))
 	_row(v, "Shadows", _options("video", "shadows", Settings.SHADOW_MODES.keys(), Settings.SHADOW_MODES.values()))
 	_row(v, "Enemy models", _options("video", "enemy_models", Settings.ENEMY_MODELS.keys(), Settings.ENEMY_MODELS.values()))
+	_row(v, "Gun models", _options("video", "gun_models", Settings.GUN_MODELS.keys(), Settings.GUN_MODELS.values()))
 	_row(v, "Brightness", _slider("video", "brightness", 60, 160, 5))
 	_row(v, "Field of view", _slider("video", "fov", 60, 110, 1, "%d°"))
 	_row(v, "Show FPS counter", _check("video", "show_fps"))

@@ -6,26 +6,29 @@ extends RefCounted
 const SAVE_VERSION := 1
 
 ## The gear ladder. Each weapon must be bought in order: owning one unlocks the next.
-## dmg is per bullet (per pellet for the Breacher); rate is shots per second.
+## dmg is per bullet (per pellet for the Breacher, per beam tick for the Javelin); rate is shots
+## (or beam ticks) per second. fan: pellets spread sideways in a flat fan. beam: hold to keep a
+## piercing beam on after `charge` seconds; each tick costs one unit of charge from the mag.
 const WEAPONS := [
 	{"id": "revolver", "name": "Service revolver", "cost": 0, "dmg": 42.0, "rate": 2.6, "mag": 6, "reserve": -1,
 		"reload": 1.5, "spread": 0.25, "auto": false, "pellets": 1, "head": 2.5, "kick": 3.2,
 		"desc": "Six rounds and a Sentinel's patience. Every cadet starts here."},
 	{"id": "breacher", "name": "Breacher shotgun", "cost": 700, "dmg": 15.0, "rate": 1.3, "mag": 6, "reserve": 36,
-		"reload": 0.45, "per_shell": true, "spread": 5.5, "auto": false, "pellets": 9, "head": 1.5, "kick": 5.0,
-		"desc": "Blue Guard door-kicker. Nine pellets; point-blank it stops anything."},
-	{"id": "storm", "name": "Storm SMG", "cost": 1600, "dmg": 15.0, "rate": 13.0, "mag": 36, "reserve": 288,
+		"reload": 2.0, "spread": 5.5, "fan": true, "auto": false, "pellets": 9, "head": 1.5, "kick": 5.0,
+		"desc": "Blue Guard door-kicker. Each charge throws a wide fan of nine hard-light pulses; swap the cassette when it runs dry."},
+	{"id": "storm", "name": "Swift SMG", "cost": 1600, "dmg": 15.0, "rate": 13.0, "mag": 36, "reserve": 288,
 		"reload": 1.7, "spread": 2.0, "auto": true, "pellets": 1, "head": 1.8, "kick": 0.8,
-		"desc": "Storm company issue. Sprays, but it never stops."},
-	{"id": "rifle", "name": "Line rifle", "cost": 3200, "dmg": 30.0, "rate": 8.5, "mag": 30, "reserve": 240,
+		"desc": "Storm company issue. A rapid-pulse projector: sprays, but it never stops."},
+	{"id": "rifle", "name": "Longwatch line rifle", "cost": 3200, "dmg": 30.0, "rate": 8.5, "mag": 30, "reserve": 240,
 		"reload": 2.0, "spread": 0.8, "auto": true, "pellets": 1, "head": 2.2, "kick": 1.1,
 		"desc": "The backbone of a Sentinel line. Accurate at any range."},
-	{"id": "lance", "name": "Beacon lance", "cost": 5000, "dmg": 140.0, "rate": 1.5, "mag": 8, "reserve": 48,
-		"reload": 2.2, "spread": 0.0, "auto": false, "pellets": 1, "head": 1.5, "kick": 4.0, "pierce": true,
-		"desc": "A hard-light beam that goes through everything in a line."},
-	{"id": "minigun", "name": "Chorus minigun", "cost": 9000, "dmg": 22.0, "rate": 24.0, "mag": 300, "reserve": 600,
+	{"id": "lance", "name": "Javelin beam emitter", "cost": 5000, "dmg": 21.0, "rate": 10.0, "mag": 60, "reserve": 320,
+		"reload": 2.2, "spread": 0.0, "auto": true, "pellets": 1, "head": 1.5, "kick": 0.4, "pierce": true,
+		"beam": true, "charge": 0.3,
+		"desc": "Hold to keep a hard-light beam on. It goes through everything in a line until the pod runs dry."},
+	{"id": "minigun", "name": "Bastion minigun", "cost": 9000, "dmg": 22.0, "rate": 24.0, "mag": 300, "reserve": 600,
 		"reload": 4.0, "spread": 2.6, "auto": true, "pellets": 1, "head": 1.6, "kick": 0.5, "spin": 0.65, "slow": 0.7,
-		"desc": "Six barrels singing at once. Spins up, slows you down, and ends arguments."},
+		"desc": "Six lenses singing at once. Spins up, slows you down, and ends arguments."},
 ]
 const MAX_TIER := 3   # Mk II, III, IV
 

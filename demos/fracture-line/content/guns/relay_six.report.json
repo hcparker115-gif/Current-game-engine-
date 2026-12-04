@@ -1,0 +1,58 @@
+{
+ "name": "relay_six",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "length fits the old revolver's slot (0.30-0.42 m)",
+   "measured": 0.412,
+   "range": [
+    0.3,
+    0.42
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the view-model budget",
+   "measured": 7044,
+   "max": 8000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 7044,
+ "nodes": [
+  "frame",
+  "cylinder",
+  "hammer",
+  "trigger",
+  "cell_0",
+  "cell_1",
+  "cell_2",
+  "cell_3",
+  "cell_4",
+  "cell_5"
+ ],
+ "markers": [
+  "muzzle",
+  "ring"
+ ],
+ "size": [
+  0.085,
+  0.279,
+  0.412
+ ],
+ "materials": [
+  "navy",
+  "silver",
+  "grip",
+  "glow",
+  "cell",
+  "crystal"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.6,
+ "glb_bytes": 182352
+}

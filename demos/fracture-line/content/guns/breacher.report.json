@@ -1,0 +1,61 @@
+{
+ "name": "breacher",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "length (0.85-1.05 m)",
+   "measured": 1.008,
+   "range": [
+    0.85,
+    1.05
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the view-model budget",
+   "measured": 8428,
+   "max": 12000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 8428,
+ "nodes": [
+  "frame",
+  "brace",
+  "lens",
+  "cassette",
+  "trigger",
+  "ind_0",
+  "ind_1",
+  "ind_2",
+  "ind_3",
+  "ind_4",
+  "ind_5"
+ ],
+ "markers": [
+  "muzzle",
+  "cassette_out"
+ ],
+ "size": [
+  0.086,
+  0.323,
+  1.008
+ ],
+ "materials": [
+  "navy",
+  "navy_dark",
+  "silver",
+  "grip",
+  "glow",
+  "lens",
+  "cell",
+  "crystal"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.9,
+ "glb_bytes": 288452
+}

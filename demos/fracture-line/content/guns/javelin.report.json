@@ -1,0 +1,57 @@
+{
+ "name": "javelin",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "length (0.95-1.1 m)",
+   "measured": 1.035,
+   "range": [
+    0.95,
+    1.1
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the view-model budget",
+   "measured": 6768,
+   "max": 10000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 6768,
+ "nodes": [
+  "frame",
+  "prongs",
+  "crystal",
+  "pod",
+  "charge",
+  "panel_top",
+  "trigger"
+ ],
+ "markers": [
+  "muzzle",
+  "socket",
+  "collar"
+ ],
+ "size": [
+  0.071,
+  0.256,
+  1.035
+ ],
+ "materials": [
+  "navy",
+  "navy_dark",
+  "silver",
+  "grip",
+  "glow",
+  "crystal",
+  "cell"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.6,
+ "glb_bytes": 232972
+}

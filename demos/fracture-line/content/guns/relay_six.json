@@ -1,0 +1,403 @@
+{
+  "name": "relay_six",
+  "kind": "prop",
+  "about": "Relay Six hard-light revolver (Fracture Line service revolver). Prop space: +X right, +Y up, muzzle toward -Z; the drum's centre is the origin before the offset. Six cells, one per node, so the game can light each on its own: cell_0 starts on the left-hand side (the side the player sees in hand), feeding the focus crystal.",
+  "offset": [0, 0.02, -0.04],
+  "bevel": 0.0011,
+  "root": "frame",
+  "materials": {
+    "navy": {"color": "#222b3f", "metal": 0.35, "rough": 0.4},
+    "silver": {"color": "#c4c8cf", "metal": 0.55, "rough": 0.32},
+    "grip": {"color": "#121214", "metal": 0.0, "rough": 0.85},
+    "glow": {"color": "#38dcff", "glow": 4.0},
+    "cell": {"color": "#38dcff", "glow": 3.0},
+    "crystal": {"color": "#7fe8ff", "glow": 3.5, "rough": 0.05}
+  },
+  "nodes": {
+    "frame": {
+      "parts": [
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.034,
+          "points": [[-0.085, 0.042], [0.06, 0.042], [0.06, 0.06], [-0.07, 0.062], [-0.085, 0.055]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.034,
+          "points": [[-0.055, -0.036], [0.06, -0.036], [0.06, -0.05], [0.02, -0.053], [-0.055, -0.05]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.038,
+          "points": [[-0.085, -0.05], [-0.045, -0.05], [-0.045, 0.045], [-0.085, 0.045]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.04,
+          "points": [[0.045, -0.052], [0.066, -0.052], [0.066, 0.062], [0.045, 0.062]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.04,
+          "points": [[0.06, 0.062], [0.19, 0.062], [0.275, 0.05], [0.275, 0.036], [0.2, 0.03], [0.13, 0.022], [0.06, 0.018]]
+        },
+        {
+          "type": "profile",
+          "material": "navy",
+          "thickness": 0.04,
+          "points": [[0.06, -0.018], [0.13, -0.022], [0.2, -0.03], [0.275, -0.036], [0.275, -0.05], [0.19, -0.062], [0.06, -0.062]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.045,
+          "points": [[0.16, 0.0645], [0.282, 0.0515], [0.282, 0.0335], [0.205, 0.0275], [0.16, 0.04]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.045,
+          "points": [[0.16, -0.04], [0.205, -0.0275], [0.282, -0.0335], [0.282, -0.0515], [0.16, -0.0645]]
+        },
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.006,
+          "thickness": 0.03,
+          "points": [[-0.08, 0.063], [0.06, 0.063], [0.17, 0.065]]
+        },
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.006,
+          "thickness": 0.03,
+          "points": [[-0.055, -0.051], [0.06, -0.051], [0.17, -0.06]]
+        },
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.008,
+          "thickness": 0.012,
+          "points": [[0.035, -0.05], [0.04, -0.075], [0.01, -0.093], [-0.03, -0.087], [-0.047, -0.056]]
+        },
+        {
+          "type": "profile",
+          "material": "grip",
+          "thickness": 0.04,
+          "points": [
+            [-0.055, -0.048], [-0.02, -0.05], [-0.038, -0.1], [-0.062, -0.162], [-0.09, -0.176], [-0.124, -0.166],
+            [-0.112, -0.12], [-0.09, -0.045]
+          ]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.043,
+          "points": [[-0.06, -0.17], [-0.09, -0.19], [-0.13, -0.178], [-0.126, -0.162], [-0.09, -0.174], [-0.063, -0.158]]
+        },
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.04,
+          "points": [[-0.088, 0.06], [-0.072, 0.064], [-0.072, -0.04], [-0.088, -0.046]]
+        },
+        {"type": "cylinder", "material": "navy", "at": [0, 0, -0.1], "radius": 0.016, "length": 0.07, "sides": 10},
+        {"type": "cylinder", "material": "glow", "at": [0, 0, -0.137], "radius": 0.019, "length": 0.004, "sides": 16},
+        {
+          "type": "crystal",
+          "material": "crystal",
+          "at": [0, 0, -0.215],
+          "length": 0.085,
+          "radius": 0.02,
+          "wide": 0.55,
+          "tail": 1.0
+        },
+        {"type": "box", "material": "glow", "at": [0.0205, 0.045, -0.13], "size": [0.003, 0.006, 0.055]},
+        {"type": "box", "material": "glow", "at": [0.0205, -0.045, -0.13], "size": [0.003, 0.006, 0.055]},
+        {"type": "box", "material": "glow", "at": [0.0205, 0.0, -0.056], "size": [0.003, 0.034, 0.005]},
+        {"type": "box", "material": "glow", "at": [0.021525000000000002, -0.172, 0.108], "size": [0.003, 0.005, 0.028]},
+        {"type": "box", "material": "glow", "at": [-0.0205, 0.045, -0.13], "size": [0.003, 0.006, 0.055]},
+        {"type": "box", "material": "glow", "at": [-0.0205, -0.045, -0.13], "size": [0.003, 0.006, 0.055]},
+        {"type": "box", "material": "glow", "at": [-0.0205, 0.0, -0.056], "size": [0.003, 0.034, 0.005]},
+        {"type": "box", "material": "glow", "at": [-0.021525000000000002, -0.172, 0.108], "size": [0.003, 0.005, 0.028]},
+        {"type": "box", "material": "glow", "at": [0, 0.0645, -0.02], "size": [0.012, 0.003, 0.03]}
+      ]
+    },
+    "cylinder": {
+      "pivot": [0, 0, 0],
+      "parts": [
+        {"type": "cylinder", "material": "navy", "at": [0, 0, 0], "radius": 0.04, "length": 0.084, "sides": 12},
+        {"type": "cylinder", "material": "silver", "at": [0, 0, -0.038], "radius": 0.0425, "length": 0.008, "sides": 12},
+        {"type": "cylinder", "material": "silver", "at": [0, 0, 0.038], "radius": 0.0425, "length": 0.008, "sides": 12},
+        {"type": "cylinder", "material": "navy", "at": [0, 0, 0], "radius": 0.0085, "length": 0.09, "sides": 6}
+      ]
+    },
+    "hammer": {
+      "pivot": [0, 0.052, 0.085],
+      "parts": [
+        {
+          "type": "profile",
+          "material": "silver",
+          "thickness": 0.012,
+          "points": [[-0.08, 0.055], [-0.075, 0.072], [-0.099, 0.09], [-0.106, 0.084], [-0.091, 0.066], [-0.091, 0.05]]
+        }
+      ]
+    },
+    "trigger": {
+      "pivot": [0, -0.05, 0.0],
+      "parts": [
+        {
+          "type": "strip",
+          "material": "silver",
+          "width": 0.007,
+          "thickness": 0.008,
+          "points": [[0.0, -0.05], [0.008, -0.066], [0.0, -0.081], [-0.009, -0.085]]
+        }
+      ]
+    },
+    "cell_0": {
+      "parent": "cylinder",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, -0.0425],
+          "count": 6,
+          "only": 0,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006
+        },
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, 0.0425],
+          "count": 6,
+          "only": 0,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006,
+          "face": "back"
+        },
+        {
+          "type": "ring_boxes",
+          "material": "cell",
+          "at": [0, 0, 0],
+          "count": 6,
+          "only": 0,
+          "phase": 180,
+          "radius": 0.0402,
+          "size": [0.016, 0.004, 0.052]
+        }
+      ]
+    },
+    "cell_1": {
+      "parent": "cylinder",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, -0.0425],
+          "count": 6,
+          "only": 1,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006
+        },
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, 0.0425],
+          "count": 6,
+          "only": 1,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006,
+          "face": "back"
+        },
+        {
+          "type": "ring_boxes",
+          "material": "cell",
+          "at": [0, 0, 0],
+          "count": 6,
+          "only": 1,
+          "phase": 180,
+          "radius": 0.0402,
+          "size": [0.016, 0.004, 0.052]
+        }
+      ]
+    },
+    "cell_2": {
+      "parent": "cylinder",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, -0.0425],
+          "count": 6,
+          "only": 2,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006
+        },
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, 0.0425],
+          "count": 6,
+          "only": 2,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006,
+          "face": "back"
+        },
+        {
+          "type": "ring_boxes",
+          "material": "cell",
+          "at": [0, 0, 0],
+          "count": 6,
+          "only": 2,
+          "phase": 180,
+          "radius": 0.0402,
+          "size": [0.016, 0.004, 0.052]
+        }
+      ]
+    },
+    "cell_3": {
+      "parent": "cylinder",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, -0.0425],
+          "count": 6,
+          "only": 3,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006
+        },
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, 0.0425],
+          "count": 6,
+          "only": 3,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006,
+          "face": "back"
+        },
+        {
+          "type": "ring_boxes",
+          "material": "cell",
+          "at": [0, 0, 0],
+          "count": 6,
+          "only": 3,
+          "phase": 180,
+          "radius": 0.0402,
+          "size": [0.016, 0.004, 0.052]
+        }
+      ]
+    },
+    "cell_4": {
+      "parent": "cylinder",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, -0.0425],
+          "count": 6,
+          "only": 4,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006
+        },
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, 0.0425],
+          "count": 6,
+          "only": 4,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006,
+          "face": "back"
+        },
+        {
+          "type": "ring_boxes",
+          "material": "cell",
+          "at": [0, 0, 0],
+          "count": 6,
+          "only": 4,
+          "phase": 180,
+          "radius": 0.0402,
+          "size": [0.016, 0.004, 0.052]
+        }
+      ]
+    },
+    "cell_5": {
+      "parent": "cylinder",
+      "pivot": [0, 0, 0],
+      "parts": [
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, -0.0425],
+          "count": 6,
+          "only": 5,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006
+        },
+        {
+          "type": "hex_cells",
+          "material": "cell",
+          "at": [0, 0, 0.0425],
+          "count": 6,
+          "only": 5,
+          "phase": 180,
+          "radius": 0.022,
+          "cell": 0.0105,
+          "depth": 0.006,
+          "face": "back"
+        },
+        {
+          "type": "ring_boxes",
+          "material": "cell",
+          "at": [0, 0, 0],
+          "count": 6,
+          "only": 5,
+          "phase": 180,
+          "radius": 0.0402,
+          "size": [0.016, 0.004, 0.052]
+        }
+      ]
+    }
+  },
+  "markers": {"muzzle": [0, 0, -0.3], "ring": [0, 0, -0.235]},
+  "checks": [
+    {"name": "length fits the old revolver's slot (0.30-0.42 m)", "type": "size", "axis": "z", "range": [0.3, 0.42]},
+    {"name": "within the view-model budget", "type": "tris", "max": 8000}
+  ]
+}

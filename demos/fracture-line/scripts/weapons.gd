@@ -3,6 +3,17 @@
 extends Node3D
 
 const Campaign := preload("res://scripts/campaign.gd")
+## The forged models (content/guns), by weapon id. Settings → Video → Gun models picks these or the
+## classic built-in ones; the stats are the same either way.
+const FORGED := {
+	"revolver": preload("res://scripts/looks/relay_six.gd"),
+	"breacher": preload("res://scripts/looks/breacher.gd"),
+	"storm": preload("res://scripts/looks/swift.gd"),
+	"rifle": preload("res://scripts/looks/longwatch.gd"),
+	"lance": preload("res://scripts/looks/javelin.gd"),
+	"minigun": preload("res://scripts/looks/bastion.gd"),
+}
+const HARD_LIGHT := Color("38dcff")
 const CYAN := Color("6fd8ff")
 const BLUE := Color("3d8bff")
 
@@ -33,6 +44,13 @@ var _t := 0.0
 var _sway := Vector2.ZERO
 var aim := 0.0                       # 0 hip, 1 aimed
 var shots_fired := 0
+var forged := {}                     # id -> the forged model's script node, for guns that use one
+var _trigger := false
+var _charge := 0.0                   # beam guns: 0..1 of the charge-up while the trigger is held
+var beaming := false                 # a beam gun's beam is on
+var _beam_end := Vector3.ZERO
+var _hum := 0.0
+var _beam: MeshInstance3D
 
 
 func setup(c, g, a) -> void:
@@ -73,6 +91,24 @@ func setup(c, g, a) -> void:
 		t.top_level = true
 		add_child(t)
 		_tracers.append(t)
+	# a beam gun's beam: one stretched cylinder, drawn from the muzzle to whatever it last hit
+	_beam = MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.02
+	bm.bottom_radius = 0.02
+	bm.height = 1.0
+	bm.radial_segments = 8
+	_beam.mesh = bm
+	var bmat := StandardMaterial3D.new()
+	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	bmat.albedo_color = Color(0.5, 0.95, 1.0, 0.9)
+	_beam.material_override = bmat
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.top_level = true
+	_beam.visible = false
+	add_child(_beam)
 	refresh_loadout(true)
 
 
@@ -118,6 +154,8 @@ func switch_to(i: int) -> void:
 	_reload = 0.0
 	_swap = 0.3
 	spin = 0.0
+	_charge = 0.0
+	beaming = false
 	for id in models:
 		models[id].visible = id == order[cur]
 	audio.play("swap")
@@ -134,7 +172,12 @@ func start_reload() -> void:
 		return
 	_reload_len = float(s.reload) if not s.get("per_shell", false) else float(s.reload)
 	_reload = _reload_len
-	audio.play("reload" if not s.get("per_shell", false) else "shell")
+	beaming = false
+	_charge = 0.0
+	if forged.has(id):
+		forged[id].on_reload_start()      # forged guns play their own reload beats
+	else:
+		audio.play("reload" if not s.get("per_shell", false) else "shell")
 
 
 ## One frame of shooting. `trigger` is held, `pressed` is this frame's press.
@@ -175,7 +218,26 @@ func tick(dt: float, trigger: bool, pressed: bool, aiming: bool, moving: float, 
 			_spin_sound = 0.6
 			if spin < 0.95:
 				audio.play("spin", 0.8 + spin * 0.5, -6.0)
+	_trigger = trigger
 	var want: bool = trigger if s.auto else pressed
+	# a beam gun charges while the trigger is held, then keeps its beam on until let go or empty
+	if s.get("beam", false):
+		var holding: bool = trigger and _reload <= 0.0 and _swap <= 0.0 and ammo[id] > 0
+		if holding:
+			if _charge == 0.0:
+				audio.play("collar", 1.0, -4.0)
+			_charge = minf(_charge + dt / float(s.charge), 1.0)
+		else:
+			_charge = 0.0
+		var was := beaming
+		beaming = holding and _charge >= 1.0
+		if beaming and not was:
+			audio.play("lance", 1.1, -2.0)
+		_hum -= dt
+		if beaming and _hum <= 0.0:
+			_hum = 0.22
+			audio.play("beam", randf_range(0.97, 1.03), -8.0)
+		want = beaming or (trigger and ammo[id] <= 0)
 	if want and _reload <= 0.0 and _swap <= 0.0 and _cool <= 0.0 and (not s.has("spin") or spin >= 1.0):
 		if ammo[id] <= 0:
 			if pressed:
@@ -209,25 +271,42 @@ func _fire(s: Dictionary, moving: float, airborne: bool) -> void:
 	var fwd := -cam.global_basis.z
 	var sp := deg_to_rad(spread_deg(moving, airborne))
 	var muzzle: Vector3 = muzzles[id].global_position
-	for p in int(s.pellets):
+	var n := int(s.pellets)
+	for p in n:
 		var dir := fwd
-		if sp > 0.0:
+		if s.get("fan", false):
+			# a flat fan: pellets spaced across the width, a little jitter, barely any height
+			var a := (float(p) + 0.5) / float(n) * 2.0 - 1.0 + randf_range(-0.08, 0.08)
+			dir = (fwd + cam.global_basis.x * tan(sp * 1.3 * a) + cam.global_basis.y * tan(sp * randf_range(-0.15, 0.15))).normalized()
+		elif sp > 0.0:
 			var a := randf() * TAU
 			var r := sqrt(randf()) * sp
 			dir = (fwd + cam.global_basis.x * cos(a) * tan(r) + cam.global_basis.y * sin(a) * tan(r)).normalized()
 		var hit: Vector3 = game.fire_ray(origin, dir, float(s.dmg), float(s.head), s.get("pierce", false))
-		if p < 3 or randf() < 0.3:
-			_tracer(muzzle, hit, s.get("pierce", false))
+		if s.get("beam", false):
+			_beam_end = hit
+		elif p < 3 or randf() < 0.3:
+			_tracer(muzzle, hit, s.get("pierce", false), forged.has(id))
 	bloom = minf(bloom + float(s.spread) * 0.35 + 0.15, 4.0)
-	_kick = 1.0
+	_kick = 0.3 if s.get("beam", false) else 1.0
 	_flash_t = 0.05
 	_flash.global_position = muzzle
 	_flash_mesh.global_position = muzzle
-	_flash.light_color = CYAN if s.get("pierce", false) else Color("ffd9a0")
-	audio.play(id, 1.0 if id != "minigun" else randf_range(0.95, 1.08), -2.0 if id in ["storm", "minigun"] else 0.0)
+	var hard_light: bool = forged.has(id)
+	_flash.light_color = CYAN if s.get("pierce", false) or hard_light else Color("ffd9a0")
+	(_flash_mesh.material_override as StandardMaterial3D).albedo_color = Color(0.6, 0.95, 1.0) if hard_light else Color(1.0, 0.85, 0.55)
+	_flash_mesh.visible = not s.get("beam", false)
+	if hard_light:
+		forged[id].on_fire()
+	if s.get("beam", false):
+		_flash_t = 0.0                    # the beam is its own light
+	elif id == "revolver" and hard_light:
+		audio.play("relay", randf_range(0.97, 1.03))
+	else:
+		audio.play(id, 1.0 if id != "minigun" else randf_range(0.95, 1.08), -2.0 if id in ["storm", "minigun"] else 0.0)
 
 
-func _tracer(from: Vector3, to: Vector3, beam: bool) -> void:
+func _tracer(from: Vector3, to: Vector3, beam: bool, hard_light := false) -> void:
 	var t := _tracers[_tracer_i]
 	_tracer_i = (_tracer_i + 1) % _tracers.size()
 	var len := from.distance_to(to)
@@ -236,9 +315,10 @@ func _tracer(from: Vector3, to: Vector3, beam: bool) -> void:
 	t.global_position = (from + to) / 2.0
 	t.look_at(to, Vector3.UP if absf((to - from).normalized().y) < 0.99 else Vector3.RIGHT)
 	t.rotate_object_local(Vector3.RIGHT, PI / 2.0)
-	t.scale = Vector3(4.0 if beam else 1.0, len, 4.0 if beam else 1.0)
+	var w := 4.0 if beam else (0.6 if hard_light else 1.0)   # hard light draws a thin, straight trace
+	t.scale = Vector3(w, len, w)
 	var m: StandardMaterial3D = t.material_override
-	m.albedo_color = Color(0.55, 0.85, 1.0, 0.95) if beam else Color(1.0, 0.9, 0.6, 0.7)
+	m.albedo_color = Color(0.55, 0.85, 1.0, 0.95) if beam else (Color(HARD_LIGHT, 0.85) if hard_light else Color(1.0, 0.9, 0.6, 0.7))
 	t.visible = true
 	t.set_meta("age", 0.0)
 	t.set_meta("life", 0.18 if beam else 0.05)
@@ -247,8 +327,10 @@ func _tracer(from: Vector3, to: Vector3, beam: bool) -> void:
 func _animate(dt: float, moving: float) -> void:
 	_kick = move_toward(_kick, 0.0, dt * 9.0)
 	_flash_t -= dt
-	_flash.light_energy = 3.0 if _flash_t > 0.0 else 0.0
-	_flash_mesh.visible = _flash_t > 0.0
+	_flash.light_energy = 3.0 if _flash_t > 0.0 else (1.5 if beaming else 0.0)
+	if beaming:
+		_flash.global_position = muzzles[current()].global_position
+	_flash_mesh.visible = _flash_t > 0.0 and not beaming
 	if _flash_mesh.visible:
 		_flash_mesh.rotation.z = randf() * TAU
 	for t in _tracers:
@@ -269,7 +351,22 @@ func _animate(dt: float, moving: float) -> void:
 	m.position = hip.lerp(ads, aim) + bob + dip + swap_off + Vector3(0, 0, 0.06 * _kick) + Vector3(-_sway.x, _sway.y, 0) * 0.002
 	m.rotation = Vector3(0.12 * _kick + (0.6 * sin(reloading() * PI) if _reload > 0.0 else 0.0), 0, 0)
 	_sway = _sway.lerp(Vector2.ZERO, dt * 8.0)
-	if current() == "minigun":
+	_beam.visible = beaming
+	if beaming:
+		var from: Vector3 = muzzles[current()].global_position
+		var len := from.distance_to(_beam_end)
+		if len > 0.05:
+			_beam.global_position = (from + _beam_end) / 2.0
+			_beam.look_at(_beam_end, Vector3.UP if absf((_beam_end - from).normalized().y) < 0.99 else Vector3.RIGHT)
+			_beam.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+			var w := 1.0 + sin(_t * 70.0) * 0.15
+			_beam.scale = Vector3(w, len, w)
+	if forged.has(current()):
+		var s: Dictionary = stats[current()]
+		forged[current()].update(dt, {"ammo": int(ammo[current()]), "mag": int(s.mag), "rate": float(s.rate),
+			"reload": reloading() if _reload > 0.0 else -1.0, "kick": _kick, "trigger": _trigger, "spin": spin,
+			"beam": beaming, "charging": _charge})
+	elif current() == "minigun":
 		var barrels: Node3D = m.get_node("Barrels")
 		barrels.rotate_z(dt * spin * 40.0)
 
@@ -342,6 +439,12 @@ func _build_model(id: String) -> Node3D:
 	var muzzle := Node3D.new()
 	root.add_child(muzzle)
 	match id:
+		_ when str(game.settings.data.video.get("gun_models", "forged")) == "forged" and FORGED.has(id) and FORGED[id].available():
+			var g: Node3D = FORGED[id].new()
+			root.add_child(g)
+			muzzle.position = g.build(audio) + g.view
+			g.position = g.view
+			forged[id] = g
 		"revolver":
 			_tube(root, 0.022, 0.26, Vector3(0, 0.03, -0.2), steel)
 			_tube(root, 0.045, 0.08, Vector3(0, 0.02, -0.04), gun, 6)

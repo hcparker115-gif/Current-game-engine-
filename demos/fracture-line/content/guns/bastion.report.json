@@ -1,0 +1,61 @@
+{
+ "name": "bastion",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "length (0.75-0.9 m)",
+   "measured": 0.762,
+   "range": [
+    0.75,
+    0.9
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the view-model budget",
+   "measured": 10716,
+   "max": 12000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 10716,
+ "nodes": [
+  "frame",
+  "cage",
+  "rotor",
+  "pack",
+  "charge",
+  "lens_0",
+  "lens_1",
+  "lens_2",
+  "lens_3",
+  "lens_4",
+  "lens_5"
+ ],
+ "markers": [
+  "muzzle"
+ ],
+ "size": [
+  0.225,
+  0.368,
+  0.762
+ ],
+ "materials": [
+  "navy",
+  "navy_dark",
+  "silver",
+  "grip",
+  "glow",
+  "glass",
+  "lens",
+  "heat",
+  "cell"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.5,
+ "glb_bytes": 311640
+}
