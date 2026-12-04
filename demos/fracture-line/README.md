@@ -38,6 +38,15 @@ and 20% magazine size, and cuts 10% off the reload. The gear is:
 
 Enemies climb out of the fractures and find their way to you through each arena's navigation mesh.
 
+Grunts are **echo husks**, forged models built by the Current Creature Forge (`tools/forge`) from
+`content/creatures/echo_husk.json`. Each one is a dark chitin frame with purple glowing joints and a
+violet core you can see between its ribs. When one is defeated, the core goes dark first, its three
+shards drop, and the frame folds through the knees. The other enemies still use the classic
+built-in look. Settings → Video → Enemy models switches every enemy to Classic.
+
+What an enemy looks like lives in `scripts/looks/`. The rules (hitbox, head height, speed, damage,
+timing) stay in `enemy.gd` and `campaign.gd`, so changing a look never changes the fight.
+
 ## Controls (all rebindable)
 
 | Action | Default key |
@@ -57,7 +66,7 @@ Enemies climb out of the fractures and find their way to you through each arena'
 | Tab | Options |
 |---|---|
 | Audio | master, music, sound effects and interface volume sliders (0 mutes) |
-| Video | window mode, resolution, v-sync, frame rate limit, render scale (FSR on Forward+), anti-aliasing, shadows, brightness, field of view, FPS counter |
+| Video | window mode, resolution, v-sync, frame rate limit, render scale (FSR on Forward+), anti-aliasing, shadows, enemy models (Forged or Classic), brightness, field of view, FPS counter |
 | Controls | mouse and aim sensitivity, invert Y, toggle aim, key rebinding |
 | Gameplay | difficulty (Recruit, Sentinel, Veteran), head bob, screen shake, crosshair colour and size |
 
@@ -73,8 +82,10 @@ Open the folder in Godot 4.5, 4.6 or 4.7 and press Play. Alternatively, run:
 godot --path demos/fracture-line
 ```
 
-Everything is made in code at start-up: the arenas, enemies, guns and every sound and both music
-loops. There are no imported assets apart from the Inter font.
+Everything apart from the forged enemy models and the Inter font is made in code at start-up: the
+arenas, the classic enemies, the guns, every sound and both music loops. On a fresh checkout, open the
+project in the editor once, or run `godot --headless --path demos/fracture-line --import`, so Godot
+imports the `.glb` models.
 
 ## Testing
 
@@ -88,6 +99,7 @@ godot --path demos/fracture-line -- --autoplay=600 [--level=N] [--god] [--glass=
 - `--menus` screenshots every menu and settings tab first.
 - `--god` makes the bot take no damage.
 - `--glass` sets its starting glass.
+- `--looks=classic` or `--looks=forged` picks the enemy models for the run.
 
 The bot prints a line per wave and a summary at the end. It never touches the real save.
 
@@ -99,6 +111,8 @@ The bot prints a line per wave and a summary at the end. It never touches the re
 | `scripts/settings.gd` | settings, audio buses and key bindings |
 | `scripts/game.gd` | the game flow: waves, shooting, drops, spitter bolts, the pulse, autoplay |
 | `scripts/player.gd`, `scripts/weapons.gd` | the first-person controller and the guns |
-| `scripts/enemy.gd`, `scripts/level.gd` | the Hive and the four arenas |
+| `scripts/enemy.gd`, `scripts/level.gd` | Hive behaviour and the four arenas |
+| `scripts/looks/` | what each enemy looks like: `classic_look.gd`, `model_look.gd` and `registry.gd`, which maps each kind to its model |
+| `content/creatures/` | forged creature definitions, the `.glb` models and the forge reports |
 | `scripts/hud.gd`, `scripts/menus.gd`, `scripts/style.gd` | HUD, menus and theme |
 | `scripts/audio.gd` | synthesised sound and music |

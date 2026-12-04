@@ -29,7 +29,7 @@ const ACTIONS := [
 const DEFAULTS := {
 	"audio": {"master": 80.0, "music": 60.0, "sfx": 85.0, "ui": 70.0},
 	"video": {"window": "windowed", "resolution": "1280x720", "vsync": true, "max_fps": 0, "render_scale": 100.0,
-		"aa": "msaa2", "shadows": "high", "brightness": 100.0, "fov": 85.0, "show_fps": false},
+		"aa": "msaa2", "shadows": "high", "brightness": 100.0, "fov": 85.0, "show_fps": false, "enemy_models": "forged"},
 	"controls": {"sensitivity": 1.0, "aim_sensitivity": 0.6, "invert_y": false, "toggle_aim": false},
 	"gameplay": {"difficulty": "sentinel", "head_bob": true, "shake": 100.0, "crosshair": "cyan", "crosshair_size": 100.0},
 }
@@ -39,6 +39,7 @@ const RESOLUTIONS := ["1280x720", "1600x900", "1920x1080", "2560x1440"]
 const FPS_CAPS := [0, 30, 60, 120, 144, 240]
 const AA_MODES := {"off": "Off", "fxaa": "FXAA", "msaa2": "MSAA 2x", "msaa4": "MSAA 4x"}
 const SHADOW_MODES := {"off": "Off", "low": "Low", "high": "High"}
+const ENEMY_MODELS := {"forged": "Forged (where available)", "classic": "Classic"}
 const CROSSHAIRS := {"cyan": Color("6fd8ff"), "white": Color.WHITE, "green": Color("7dff8a"), "yellow": Color("ffe066"), "red": Color("ff5a6e")}
 
 var data := {}

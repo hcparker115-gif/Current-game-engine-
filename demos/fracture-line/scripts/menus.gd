@@ -630,6 +630,7 @@ func _video_tab() -> Control:
 	_row(v, "Render scale", _slider("video", "render_scale", 50, 100, 5))
 	_row(v, "Anti-aliasing", _options("video", "aa", Settings.AA_MODES.keys(), Settings.AA_MODES.values()))
 	_row(v, "Shadows", _options("video", "shadows", Settings.SHADOW_MODES.keys(), Settings.SHADOW_MODES.values()))
+	_row(v, "Enemy models", _options("video", "enemy_models", Settings.ENEMY_MODELS.keys(), Settings.ENEMY_MODELS.values()))
 	_row(v, "Brightness", _slider("video", "brightness", 60, 160, 5))
 	_row(v, "Field of view", _slider("video", "fov", 60, 110, 1, "%d°"))
 	_row(v, "Show FPS counter", _check("video", "show_fps"))

@@ -1,0 +1,405 @@
+{
+ "name": "echo_husk",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "elbow clears the ribs in the wind-up",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.55,
+   "evidence": "deterministic",
+   "measured": 0.0234,
+   "min": 0.015,
+   "passed": true,
+   "detail": "closest distance between 905 and 288 vertices"
+  },
+  {
+   "name": "both feet stay planted in the wind-up",
+   "type": "feet_planted",
+   "clip": "attack",
+   "t": 0.55,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "foot_L": 0.005,
+     "foot_R": 0.005
+    },
+    "slide": {
+     "foot_L": 0.001,
+     "foot_R": 0.001
+    }
+   },
+   "tolerance": 0.02,
+   "slide_tolerance": 0.05,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "hips carry the weight (pelvis lowered)",
+   "type": "drop",
+   "clip": "attack",
+   "t": 0.55,
+   "evidence": "deterministic",
+   "measured": 0.1862,
+   "min": 0.08,
+   "passed": true,
+   "detail": "pelvis lowered from rest"
+  },
+  {
+   "name": "core visible from the front in the wind-up",
+   "type": "visible",
+   "clip": "attack",
+   "t": 0.55,
+   "evidence": "deterministic",
+   "measured": 0.861,
+   "min": 0.5,
+   "passed": true,
+   "detail": "share of the camera-facing core points with a clear line of sight from the front"
+  },
+  {
+   "name": "core visible from the front at idle",
+   "type": "visible",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 1.0,
+   "min": 0.6,
+   "passed": true,
+   "detail": "share of the camera-facing core points with a clear line of sight from the front"
+  },
+  {
+   "name": "right forearm plates sit on the forearm (clear of the upper arm)",
+   "type": "clearance",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0.0224,
+   "min": 0.005,
+   "passed": true,
+   "detail": "closest distance between 260 and 270 vertices"
+  },
+  {
+   "name": "plates and shards are rigid",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 118948,
+  "tris": 10000
+ },
+ "tris": 14486,
+ "verts": 7621,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "pelvis",
+   "root"
+  ],
+  [
+   "spine_01",
+   "pelvis"
+  ],
+  [
+   "spine_02",
+   "spine_01"
+  ],
+  [
+   "chest",
+   "spine_02"
+  ],
+  [
+   "neck",
+   "chest"
+  ],
+  [
+   "head",
+   "neck"
+  ],
+  [
+   "jaw",
+   "head"
+  ],
+  [
+   "clavicle_L",
+   "chest"
+  ],
+  [
+   "upper_arm_L",
+   "clavicle_L"
+  ],
+  [
+   "forearm_L",
+   "upper_arm_L"
+  ],
+  [
+   "hand_L",
+   "forearm_L"
+  ],
+  [
+   "index_01_L",
+   "hand_L"
+  ],
+  [
+   "index_02_L",
+   "index_01_L"
+  ],
+  [
+   "index_03_L",
+   "index_02_L"
+  ],
+  [
+   "middle_01_L",
+   "hand_L"
+  ],
+  [
+   "middle_02_L",
+   "middle_01_L"
+  ],
+  [
+   "middle_03_L",
+   "middle_02_L"
+  ],
+  [
+   "ring_01_L",
+   "hand_L"
+  ],
+  [
+   "ring_02_L",
+   "ring_01_L"
+  ],
+  [
+   "ring_03_L",
+   "ring_02_L"
+  ],
+  [
+   "pinky_01_L",
+   "hand_L"
+  ],
+  [
+   "pinky_02_L",
+   "pinky_01_L"
+  ],
+  [
+   "pinky_03_L",
+   "pinky_02_L"
+  ],
+  [
+   "thumb_01_L",
+   "hand_L"
+  ],
+  [
+   "thumb_02_L",
+   "thumb_01_L"
+  ],
+  [
+   "clavicle_R",
+   "chest"
+  ],
+  [
+   "upper_arm_R",
+   "clavicle_R"
+  ],
+  [
+   "forearm_R",
+   "upper_arm_R"
+  ],
+  [
+   "hand_R",
+   "forearm_R"
+  ],
+  [
+   "index_01_R",
+   "hand_R"
+  ],
+  [
+   "index_02_R",
+   "index_01_R"
+  ],
+  [
+   "index_03_R",
+   "index_02_R"
+  ],
+  [
+   "middle_01_R",
+   "hand_R"
+  ],
+  [
+   "middle_02_R",
+   "middle_01_R"
+  ],
+  [
+   "middle_03_R",
+   "middle_02_R"
+  ],
+  [
+   "ring_01_R",
+   "hand_R"
+  ],
+  [
+   "ring_02_R",
+   "ring_01_R"
+  ],
+  [
+   "ring_03_R",
+   "ring_02_R"
+  ],
+  [
+   "pinky_01_R",
+   "hand_R"
+  ],
+  [
+   "pinky_02_R",
+   "pinky_01_R"
+  ],
+  [
+   "pinky_03_R",
+   "pinky_02_R"
+  ],
+  [
+   "thumb_01_R",
+   "hand_R"
+  ],
+  [
+   "thumb_02_R",
+   "thumb_01_R"
+  ],
+  [
+   "echo_core",
+   "chest"
+  ],
+  [
+   "shard_01",
+   "echo_core"
+  ],
+  [
+   "shard_02",
+   "echo_core"
+  ],
+  [
+   "shard_03",
+   "echo_core"
+  ],
+  [
+   "thigh_L",
+   "pelvis"
+  ],
+  [
+   "shin_L",
+   "thigh_L"
+  ],
+  [
+   "foot_L",
+   "shin_L"
+  ],
+  [
+   "toe_L",
+   "foot_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis"
+  ],
+  [
+   "shin_R",
+   "thigh_R"
+  ],
+  [
+   "foot_R",
+   "shin_R"
+  ],
+  [
+   "toe_R",
+   "foot_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "chitin",
+  "core",
+  "shard"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 59,
+   "length": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "frames": 25,
+   "length": 1.0,
+   "loop": true
+  },
+  "attack": {
+   "frames": 32,
+   "length": 1.3,
+   "loop": false
+  },
+  "death": {
+   "frames": 42,
+   "length": 1.7,
+   "loop": false
+  }
+ },
+ "parts": {
+  "rib_1_L": 36,
+  "rib_1_R": 36,
+  "rib_2_L": 36,
+  "rib_2_R": 36,
+  "rib_3_L": 36,
+  "rib_3_R": 36,
+  "rib_4_L": 36,
+  "rib_4_R": 36,
+  "face_plates": 65,
+  "sternum_crest": 13,
+  "crest": 78,
+  "eye": 6,
+  "jaw_plate": 30,
+  "pauldron_L": 117,
+  "pauldron_R": 143,
+  "arm_plates_L": 78,
+  "arm_plates_R": 117,
+  "forearm_plates_L": 117,
+  "forearm_plate_R": 260,
+  "hand_plate_L": 13,
+  "hand_plate_R": 13,
+  "hip_plates_L": 65,
+  "hip_plates_R": 65,
+  "groin_plate": 13,
+  "thigh_plates_L": 195,
+  "thigh_plates_R": 195,
+  "knee_plate_L": 13,
+  "knee_plate_R": 13,
+  "shin_plates_L": 169,
+  "shin_plates_R": 169,
+  "foot_plates_L": 26,
+  "foot_plates_R": 26,
+  "spine_ridge": 39,
+  "core": 12,
+  "core_crystals": 65,
+  "shard_01": 7,
+  "shard_02": 7,
+  "shard_03": 7,
+  "back_plates_L": 78,
+  "back_plates_R": 78,
+  "neck_plates": 39
+ },
+ "texture_size": 1024,
+ "hands": 2,
+ "size": [
+  0.993,
+  1.986,
+  0.721
+ ],
+ "seconds": 8.0,
+ "glb_bytes": 2678056
+}

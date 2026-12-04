@@ -85,6 +85,9 @@ func _ready() -> void:
 	Settings.setup_buses()
 	settings = Settings.new()
 	settings.load_file()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--looks="):   # autoplay comparisons: forged or classic enemy models
+			settings.data.video.enemy_models = a.substr(8)
 	audio = Audio.new()
 	audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(audio)
@@ -516,7 +519,7 @@ func _on_enemy_died(e, headshot: bool) -> void:
 		for o in enemies.duplicate():
 			o.hurt(99999.0, o.global_position, false)
 	var tw: Tween = e.create_tween()
-	tw.tween_property(e, "scale", Vector3(1.0, 0.05, 1.0), 0.35)
+	tw.tween_interval(e.defeat())
 	tw.tween_callback(e.queue_free)
 
 
@@ -859,6 +862,10 @@ func _auto_finish() -> void:
 	var c := campaign
 	print("[autoplay] done: level %d wave %d, waves cleared %d, levels won %d, deaths %d" % [level_index, wave, _auto_log.waves, _auto_log.levels_won, _auto_log.deaths])
 	print("[autoplay] glass %d, kills %d, owned %s, gear %s" % [c.glass, c.kills, c.owned, c.gear])
+	for e in enemies:
+		print("[autoplay] still alive: %s at %s, rising %.2f, hp %d" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1), e._rise, e.hp])
+	if not _queue.is_empty():
+		print("[autoplay] still queued: %s" % [_queue])
 	print("[autoplay] bought: %s" % [_auto_log.bought])
 	print("[autoplay] fps %d, screenshots %d" % [Engine.get_frames_per_second(), _auto_log.shots])
 	if _auto_shots != "":

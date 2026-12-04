@@ -1,0 +1,12 @@
+; Tiny project the forge inspector runs in. See tools/forge/README.md.
+config_version=5
+
+[application]
+config/name="forge-inspect"
+
+[display]
+window/size/viewport_width=560
+window/size/viewport_height=640
+
+[rendering]
+renderer/rendering_method="forward_plus"

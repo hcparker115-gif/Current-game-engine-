@@ -7,3 +7,7 @@ demos/*/.godot/
 /ai/addons/**/*.import
 /kit/addons/**/*.import
 /native/addons/**/*.import
+# Textures Godot extracts from forged .glb files on import (regenerated from the .glb)
+demos/*/content/creatures/*.jpg
+demos/*/content/creatures/*.jpg.import
+demos/*/screenshots/*.import

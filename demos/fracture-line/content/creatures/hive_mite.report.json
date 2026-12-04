@@ -1,0 +1,237 @@
+{
+ "name": "hive_mite",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "all six feet on the ground at rest",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "leg_f_3_L": 0.02,
+     "leg_f_3_R": 0.02,
+     "leg_m_3_L": 0.0,
+     "leg_m_3_R": 0.0,
+     "leg_b_3_L": 0.0,
+     "leg_b_3_R": 0.0
+    },
+    "slide": {
+     "leg_f_3_L": 0.0,
+     "leg_f_3_R": 0.0,
+     "leg_m_3_L": 0.0,
+     "leg_m_3_R": 0.0,
+     "leg_b_3_L": 0.0,
+     "leg_b_3_R": 0.0
+    }
+   },
+   "tolerance": 0.02,
+   "slide_tolerance": 0.03,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "front claws clear the head when raised",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.5,
+   "evidence": "deterministic",
+   "measured": 0.4754,
+   "min": 0.02,
+   "passed": true,
+   "detail": "closest distance between 14 and 52 vertices"
+  },
+  {
+   "name": "fissure visible from the front",
+   "type": "visible",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0.469,
+   "min": 0.3,
+   "passed": true,
+   "detail": "share of the camera-facing core points with a clear line of sight from the front"
+  },
+  {
+   "name": "plates and claws are rigid",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 82056,
+  "tris": 5000
+ },
+ "tris": 7122,
+ "verts": 3765,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "thorax",
+   "root"
+  ],
+  [
+   "head",
+   "thorax"
+  ],
+  [
+   "abdomen",
+   "thorax"
+  ],
+  [
+   "mantle_L",
+   "thorax"
+  ],
+  [
+   "mantle_R",
+   "thorax"
+  ],
+  [
+   "leg_f_1_L",
+   "thorax"
+  ],
+  [
+   "leg_f_2_L",
+   "leg_f_1_L"
+  ],
+  [
+   "leg_f_3_L",
+   "leg_f_2_L"
+  ],
+  [
+   "leg_f_1_R",
+   "thorax"
+  ],
+  [
+   "leg_f_2_R",
+   "leg_f_1_R"
+  ],
+  [
+   "leg_f_3_R",
+   "leg_f_2_R"
+  ],
+  [
+   "leg_m_1_L",
+   "thorax"
+  ],
+  [
+   "leg_m_2_L",
+   "leg_m_1_L"
+  ],
+  [
+   "leg_m_3_L",
+   "leg_m_2_L"
+  ],
+  [
+   "leg_m_1_R",
+   "thorax"
+  ],
+  [
+   "leg_m_2_R",
+   "leg_m_1_R"
+  ],
+  [
+   "leg_m_3_R",
+   "leg_m_2_R"
+  ],
+  [
+   "leg_b_1_L",
+   "thorax"
+  ],
+  [
+   "leg_b_2_L",
+   "leg_b_1_L"
+  ],
+  [
+   "leg_b_3_L",
+   "leg_b_2_L"
+  ],
+  [
+   "leg_b_1_R",
+   "thorax"
+  ],
+  [
+   "leg_b_2_R",
+   "leg_b_1_R"
+  ],
+  [
+   "leg_b_3_R",
+   "leg_b_2_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "chitin",
+  "core",
+  "shard"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 49,
+   "length": 2.0,
+   "loop": true
+  },
+  "walk": {
+   "frames": 20,
+   "length": 0.8,
+   "loop": true
+  },
+  "attack": {
+   "frames": 27,
+   "length": 1.1,
+   "loop": false
+  },
+  "death": {
+   "frames": 30,
+   "length": 1.2,
+   "loop": false
+  }
+ },
+ "parts": {
+  "carapace_head": 52,
+  "carapace_mantle_L": 78,
+  "carapace_mantle_R": 78,
+  "carapace_thorax": 78,
+  "carapace_abdomen": 130,
+  "fissure": 65,
+  "eye_L": 6,
+  "eye_R": 6,
+  "leg_f_plates1_L": 78,
+  "leg_f_plates1_R": 78,
+  "leg_f_plates2_L": 78,
+  "leg_f_plates2_R": 78,
+  "claw_f_L": 7,
+  "claw_f_R": 7,
+  "leg_m_plates1_L": 52,
+  "leg_m_plates1_R": 52,
+  "leg_m_plates2_L": 52,
+  "leg_m_plates2_R": 52,
+  "claw_m_L": 7,
+  "claw_m_R": 7,
+  "leg_b_plates1_L": 52,
+  "leg_b_plates1_R": 52,
+  "leg_b_plates2_L": 52,
+  "leg_b_plates2_R": 52,
+  "claw_b_L": 7,
+  "claw_b_R": 7
+ },
+ "texture_size": 1024,
+ "hands": 0,
+ "size": [
+  1.902,
+  0.823,
+  2.04
+ ],
+ "seconds": 6.9,
+ "glb_bytes": 1744436
+}

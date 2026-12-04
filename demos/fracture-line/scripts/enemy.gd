@@ -3,7 +3,7 @@
 extends CharacterBody3D
 
 const Campaign := preload("res://scripts/campaign.gd")
-const HIVE := Color("b36cff")
+const Looks := preload("res://scripts/looks/registry.gd")
 
 signal died(enemy, headshot: bool)
 signal attack_hit(enemy, dmg: float)
@@ -35,11 +35,8 @@ var _zig := 0.0
 var _charge := 0.0
 var _charge_cd := 6.0
 var _roar_cd := 12.0
-var _body: Node3D
-var _parts: Array[MeshInstance3D] = []
-var _legs: Array[Node3D] = []
-var _arms: Array[Node3D] = []
-var _flash_mat: StandardMaterial3D
+var _windup_total := 0.35
+var look: Node3D             # what it looks like (scripts/looks); nothing here depends on it
 
 
 func setup(k: String, difficulty: Dictionary, game_ref) -> void:
@@ -64,127 +61,9 @@ func setup(k: String, difficulty: Dictionary, game_ref) -> void:
 	cs.position.y = cap.height / 2.0
 	add_child(cs)
 	head_y = cap.height * 0.8   # the head sits on top of the capsule
-	_build_model(s)
-
-
-# ------------------------------------------------------------------ looks
-
-func _m(c: Color, glow := 0.0, e := Color.BLACK) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.metallic = 0.3
-	m.roughness = 0.15
-	if glow > 0.0:
-		m.emission_enabled = true
-		m.emission = e if e != Color.BLACK else c
-		m.emission_energy_multiplier = glow
-	return m
-
-
-func _mesh(mesh: Mesh, m: Material, pos: Vector3, parent: Node3D, scale_v := Vector3.ONE) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = m
-	mi.position = pos
-	mi.scale = scale_v
-	parent.add_child(mi)
-	_parts.append(mi)
-	return mi
-
-
-func _sphere(r: float) -> SphereMesh:
-	var sm := SphereMesh.new()
-	sm.radius = r
-	sm.height = r * 2.0
-	sm.radial_segments = 12
-	sm.rings = 6
-	return sm
-
-
-func _box(v: Vector3) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = v
-	return b
-
-
-func _spike(h: float, r: float) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = 0.0
-	c.bottom_radius = r
-	c.height = h
-	c.radial_segments = 4
-	return c
-
-
-func _build_model(s: float) -> void:
-	_body = Node3D.new()
-	_body.scale = Vector3(s, s, s)
-	add_child(_body)
-	var col: Color = def.color
-	var skin := _m(col, 0.5, Color("8f4dd6"))
-	var spike := _m(HIVE, 4.0)
-	var eye := _m(Color("ffb0ff"), 6.0, Color("ff7ae0"))
-	var dark := _m(col.darkened(0.4))
-	if kind == "broodling":
-		_mesh(_sphere(0.35), skin, Vector3(0, 0.3, 0), _body, Vector3(1.1, 0.7, 1.5))
-		for i in 3:
-			var sp := _mesh(_spike(0.5, 0.1), spike, Vector3(0, 0.55, -0.25 + i * 0.22), _body)
-			sp.rotation_degrees.x = -30
-		_mesh(_sphere(0.06), eye, Vector3(-0.12, 0.38, 0.48), _body)
-		_mesh(_sphere(0.06), eye, Vector3(0.12, 0.38, 0.48), _body)
-		for side in [-1, 1]:
-			for k in 3:
-				var leg := Node3D.new()
-				leg.position = Vector3(side * 0.3, 0.25, -0.2 + k * 0.22)
-				_body.add_child(leg)
-				var lm := _mesh(_box(Vector3(0.45, 0.05, 0.05)), dark, Vector3(side * 0.2, -0.1, 0), leg)
-				lm.rotation_degrees.z = side * -25
-				_legs.append(leg)
-		return
-	# upright Hive: legs, torso, arms, head
-	for side in [-1, 1]:
-		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.22, 0.85, 0)
-		_body.add_child(leg)
-		_mesh(_box(Vector3(0.2, 0.85, 0.22)), dark, Vector3(0, -0.42, 0), leg)
-		_legs.append(leg)
-	var torso := _mesh(_sphere(0.42), skin, Vector3(0, 1.2, 0), _body, Vector3(1.0, 1.15, 0.75))
-	_mesh(_sphere(0.24), skin, Vector3(0, 1.72, 0.08), _body)
-	_mesh(_sphere(0.05), eye, Vector3(-0.09, 1.76, 0.29), _body)
-	_mesh(_sphere(0.05), eye, Vector3(0.09, 1.76, 0.29), _body)
-	for i in 4:
-		var sp := _mesh(_spike(0.55, 0.09), spike, Vector3(randf_range(-0.25, 0.25), 1.45, -0.25), _body)
-		sp.rotation_degrees = Vector3(-35 - i * 8, 0, randf_range(-25, 25))
-	for side in [-1, 1]:
-		var arm := Node3D.new()
-		arm.position = Vector3(side * 0.48, 1.45, 0)
-		_body.add_child(arm)
-		_mesh(_box(Vector3(0.14, 0.8, 0.14)), dark, Vector3(0, -0.4, 0.05), arm)
-		var claw := _mesh(_spike(0.4, 0.08), spike, Vector3(0, -0.9, 0.1), arm)
-		claw.rotation_degrees.x = 180
-		_arms.append(arm)
-	match kind:
-		"runner":
-			torso.scale = Vector3(0.8, 1.1, 0.7)
-		"spitter":
-			_mesh(_sphere(0.38), _m(Color("d08cff"), 3.0), Vector3(0, 1.35, -0.42), _body, Vector3(1, 1.2, 1))
-		"bulwark":
-			var plate := _m(Color("2a1838"), 1.0, Color("5b3a7a"))
-			for k in 3:
-				var p := _mesh(_box(Vector3(0.9, 0.35, 0.12)), plate, Vector3(0, 0.95 + k * 0.32, 0.38), _body)
-				p.rotation_degrees.x = -8
-		"apex":
-			for i in 8:
-				var a := TAU * i / 8.0
-				var sp := _mesh(_spike(0.9, 0.12), spike, Vector3(sin(a) * 0.3, 1.95, cos(a) * 0.3), _body)
-				sp.rotation = Vector3(cos(a) * 0.6, 0, -sin(a) * 0.6)
-			var l := OmniLight3D.new()
-			l.light_color = HIVE
-			l.light_energy = 2.0
-			l.omni_range = 6.0
-			l.position = Vector3(0, 1.5, 0.6)
-			_body.add_child(l)
-	_flash_mat = _m(Color.WHITE, 3.0)
+	var style: String = game_ref.settings.data.video.get("enemy_models", "forged") if game_ref else "classic"
+	look = Looks.make(k, def, style)
+	add_child(look)
 
 
 # ------------------------------------------------------------------ behaviour
@@ -194,12 +73,13 @@ func _physics_process(dt: float) -> void:
 		return
 	_t += dt
 	_flash = maxf(_flash - dt, 0.0)
-	for p in _parts:
-		p.material_overlay = _flash_mat if _flash > 0.0 else null
+	look.set_flash(_flash > 0.0)
 	if _rise > 0.0:
 		# climbing out of the fracture
 		_rise -= dt
-		_body.position.y = -1.6 * clampf(_rise / 0.7, 0.0, 1.0) * def.size
+		look.set_rise(_rise / 0.7)
+		if _rise <= 0.0:
+			look.set_rise(0.0)
 		return
 	var player: Node3D = game.player
 	var to_player: Vector3 = player.global_position - global_position
@@ -221,6 +101,7 @@ func _physics_process(dt: float) -> void:
 		move = _spitter(dt, dist, to_player)
 	elif dist <= float(def.reach) and _attack_cd <= 0.0 and game.player_alive():
 		_windup = 0.35 if kind != "bulwark" else 0.55
+		_windup_total = _windup
 	elif dist > float(def.reach) * 0.8:
 		move = _steer(to_player, dist)
 	if _charge > 0.0:
@@ -247,17 +128,7 @@ func _physics_process(dt: float) -> void:
 	# face the player, animate
 	if to_player.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(to_player.x, to_player.z), minf(dt * 10.0, 1.0))
-	var stride := Vector2(velocity.x, velocity.z).length()
-	var ph := _t * (8.0 + stride * 1.2)
-	for i in _legs.size():
-		_legs[i].rotation.x = sin(ph + i * PI) * clampf(stride * 0.12, 0.0, 0.7)
-	for i in _arms.size():
-		var swing := sin(ph + i * PI + PI) * clampf(stride * 0.1, 0.0, 0.5)
-		if _windup >= 0.0:
-			swing = -2.2 + (0.35 - _windup) * 3.0
-		_arms[i].rotation.x = swing
-	if kind == "broodling":
-		_body.position.y = absf(sin(ph)) * 0.06
+	look.animate(dt, Vector2(velocity.x, velocity.z).length(), _windup, _windup_total)
 
 
 func _steer(to_player: Vector3, dist: float) -> Vector3:
@@ -331,6 +202,15 @@ func hurt(amount: float, at: Vector3, headshot: bool, knock := Vector3.ZERO) -> 
 	if hp <= 0.0:
 		alive = false
 		died.emit(self, headshot)
+
+
+## Start the defeat. The body stops blocking shots and movement at once; returns how long the
+## look needs before the node can be freed.
+func defeat() -> float:
+	collision_layer = 0
+	collision_mask = 0
+	set_physics_process(false)
+	return look.die()
 
 
 func is_headshot(at: Vector3) -> bool:

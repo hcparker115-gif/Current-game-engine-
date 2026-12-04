@@ -1,0 +1,510 @@
+{
+  "name": "hive_mite",
+  "about": "Hive mite (Fracture Line broodling). Built at unit scale; the game scales it by the broodling size. Definition space: metres, +Y up, +Z forward, _L on +X.",
+  "seed": 11,
+  "voxel": 0.012,
+  "smooth": 3,
+  "body_tris": 5000,
+  "texture_size": 1024,
+  "joints": {
+    "ground": [0, 0, 0, 0.02],
+    "ground_fwd": [0, 0, 0.25, 0.02],
+    "rear": [0, 0.4, -0.18, 0.16],
+    "mid": [0, 0.43, 0.15, 0.18],
+    "neck": [0, 0.4, 0.38, 0.13],
+    "snout": [0, 0.32, 0.68, 0.06],
+    "tail": [0, 0.36, -0.7, 0.07],
+    "mantle_root_L": [0.05, 0.6, 0.05, 0.03],
+    "mantle_tip_L": [0.3, 0.6, -0.15, 0.03],
+    "mantle_root_R": [-0.05, 0.6, 0.05, 0.03],
+    "mantle_tip_R": [-0.3, 0.6, -0.15, 0.03],
+    "hip_f_L": [0.2, 0.36, 0.38, 0.0805],
+    "knee_f_L": [0.55, 0.5, 0.62, 0.07],
+    "ankle_f_L": [0.66, 0.34, 0.95, 0.05600000000000001],
+    "tip_f_L": [0.52, 0.02, 1.12, 0.015],
+    "hip_f_R": [-0.2, 0.36, 0.38, 0.0805],
+    "knee_f_R": [-0.55, 0.5, 0.62, 0.07],
+    "ankle_f_R": [-0.66, 0.34, 0.95, 0.05600000000000001],
+    "tip_f_R": [-0.52, 0.02, 1.12, 0.015],
+    "hip_m_L": [0.24, 0.35, 0.08, 0.06325],
+    "knee_m_L": [0.64, 0.6, 0.1, 0.055],
+    "ankle_m_L": [0.88, 0.26, 0.13, 0.044000000000000004],
+    "tip_m_L": [0.94, 0.0, 0.14, 0.015],
+    "hip_m_R": [-0.24, 0.35, 0.08, 0.06325],
+    "knee_m_R": [-0.64, 0.6, 0.1, 0.055],
+    "ankle_m_R": [-0.88, 0.26, 0.13, 0.044000000000000004],
+    "tip_m_R": [-0.94, 0.0, 0.14, 0.015],
+    "hip_b_L": [0.22, 0.35, -0.24, 0.06325],
+    "knee_b_L": [0.6, 0.62, -0.44, 0.055],
+    "ankle_b_L": [0.84, 0.3, -0.74, 0.044000000000000004],
+    "tip_b_L": [0.88, 0.0, -0.86, 0.015],
+    "hip_b_R": [-0.22, 0.35, -0.24, 0.06325],
+    "knee_b_R": [-0.6, 0.62, -0.44, 0.055],
+    "ankle_b_R": [-0.84, 0.3, -0.74, 0.044000000000000004],
+    "tip_b_R": [-0.88, 0.0, -0.86, 0.015]
+  },
+  "bones": [
+    ["root", "", "ground", "ground_fwd", {"skin": false, "deform": false}],
+    ["thorax", "root", "rear", "mid"],
+    ["head", "thorax", "neck", "snout"],
+    ["abdomen", "thorax", "rear", "tail"],
+    ["mantle_L", "thorax", "mantle_root_L", "mantle_tip_L", {"skin": false}],
+    ["mantle_R", "thorax", "mantle_root_R", "mantle_tip_R", {"skin": false}],
+    ["leg_f_1_L", "thorax", "hip_f_L", "knee_f_L"],
+    ["leg_f_2_L", "leg_f_1_L", "knee_f_L", "ankle_f_L"],
+    ["leg_f_3_L", "leg_f_2_L", "ankle_f_L", "tip_f_L"],
+    ["leg_f_1_R", "thorax", "hip_f_R", "knee_f_R"],
+    ["leg_f_2_R", "leg_f_1_R", "knee_f_R", "ankle_f_R"],
+    ["leg_f_3_R", "leg_f_2_R", "ankle_f_R", "tip_f_R"],
+    ["leg_m_1_L", "thorax", "hip_m_L", "knee_m_L"],
+    ["leg_m_2_L", "leg_m_1_L", "knee_m_L", "ankle_m_L"],
+    ["leg_m_3_L", "leg_m_2_L", "ankle_m_L", "tip_m_L"],
+    ["leg_m_1_R", "thorax", "hip_m_R", "knee_m_R"],
+    ["leg_m_2_R", "leg_m_1_R", "knee_m_R", "ankle_m_R"],
+    ["leg_m_3_R", "leg_m_2_R", "ankle_m_R", "tip_m_R"],
+    ["leg_b_1_L", "thorax", "hip_b_L", "knee_b_L"],
+    ["leg_b_2_L", "leg_b_1_L", "knee_b_L", "ankle_b_L"],
+    ["leg_b_3_L", "leg_b_2_L", "ankle_b_L", "tip_b_L"],
+    ["leg_b_1_R", "thorax", "hip_b_R", "knee_b_R"],
+    ["leg_b_2_R", "leg_b_1_R", "knee_b_R", "ankle_b_R"],
+    ["leg_b_3_R", "leg_b_2_R", "ankle_b_R", "tip_b_R"]
+  ],
+  "skin_edges": [
+    ["mid", "neck"], ["mid", "hip_f_L"], ["mid", "hip_f_R"], ["mid", "hip_m_L"], ["mid", "hip_m_R"], ["rear", "hip_b_L"],
+    ["rear", "hip_b_R"]
+  ],
+  "masses": [
+    {"at": [0, 0.42, 0.0], "radii": [0.32, 0.17, 0.46]},
+    {"at": [0, 0.36, 0.5], "radii": [0.17, 0.11, 0.17]},
+    {"at": [0, 0.39, -0.45], "radii": [0.25, 0.14, 0.26]}
+  ],
+  "glow_joints": [["knee_f_L", 0.9], ["knee_f_R", 0.9], ["knee_m_L", 0.8], ["knee_m_R", 0.8], ["knee_b_L", 0.8], ["knee_b_R", 0.8]],
+  "glow_width": 0.5,
+  "glow_core": 0.95,
+  "glow_falloff": 2.0,
+  "materials": {
+    "chitin": {
+      "plate": "#2c2832",
+      "plate_hi": "#433d4c",
+      "seam": "#0d0b10",
+      "sinew": "#1a1418",
+      "sinew_hi": "#3a2c34",
+      "joint_tint": "#3c1c5e",
+      "edge": "#6a6272",
+      "wear_from": 0.62,
+      "wear_to": 0.8,
+      "glow": "#a35cff",
+      "glow_strength": 2.5,
+      "cell_scale": 14.0,
+      "plate_rough": 0.5,
+      "seam_rough": 0.85,
+      "sinew_rough": 0.6
+    },
+    "core": {"color": "#5a48e8", "glow": "#7a52ff", "glow_strength": 5.0, "rough": 0.1},
+    "shard": {"color": "#9a6bff", "glow": "#9a6bff", "glow_strength": 6.0, "rough": 0.1}
+  },
+  "parts": [
+    {
+      "name": "carapace_head",
+      "type": "leaves",
+      "bone": "head",
+      "thick": 0.035,
+      "ridge": 0.03,
+      "items": [
+        [[0.11, 0.62, 0.6], [0.0, -0.25, -1], [0.201, 0.862, 0.466], 0.42, 0.25],
+        [[-0.11, 0.62, 0.6], [-0.0, -0.25, -1], [-0.201, 0.862, 0.466], 0.42, 0.25],
+        [[0.27, 0.533, 0.6], [0.175, -0.25, -1], [0.618, 0.528, 0.583], 0.42, 0.25],
+        [[-0.27, 0.533, 0.6], [-0.175, -0.25, -1], [-0.618, 0.528, 0.583], 0.42, 0.25]
+      ],
+      "material": "chitin"
+    },
+    {
+      "name": "carapace_mantle_L",
+      "type": "leaves",
+      "bone": "mantle_L",
+      "thick": 0.035,
+      "ridge": 0.03,
+      "items": [
+        [[0.15, 0.7, 0.34], [0.0, -0.25, -1], [0.206, 0.957, 0.203], 0.42, 0.25],
+        [[0.33, 0.628, 0.34], [0.175, -0.25, -1], [0.539, 0.807, 0.242], 0.42, 0.25],
+        [[0.12, 0.739, 0.08], [0.0, -0.25, -1], [0.148, 0.988, 0.051], 0.42, 0.25],
+        [[0.3, 0.687, 0.08], [0.175, -0.25, -1], [0.414, 0.908, 0.057], 0.42, 0.25],
+        [[0.15, 0.729, -0.18], [0.0, -0.25, -1], [0.189, 0.978, -0.083], 0.42, 0.25],
+        [[0.33, 0.667, -0.18], [0.175, -0.25, -1], [0.478, 0.873, -0.095], 0.42, 0.25]
+      ],
+      "material": "chitin"
+    },
+    {
+      "name": "carapace_mantle_R",
+      "type": "leaves",
+      "bone": "mantle_R",
+      "thick": 0.035,
+      "ridge": 0.03,
+      "items": [
+        [[-0.15, 0.7, 0.34], [-0.0, -0.25, -1], [-0.206, 0.957, 0.203], 0.42, 0.25],
+        [[-0.33, 0.628, 0.34], [-0.175, -0.25, -1], [-0.539, 0.807, 0.242], 0.42, 0.25],
+        [[-0.12, 0.739, 0.08], [-0.0, -0.25, -1], [-0.148, 0.988, 0.051], 0.42, 0.25],
+        [[-0.3, 0.687, 0.08], [-0.175, -0.25, -1], [-0.414, 0.908, 0.057], 0.42, 0.25],
+        [[-0.15, 0.729, -0.18], [-0.0, -0.25, -1], [-0.189, 0.978, -0.083], 0.42, 0.25],
+        [[-0.33, 0.667, -0.18], [-0.175, -0.25, -1], [-0.478, 0.873, -0.095], 0.42, 0.25]
+      ],
+      "material": "chitin"
+    },
+    {
+      "name": "carapace_thorax",
+      "type": "leaves",
+      "bone": "thorax",
+      "thick": 0.035,
+      "ridge": 0.03,
+      "items": [
+        [[0.47, 0.45, 0.34], [0.35, -0.25, -1], [0.954, 0.001, 0.3], 0.33, 0.19],
+        [[-0.47, 0.45, 0.34], [-0.35, -0.25, -1], [-0.954, 0.001, 0.3], 0.33, 0.19],
+        [[0.44, 0.587, 0.08], [0.35, -0.25, -1], [0.754, 0.653, 0.07], 0.33, 0.19],
+        [[-0.44, 0.587, 0.08], [-0.35, -0.25, -1], [-0.754, 0.653, 0.07], 0.33, 0.19],
+        [[0.47, 0.532, -0.18], [0.35, -0.25, -1], [0.893, 0.432, -0.125], 0.33, 0.19],
+        [[-0.47, 0.532, -0.18], [-0.35, -0.25, -1], [-0.893, 0.432, -0.125], 0.33, 0.19]
+      ],
+      "material": "chitin"
+    },
+    {
+      "name": "carapace_abdomen",
+      "type": "leaves",
+      "bone": "abdomen",
+      "thick": 0.035,
+      "ridge": 0.03,
+      "items": [
+        [[0.12, 0.692, -0.44], [0.0, -0.25, -1], [0.17, 0.955, -0.245], 0.42, 0.25],
+        [[-0.12, 0.692, -0.44], [-0.0, -0.25, -1], [-0.17, 0.955, -0.245], 0.42, 0.25],
+        [[0.3, 0.627, -0.44], [0.175, -0.25, -1], [0.498, 0.819, -0.286], 0.42, 0.25],
+        [[-0.3, 0.627, -0.44], [-0.175, -0.25, -1], [-0.498, 0.819, -0.286], 0.42, 0.25],
+        [[0.44, 0.45, -0.44], [0.35, -0.25, -1], [0.931, 0.001, -0.365], 0.33, 0.19],
+        [[-0.44, 0.45, -0.44], [-0.35, -0.25, -1], [-0.931, 0.001, -0.365], 0.33, 0.19],
+        [[0.14, 0.6, -0.66], [0.0, -0.25, -1], [0.274, 0.813, -0.514], 0.42, 0.25],
+        [[-0.14, 0.6, -0.66], [-0.0, -0.25, -1], [-0.274, 0.813, -0.514], 0.42, 0.25],
+        [[0.3, 0.45, -0.66], [0.175, -0.25, -1], [0.752, 0.001, -0.659], 0.42, 0.25],
+        [[-0.3, 0.45, -0.66], [-0.175, -0.25, -1], [-0.752, 0.001, -0.659], 0.42, 0.25]
+      ],
+      "material": "chitin"
+    },
+    {
+      "name": "fissure",
+      "type": "leaves",
+      "bone": "thorax",
+      "thick": 0.03,
+      "ridge": 0.03,
+      "items": [
+        [[0, 0.649, 0.5], [0, -0.1, -1], [0, 1, 0.05], 0.24, 0.07],
+        [[0, 0.699, 0.3], [0, -0.1, -1], [0, 1, 0.05], 0.24, 0.07],
+        [[0, 0.721, 0.1], [0, -0.1, -1], [0, 1, 0.05], 0.24, 0.07],
+        [[0, 0.723, -0.1], [0, -0.1, -1], [0, 1, 0.05], 0.24, 0.07],
+        [[0, 0.705, -0.3], [0, -0.1, -1], [0, 1, 0.05], 0.24, 0.07]
+      ],
+      "material": "core"
+    },
+    {
+      "name": "eye_L",
+      "type": "crystal",
+      "bone": "head",
+      "at": [0.07, 0.38, 0.66],
+      "dir": [0.4, 0.2, 1],
+      "length": 0.06,
+      "radius": 0.018,
+      "sides": 4,
+      "material": "shard",
+      "mirror": true
+    },
+    {
+      "name": "leg_f_plates1_L",
+      "type": "scatter",
+      "bone": "leg_f_1_L",
+      "along": [0.1, 0.95],
+      "angles": [-150, 150],
+      "ref": [0, 1, 0],
+      "count": 6,
+      "rows": 3,
+      "size": [0.2, 0.11],
+      "offset": 0.0,
+      "tilt": 6,
+      "thick": 0.025,
+      "ridge": 0.02,
+      "mirror": true
+    },
+    {
+      "name": "leg_f_plates2_L",
+      "type": "scatter",
+      "bone": "leg_f_2_L",
+      "along": [0.05, 0.9],
+      "angles": [-160, 160],
+      "ref": [0, 0, 1],
+      "count": 6,
+      "rows": 3,
+      "size": [0.2, 0.12],
+      "offset": 0.0,
+      "tilt": 5,
+      "thick": 0.025,
+      "ridge": 0.02,
+      "mirror": true
+    },
+    {
+      "name": "claw_f_L",
+      "type": "crystal",
+      "bone": "leg_f_3_L",
+      "at": [0.59, 0.18, 1.035],
+      "dir": [-0.14, -0.32, 0.17],
+      "length": 0.447,
+      "radius": 0.07,
+      "sides": 5,
+      "material": "chitin",
+      "mirror": true
+    },
+    {
+      "name": "leg_m_plates1_L",
+      "type": "scatter",
+      "bone": "leg_m_1_L",
+      "along": [0.1, 0.95],
+      "angles": [-150, 150],
+      "ref": [0, 1, 0],
+      "count": 4,
+      "rows": 2,
+      "size": [0.16, 0.08],
+      "offset": 0.0,
+      "tilt": 6,
+      "thick": 0.025,
+      "ridge": 0.02,
+      "mirror": true
+    },
+    {
+      "name": "leg_m_plates2_L",
+      "type": "scatter",
+      "bone": "leg_m_2_L",
+      "along": [0.05, 0.9],
+      "angles": [-160, 160],
+      "ref": [0, 0, 1],
+      "count": 4,
+      "rows": 2,
+      "size": [0.16, 0.08],
+      "offset": 0.0,
+      "tilt": 5,
+      "thick": 0.025,
+      "ridge": 0.02,
+      "mirror": true
+    },
+    {
+      "name": "claw_m_L",
+      "type": "crystal",
+      "bone": "leg_m_3_L",
+      "at": [0.91, 0.13, 0.135],
+      "dir": [0.06, -0.26, 0.01],
+      "length": 0.28,
+      "radius": 0.045,
+      "sides": 5,
+      "material": "chitin",
+      "mirror": true
+    },
+    {
+      "name": "leg_b_plates1_L",
+      "type": "scatter",
+      "bone": "leg_b_1_L",
+      "along": [0.1, 0.95],
+      "angles": [-150, 150],
+      "ref": [0, 1, 0],
+      "count": 4,
+      "rows": 2,
+      "size": [0.16, 0.08],
+      "offset": 0.0,
+      "tilt": 6,
+      "thick": 0.025,
+      "ridge": 0.02,
+      "mirror": true
+    },
+    {
+      "name": "leg_b_plates2_L",
+      "type": "scatter",
+      "bone": "leg_b_2_L",
+      "along": [0.05, 0.9],
+      "angles": [-160, 160],
+      "ref": [0, 0, 1],
+      "count": 4,
+      "rows": 2,
+      "size": [0.16, 0.08],
+      "offset": 0.0,
+      "tilt": 5,
+      "thick": 0.025,
+      "ridge": 0.02,
+      "mirror": true
+    },
+    {
+      "name": "claw_b_L",
+      "type": "crystal",
+      "bone": "leg_b_3_L",
+      "at": [0.86, 0.15, -0.8],
+      "dir": [0.04, -0.3, -0.12],
+      "length": 0.342,
+      "radius": 0.045,
+      "sides": 5,
+      "material": "chitin",
+      "mirror": true
+    }
+  ],
+  "feet": ["leg_f_3_L", "leg_f_3_R", "leg_m_3_L", "leg_m_3_R", "leg_b_3_L", "leg_b_3_R"],
+  "clips": {
+    "idle": {
+      "length": 2.0,
+      "loop": true,
+      "keys": [
+        {"t": 0.0, "pose": {}},
+        {
+          "t": 1.0,
+          "pose": {
+            "thorax": {"pitch": 2},
+            "mantle_L": {"roll": 6},
+            "mantle_R": {"roll": -6},
+            "head": {"yaw": 6},
+            "leg_f_2_L": {"roll": 6},
+            "leg_f_2_R": {"roll": -4}
+          }
+        },
+        {"t": 2.0, "pose": {}}
+      ]
+    },
+    "walk": {
+      "length": 0.8,
+      "loop": true,
+      "limb_gait": {
+        "swing": 16,
+        "lift": 16,
+        "knee": 10,
+        "limbs": [
+          {"bones": ["leg_f_1_L", "leg_f_2_L", "leg_f_3_L"], "phase": 0.0, "swing_scale": 0.7},
+          {"bones": ["leg_m_1_R", "leg_m_2_R", "leg_m_3_R"], "phase": 0.0},
+          {"bones": ["leg_b_1_L", "leg_b_2_L", "leg_b_3_L"], "phase": 0.0},
+          {"bones": ["leg_f_1_R", "leg_f_2_R", "leg_f_3_R"], "phase": 0.5, "swing_scale": 0.7},
+          {"bones": ["leg_m_1_L", "leg_m_2_L", "leg_m_3_L"], "phase": 0.5},
+          {"bones": ["leg_b_1_R", "leg_b_2_R", "leg_b_3_R"], "phase": 0.5}
+        ],
+        "sway": [{"bone": "thorax", "roll": 3}, {"bone": "head", "yaw": 4}]
+      }
+    },
+    "attack": {
+      "length": 1.1,
+      "keys": [
+        {"t": 0.0, "pose": {}},
+        {
+          "t": 0.5,
+          "ease": "out",
+          "pose": {
+            "thorax": {"pitch": 18},
+            "head": {"pitch": 10},
+            "mantle_L": {"roll": 18},
+            "mantle_R": {"roll": -18},
+            "leg_f_1_L": {"roll": 40, "yaw": 10},
+            "leg_f_2_L": {"roll": 25},
+            "leg_f_1_R": {"roll": -40, "yaw": -10},
+            "leg_f_2_R": {"roll": -25},
+            "leg_b_1_L": {"roll": -6},
+            "leg_b_1_R": {"roll": 6}
+          }
+        },
+        {
+          "t": 0.78,
+          "ease": "in",
+          "pose": {
+            "thorax": {"pitch": -8},
+            "head": {"pitch": -12},
+            "leg_f_1_L": {"roll": -6, "yaw": -20},
+            "leg_f_2_L": {"roll": -10},
+            "leg_f_1_R": {"roll": 6, "yaw": 20},
+            "leg_f_2_R": {"roll": 10}
+          }
+        },
+        {"t": 1.1, "ease": "smooth", "pose": {}}
+      ]
+    },
+    "death": {
+      "length": 1.2,
+      "ground": "all",
+      "keys": [
+        {"t": 0.0, "pose": {}},
+        {"t": 0.25, "pose": {"thorax": {"pitch": 10}, "mantle_L": {"roll": 22}, "mantle_R": {"roll": -22}}},
+        {
+          "t": 0.9,
+          "ease": "in",
+          "pose": {
+            "thorax": {"pitch": -6},
+            "head": {"pitch": -15},
+            "mantle_L": {"roll": 8},
+            "mantle_R": {"roll": -8},
+            "leg_f_1_L": {"roll": 8},
+            "leg_f_1_R": {"roll": -8},
+            "leg_m_1_L": {"roll": 8},
+            "leg_m_1_R": {"roll": -8},
+            "leg_b_1_L": {"roll": 8},
+            "leg_b_1_R": {"roll": -8},
+            "leg_f_2_L": {"roll": -70},
+            "leg_f_2_R": {"roll": 70},
+            "leg_m_2_L": {"roll": -70},
+            "leg_m_2_R": {"roll": 70},
+            "leg_b_2_L": {"roll": -70},
+            "leg_b_2_R": {"roll": 70},
+            "leg_f_3_L": {"roll": -55},
+            "leg_f_3_R": {"roll": 55},
+            "leg_m_3_L": {"roll": -55},
+            "leg_m_3_R": {"roll": 55},
+            "leg_b_3_L": {"roll": -55},
+            "leg_b_3_R": {"roll": 55}
+          }
+        },
+        {
+          "t": 1.2,
+          "ease": "out",
+          "pose": {
+            "thorax": {"pitch": -4},
+            "head": {"pitch": -18},
+            "mantle_L": {"roll": 4},
+            "mantle_R": {"roll": -4},
+            "leg_f_1_L": {"roll": 10},
+            "leg_f_1_R": {"roll": -10},
+            "leg_m_1_L": {"roll": 10},
+            "leg_m_1_R": {"roll": -10},
+            "leg_b_1_L": {"roll": 10},
+            "leg_b_1_R": {"roll": -10},
+            "leg_f_2_L": {"roll": -78},
+            "leg_f_2_R": {"roll": 78},
+            "leg_m_2_L": {"roll": -78},
+            "leg_m_2_R": {"roll": 78},
+            "leg_b_2_L": {"roll": -78},
+            "leg_b_2_R": {"roll": 78},
+            "leg_f_3_L": {"roll": -60},
+            "leg_f_3_R": {"roll": 60},
+            "leg_m_3_L": {"roll": -60},
+            "leg_m_3_R": {"roll": 60},
+            "leg_b_3_L": {"roll": -60},
+            "leg_b_3_R": {"roll": 60}
+          }
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "all six feet on the ground at rest",
+      "type": "feet_planted",
+      "clip": "idle",
+      "t": 0.0,
+      "bones": ["leg_f_3_L", "leg_f_3_R", "leg_m_3_L", "leg_m_3_R", "leg_b_3_L", "leg_b_3_R"],
+      "tol": 0.02,
+      "slide": 0.03
+    },
+    {
+      "name": "front claws clear the head when raised",
+      "type": "clearance",
+      "clip": "attack",
+      "t": 0.5,
+      "a": ["part:claw_f_*"],
+      "b": ["part:carapace_head"],
+      "min": 0.02
+    },
+    {"name": "fissure visible from the front", "type": "visible", "clip": "idle", "t": 0.0, "part": ["part:fissure"], "min": 0.3},
+    {"name": "plates and claws are rigid", "type": "rigid", "clip": "idle", "t": 0.0, "parts": ["part:*"]}
+  ]
+}
