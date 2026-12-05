@@ -1,0 +1,1784 @@
+{
+ "name": "furlong_runner",
+ "about": "Furlong Runner (Fracture Line runner): lanky crystal-backed quadruped with a glass beak. Unit scale; the game scales it by the runner size. Definition space: metres, +Y up, +Z forward, _L on +X.",
+ "seed": 21,
+ "voxel": 0.009,
+ "smooth": 3,
+ "body_tris": 7000,
+ "texture_size": 1024,
+ "joints": {
+  "ground": [
+   0,
+   0,
+   0,
+   0.02
+  ],
+  "ground_fwd": [
+   0,
+   0,
+   0.25,
+   0.02
+  ],
+  "pelvis": [
+   0,
+   0.6,
+   -0.42,
+   0.085
+  ],
+  "spine1": [
+   0,
+   0.645,
+   -0.2,
+   0.075
+  ],
+  "spine2": [
+   0,
+   0.665,
+   0.02,
+   0.08
+  ],
+  "chest": [
+   0,
+   0.64,
+   0.24,
+   0.095
+  ],
+  "neck_base": [
+   0,
+   0.7,
+   0.42,
+   0.06
+  ],
+  "head_base": [
+   0,
+   0.77,
+   0.53,
+   0.055
+  ],
+  "beak_tip": [
+   0,
+   0.66,
+   1.0,
+   0.02
+  ],
+  "tail1": [
+   0,
+   0.6,
+   -0.72,
+   0.04
+  ],
+  "tail2": [
+   0,
+   0.54,
+   -1.02,
+   0.018
+  ],
+  "shoulder_L": [
+   0.13,
+   0.57,
+   0.3,
+   0.055
+  ],
+  "elbow_L": [
+   0.17,
+   0.34,
+   0.21,
+   0.038
+  ],
+  "wrist_L": [
+   0.18,
+   0.1,
+   0.36,
+   0.028
+  ],
+  "palm_L": [
+   0.185,
+   0.02,
+   0.45,
+   0.024
+  ],
+  "hip_L": [
+   0.13,
+   0.57,
+   -0.42,
+   0.065
+  ],
+  "knee_L": [
+   0.18,
+   0.43,
+   -0.17,
+   0.045
+  ],
+  "hock_L": [
+   0.19,
+   0.19,
+   -0.53,
+   0.032
+  ],
+  "foot_L": [
+   0.19,
+   0.02,
+   -0.44,
+   0.024
+  ],
+  "shoulder_R": [
+   -0.13,
+   0.57,
+   0.3,
+   0.055
+  ],
+  "elbow_R": [
+   -0.17,
+   0.34,
+   0.21,
+   0.038
+  ],
+  "wrist_R": [
+   -0.18,
+   0.1,
+   0.36,
+   0.028
+  ],
+  "palm_R": [
+   -0.185,
+   0.02,
+   0.45,
+   0.024
+  ],
+  "hip_R": [
+   -0.13,
+   0.57,
+   -0.42,
+   0.065
+  ],
+  "knee_R": [
+   -0.18,
+   0.43,
+   -0.17,
+   0.045
+  ],
+  "hock_R": [
+   -0.19,
+   0.19,
+   -0.53,
+   0.032
+  ],
+  "foot_R": [
+   -0.19,
+   0.02,
+   -0.44,
+   0.024
+  ]
+ },
+ "bones": [
+  [
+   "root",
+   "",
+   "ground",
+   "ground_fwd",
+   {
+    "skin": false,
+    "deform": false
+   }
+  ],
+  [
+   "pelvis",
+   "root",
+   "pelvis",
+   "spine1"
+  ],
+  [
+   "spine_01",
+   "pelvis",
+   "spine1",
+   "spine2"
+  ],
+  [
+   "spine_02",
+   "spine_01",
+   "spine2",
+   "chest"
+  ],
+  [
+   "spine_03",
+   "spine_02",
+   "chest",
+   "neck_base"
+  ],
+  [
+   "neck",
+   "spine_03",
+   "neck_base",
+   "head_base"
+  ],
+  [
+   "head",
+   "neck",
+   "head_base",
+   "beak_tip",
+   {
+    "skin": false
+   }
+  ],
+  [
+   "tail_01",
+   "pelvis",
+   "pelvis",
+   "tail1"
+  ],
+  [
+   "tail_02",
+   "tail_01",
+   "tail1",
+   "tail2"
+  ],
+  [
+   "upper_fore_L",
+   "spine_02",
+   "shoulder_L",
+   "elbow_L"
+  ],
+  [
+   "upper_fore_R",
+   "spine_02",
+   "shoulder_R",
+   "elbow_R"
+  ],
+  [
+   "fore_L",
+   "upper_fore_L",
+   "elbow_L",
+   "wrist_L"
+  ],
+  [
+   "fore_R",
+   "upper_fore_R",
+   "elbow_R",
+   "wrist_R"
+  ],
+  [
+   "hand_L",
+   "fore_L",
+   "wrist_L",
+   "palm_L"
+  ],
+  [
+   "hand_R",
+   "fore_R",
+   "wrist_R",
+   "palm_R"
+  ],
+  [
+   "thigh_L",
+   "pelvis",
+   "hip_L",
+   "knee_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis",
+   "hip_R",
+   "knee_R"
+  ],
+  [
+   "shin_L",
+   "thigh_L",
+   "knee_L",
+   "hock_L"
+  ],
+  [
+   "shin_R",
+   "thigh_R",
+   "knee_R",
+   "hock_R"
+  ],
+  [
+   "foot_L",
+   "shin_L",
+   "hock_L",
+   "foot_L"
+  ],
+  [
+   "foot_R",
+   "shin_R",
+   "hock_R",
+   "foot_R"
+  ]
+ ],
+ "skin_edges": [
+  [
+   "chest",
+   "shoulder_L"
+  ],
+  [
+   "chest",
+   "shoulder_R"
+  ],
+  [
+   "pelvis",
+   "hip_L"
+  ],
+  [
+   "pelvis",
+   "hip_R"
+  ]
+ ],
+ "masses": [
+  {
+   "at": [
+    0,
+    0.62,
+    0.18
+   ],
+   "radii": [
+    0.14,
+    0.15,
+    0.22
+   ]
+  },
+  {
+   "at": [
+    0,
+    0.645,
+    -0.1
+   ],
+   "radii": [
+    0.095,
+    0.09,
+    0.2
+   ]
+  },
+  {
+   "at": [
+    0,
+    0.6,
+    -0.4
+   ],
+   "radii": [
+    0.13,
+    0.11,
+    0.14
+   ]
+  },
+  {
+   "bone": "thigh_L",
+   "t": 0.35,
+   "radii": [
+    0.075,
+    0.075,
+    0.16
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "upper_fore_L",
+   "t": 0.3,
+   "radii": [
+    0.06,
+    0.06,
+    0.12
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "neck",
+   "t": 0.3,
+   "radii": [
+    0.06,
+    0.06,
+    0.1
+   ]
+  }
+ ],
+ "glow_joints": [
+  [
+   "elbow_L",
+   0.9
+  ],
+  [
+   "elbow_R",
+   0.9
+  ],
+  [
+   "knee_L",
+   0.8
+  ],
+  [
+   "knee_R",
+   0.8
+  ],
+  [
+   "hock_L",
+   0.9
+  ],
+  [
+   "hock_R",
+   0.9
+  ],
+  [
+   "wrist_L",
+   0.9
+  ],
+  [
+   "wrist_R",
+   0.9
+  ],
+  [
+   "neck_base",
+   0.7
+  ]
+ ],
+ "glow_width": 0.5,
+ "glow_core": 0.95,
+ "glow_falloff": 2.0,
+ "materials": {
+  "chitin": {
+   "plate": "#2a2533",
+   "plate_hi": "#3f384c",
+   "seam": "#0d0b12",
+   "sinew": "#17111d",
+   "sinew_hi": "#34283f",
+   "joint_tint": "#3c1c5e",
+   "glow": "#a35cff",
+   "glow_strength": 3.0,
+   "cell_scale": 18.0,
+   "plate_rough": 0.45,
+   "seam_rough": 0.8,
+   "sinew_rough": 0.55,
+   "edge": "#5e566e",
+   "wear_from": 0.62,
+   "wear_to": 0.8
+  },
+  "shard": {
+   "color": "#8f6bff",
+   "glow": "#9a6bff",
+   "glow_strength": 4.0,
+   "rough": 0.08
+  },
+  "spike": {
+   "color": "#7a52e0",
+   "glow": "#9a6bff",
+   "glow_strength": 1.4,
+   "rough": 0.08
+  },
+  "tooth": {
+   "color": "#b9aec4",
+   "glow": "#b9aec4",
+   "glow_strength": 0.0,
+   "rough": 0.35
+  },
+  "glass": {
+   "color": "#7a4ad8",
+   "glow": "#8a5cff",
+   "glow_strength": 0.8,
+   "rough": 0.05,
+   "alpha": 0.5
+  },
+  "face": {
+   "color": "#140f1c",
+   "glow": "#c08cff",
+   "glow_strength": 0.35,
+   "rough": 0.3
+  },
+  "core": {
+   "color": "#d6b8ff",
+   "glow": "#c9a2ff",
+   "glow_strength": 7.0,
+   "rough": 0.1
+  }
+ },
+ "parts": [
+  {
+   "name": "spike_0",
+   "type": "crystal",
+   "bone": "spine_03",
+   "at": [
+    0,
+    0.84,
+    0.3
+   ],
+   "dir": [
+    0,
+    1,
+    -0.55
+   ],
+   "length": 0.3,
+   "radius": 0.05,
+   "sides": 5,
+   "material": "spike"
+  },
+  {
+   "name": "spike_0_L",
+   "type": "crystal",
+   "bone": "spine_03",
+   "at": [
+    0.07,
+    0.795,
+    0.26
+   ],
+   "dir": [
+    0.45,
+    1,
+    -0.5
+   ],
+   "length": 0.186,
+   "radius": 0.034999999999999996,
+   "sides": 5,
+   "material": "spike",
+   "mirror": true
+  },
+  {
+   "name": "spike_1",
+   "type": "crystal",
+   "bone": "spine_02",
+   "at": [
+    0,
+    0.852,
+    0.12
+   ],
+   "dir": [
+    0,
+    1,
+    -0.55
+   ],
+   "length": 0.34,
+   "radius": 0.055,
+   "sides": 5,
+   "material": "spike"
+  },
+  {
+   "name": "spike_1_L",
+   "type": "crystal",
+   "bone": "spine_02",
+   "at": [
+    0.07,
+    0.801,
+    0.07999999999999999
+   ],
+   "dir": [
+    0.45,
+    1,
+    -0.5
+   ],
+   "length": 0.21080000000000002,
+   "radius": 0.0385,
+   "sides": 5,
+   "material": "spike",
+   "mirror": true
+  },
+  {
+   "name": "spike_2",
+   "type": "crystal",
+   "bone": "spine_02",
+   "at": [
+    0,
+    0.8039999999999999,
+    -0.06
+   ],
+   "dir": [
+    0,
+    1,
+    -0.55
+   ],
+   "length": 0.28,
+   "radius": 0.05,
+   "sides": 5,
+   "material": "spike"
+  },
+  {
+   "name": "spike_2_L",
+   "type": "crystal",
+   "bone": "spine_02",
+   "at": [
+    0.07,
+    0.762,
+    -0.1
+   ],
+   "dir": [
+    0.45,
+    1,
+    -0.5
+   ],
+   "length": 0.1736,
+   "radius": 0.034999999999999996,
+   "sides": 5,
+   "material": "spike",
+   "mirror": true
+  },
+  {
+   "name": "spike_3",
+   "type": "crystal",
+   "bone": "spine_01",
+   "at": [
+    0,
+    0.7919999999999999,
+    -0.22
+   ],
+   "dir": [
+    0,
+    1,
+    -0.55
+   ],
+   "length": 0.24,
+   "radius": 0.045,
+   "sides": 5,
+   "material": "spike"
+  },
+  {
+   "name": "spike_3_L",
+   "type": "crystal",
+   "bone": "spine_01",
+   "at": [
+    0.07,
+    0.756,
+    -0.26
+   ],
+   "dir": [
+    0.45,
+    1,
+    -0.5
+   ],
+   "length": 0.1488,
+   "radius": 0.0315,
+   "sides": 5,
+   "material": "spike",
+   "mirror": true
+  },
+  {
+   "name": "spike_4",
+   "type": "crystal",
+   "bone": "pelvis",
+   "at": [
+    0,
+    0.78,
+    -0.38
+   ],
+   "dir": [
+    0,
+    1,
+    -0.55
+   ],
+   "length": 0.2,
+   "radius": 0.04,
+   "sides": 5,
+   "material": "spike"
+  },
+  {
+   "name": "spike_4_L",
+   "type": "crystal",
+   "bone": "pelvis",
+   "at": [
+    0.07,
+    0.75,
+    -0.42
+   ],
+   "dir": [
+    0.45,
+    1,
+    -0.5
+   ],
+   "length": 0.124,
+   "radius": 0.027999999999999997,
+   "sides": 5,
+   "material": "spike",
+   "mirror": true
+  },
+  {
+   "name": "spike_5",
+   "type": "crystal",
+   "bone": "pelvis",
+   "at": [
+    0,
+    0.765,
+    -0.52
+   ],
+   "dir": [
+    0,
+    1,
+    -0.55
+   ],
+   "length": 0.15,
+   "radius": 0.035,
+   "sides": 5,
+   "material": "spike"
+  },
+  {
+   "name": "tail_spike_0",
+   "type": "crystal",
+   "bone": "tail_01",
+   "at": [
+    0,
+    0.62,
+    -0.82
+   ],
+   "dir": [
+    0,
+    1,
+    -0.8
+   ],
+   "length": 0.12,
+   "radius": 0.025,
+   "sides": 4,
+   "material": "spike"
+  },
+  {
+   "name": "tail_spike_1",
+   "type": "crystal",
+   "bone": "tail_02",
+   "at": [
+    0,
+    0.57,
+    -0.95
+   ],
+   "dir": [
+    0,
+    1,
+    -0.8
+   ],
+   "length": 0.09,
+   "radius": 0.025,
+   "sides": 4,
+   "material": "spike"
+  },
+  {
+   "name": "beak",
+   "type": "crystal",
+   "bone": "head",
+   "at": [
+    0,
+    0.745,
+    0.7
+   ],
+   "dir": [
+    0,
+    -0.18,
+    1
+   ],
+   "length": 0.62,
+   "radius": 0.105,
+   "sides": 6,
+   "material": "glass"
+  },
+  {
+   "name": "face_eye_a",
+   "type": "core",
+   "bone": "head",
+   "at": [
+    0.025500000000000002,
+    0.7585,
+    0.66425
+   ],
+   "radius": [
+    0.00935,
+    0.005950000000000001,
+    0.005950000000000001
+   ],
+   "material": "core",
+   "subdiv": 2
+  },
+  {
+   "name": "face_eye_b",
+   "type": "core",
+   "bone": "head",
+   "at": [
+    -0.025500000000000002,
+    0.7585,
+    0.66425
+   ],
+   "radius": [
+    0.00935,
+    0.005950000000000001,
+    0.005950000000000001
+   ],
+   "material": "core",
+   "subdiv": 2
+  },
+  {
+   "name": "face_mask",
+   "type": "core",
+   "bone": "head",
+   "at": [
+    0,
+    0.75,
+    0.6498
+   ],
+   "radius": [
+    0.04675000000000001,
+    0.051000000000000004,
+    0.0187
+   ],
+   "material": "face",
+   "subdiv": 2
+  },
+  {
+   "name": "face_mouth",
+   "type": "core",
+   "bone": "head",
+   "at": [
+    0,
+    0.7262,
+    0.6634
+   ],
+   "radius": [
+    0.015300000000000001,
+    0.0029750000000000006,
+    0.0051
+   ],
+   "material": "core",
+   "subdiv": 1
+  },
+  {
+   "name": "beak_ridge",
+   "type": "crystal",
+   "bone": "head",
+   "at": [
+    0,
+    0.83,
+    0.68
+   ],
+   "dir": [
+    0,
+    -0.12,
+    1
+   ],
+   "length": 0.42,
+   "radius": 0.03,
+   "sides": 4,
+   "material": "shard"
+  },
+  {
+   "name": "crest",
+   "type": "leaves",
+   "bone": "neck",
+   "thick": 0.03,
+   "ridge": 0.03,
+   "items": [
+    [
+     [
+      0.07,
+      0.8,
+      0.5
+     ],
+     [
+      0.3,
+      0.2,
+      -1
+     ],
+     [
+      0.7,
+      0.7,
+      0.1
+     ],
+     0.2,
+     0.09
+    ],
+    [
+     [
+      -0.07,
+      0.8,
+      0.5
+     ],
+     [
+      -0.3,
+      0.2,
+      -1
+     ],
+     [
+      -0.7,
+      0.7,
+      0.1
+     ],
+     0.2,
+     0.09
+    ],
+    [
+     [
+      0.09,
+      0.71,
+      0.56
+     ],
+     [
+      0.6,
+      -0.2,
+      -1
+     ],
+     [
+      1,
+      0.1,
+      0.2
+     ],
+     0.18,
+     0.08
+    ],
+    [
+     [
+      -0.09,
+      0.71,
+      0.56
+     ],
+     [
+      -0.6,
+      -0.2,
+      -1
+     ],
+     [
+      -1,
+      0.1,
+      0.2
+     ],
+     0.18,
+     0.08
+    ]
+   ]
+  },
+  {
+   "name": "back_plates_L",
+   "type": "leaves",
+   "bone": "spine_02",
+   "thick": 0.025,
+   "ridge": 0.02,
+   "mirror": true,
+   "items": [
+    [
+     [
+      0.1,
+      0.7,
+      0.2
+     ],
+     [
+      0.2,
+      -0.3,
+      -1
+     ],
+     [
+      0.6,
+      0.8,
+      0
+     ],
+     0.2,
+     0.1
+    ],
+    [
+     [
+      0.09,
+      0.71,
+      0.0
+     ],
+     [
+      0.2,
+      -0.3,
+      -1
+     ],
+     [
+      0.6,
+      0.8,
+      0
+     ],
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  {
+   "name": "rump_plates_L",
+   "type": "leaves",
+   "bone": "pelvis",
+   "thick": 0.025,
+   "ridge": 0.02,
+   "mirror": true,
+   "items": [
+    [
+     [
+      0.08,
+      0.67,
+      -0.24
+     ],
+     [
+      0.2,
+      -0.3,
+      -1
+     ],
+     [
+      0.5,
+      0.85,
+      0
+     ],
+     0.18,
+     0.09
+    ],
+    [
+     [
+      0.1,
+      0.64,
+      -0.44
+     ],
+     [
+      0.2,
+      -0.4,
+      -1
+     ],
+     [
+      0.6,
+      0.8,
+      0
+     ],
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  {
+   "name": "thigh_plates_L",
+   "type": "scatter",
+   "bone": "thigh_L",
+   "along": [
+    0.1,
+    0.85
+   ],
+   "angles": [
+    -120,
+    120
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "count": 5,
+   "rows": 2,
+   "size": [
+    0.13,
+    0.07
+   ],
+   "offset": 0.0,
+   "tilt": 6,
+   "thick": 0.02,
+   "ridge": 0.015,
+   "mirror": true
+  },
+  {
+   "name": "upper_fore_plates_L",
+   "type": "scatter",
+   "bone": "upper_fore_L",
+   "along": [
+    0.1,
+    0.85
+   ],
+   "angles": [
+    -120,
+    120
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "count": 4,
+   "rows": 2,
+   "size": [
+    0.12,
+    0.06
+   ],
+   "offset": 0.0,
+   "tilt": 6,
+   "thick": 0.02,
+   "ridge": 0.015,
+   "mirror": true
+  },
+  {
+   "name": "shin_plates_L",
+   "type": "scatter",
+   "bone": "shin_L",
+   "along": [
+    0.1,
+    0.85
+   ],
+   "angles": [
+    -120,
+    120
+   ],
+   "ref": [
+    0,
+    1,
+    0
+   ],
+   "count": 4,
+   "rows": 2,
+   "size": [
+    0.11,
+    0.05
+   ],
+   "offset": 0.0,
+   "tilt": 6,
+   "thick": 0.02,
+   "ridge": 0.015,
+   "mirror": true
+  },
+  {
+   "name": "fore_plates_L",
+   "type": "scatter",
+   "bone": "fore_L",
+   "along": [
+    0.1,
+    0.85
+   ],
+   "angles": [
+    -120,
+    120
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "count": 4,
+   "rows": 2,
+   "size": [
+    0.1,
+    0.045
+   ],
+   "offset": 0.0,
+   "tilt": 6,
+   "thick": 0.02,
+   "ridge": 0.015,
+   "mirror": true
+  },
+  {
+   "name": "claw_f0_L",
+   "type": "crystal",
+   "bone": "hand_L",
+   "at": [
+    0.15,
+    0.03,
+    0.48
+   ],
+   "dir": [
+    -0.07,
+    -0.25,
+    1
+   ],
+   "length": 0.13,
+   "radius": 0.016,
+   "sides": 4,
+   "material": "chitin",
+   "mirror": true
+  },
+  {
+   "name": "claw_f1_L",
+   "type": "crystal",
+   "bone": "hand_L",
+   "at": [
+    0.185,
+    0.03,
+    0.49
+   ],
+   "dir": [
+    0.0,
+    -0.25,
+    1
+   ],
+   "length": 0.13,
+   "radius": 0.016,
+   "sides": 4,
+   "material": "chitin",
+   "mirror": true
+  },
+  {
+   "name": "claw_f2_L",
+   "type": "crystal",
+   "bone": "hand_L",
+   "at": [
+    0.22,
+    0.03,
+    0.48
+   ],
+   "dir": [
+    0.07,
+    -0.25,
+    1
+   ],
+   "length": 0.13,
+   "radius": 0.016,
+   "sides": 4,
+   "material": "chitin",
+   "mirror": true
+  },
+  {
+   "name": "claw_h0_L",
+   "type": "crystal",
+   "bone": "foot_L",
+   "at": [
+    0.168,
+    0.025,
+    -0.4
+   ],
+   "dir": [
+    -0.044,
+    -0.25,
+    1
+   ],
+   "length": 0.1,
+   "radius": 0.014,
+   "sides": 4,
+   "material": "chitin",
+   "mirror": true
+  },
+  {
+   "name": "claw_h1_L",
+   "type": "crystal",
+   "bone": "foot_L",
+   "at": [
+    0.212,
+    0.025,
+    -0.4
+   ],
+   "dir": [
+    0.044,
+    -0.25,
+    1
+   ],
+   "length": 0.1,
+   "radius": 0.014,
+   "sides": 4,
+   "material": "chitin",
+   "mirror": true
+  }
+ ],
+ "feet": [
+  "hand_L",
+  "hand_R",
+  "foot_L",
+  "foot_R"
+ ],
+ "clips": {
+  "idle": {
+   "length": 2.0,
+   "loop": true,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {}
+    },
+    {
+     "t": 1.0,
+     "pose": {
+      "spine_02": {
+       "pitch": 2
+      },
+      "spine_03": {
+       "pitch": -2
+      },
+      "neck": {
+       "pitch": -3
+      },
+      "head": {
+       "yaw": 8
+      },
+      "tail_01": {
+       "yaw": 10
+      },
+      "tail_02": {
+       "yaw": 12
+      }
+     }
+    },
+    {
+     "t": 2.0,
+     "pose": {}
+    }
+   ]
+  },
+  "walk": {
+   "length": 0.6,
+   "loop": true,
+   "gait": {
+    "stride": 24,
+    "knee": 42,
+    "knee_base": 0,
+    "foot": 14,
+    "lean": 0,
+    "legs": [
+     {
+      "thigh": "upper_fore_L",
+      "shin": "fore_L",
+      "foot": "hand_L",
+      "phase": 0.0
+     },
+     {
+      "thigh": "thigh_R",
+      "shin": "shin_R",
+      "foot": "foot_R",
+      "phase": 0.05
+     },
+     {
+      "thigh": "upper_fore_R",
+      "shin": "fore_R",
+      "foot": "hand_R",
+      "phase": 0.5
+     },
+     {
+      "thigh": "thigh_L",
+      "shin": "shin_L",
+      "foot": "foot_L",
+      "phase": 0.55
+     }
+    ],
+    "spine": [
+     {
+      "bone": "spine_01",
+      "yaw": 4,
+      "pitch": 0,
+      "bob": 2
+     },
+     {
+      "bone": "spine_03",
+      "yaw": -3
+     },
+     {
+      "bone": "tail_01",
+      "yaw": 10
+     }
+    ],
+    "hold": {
+     "neck": {
+      "pitch": -6
+     },
+     "head": {
+      "pitch": 2
+     }
+    }
+   }
+  },
+  "attack": {
+   "length": 1.3,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {}
+    },
+    {
+     "t": 0.5,
+     "ease": "out",
+     "pose": {
+      "thigh_L": {
+       "pitch": 22.6
+      },
+      "shin_L": {
+       "pitch": -37
+      },
+      "foot_L": {
+       "pitch": 12.7
+      },
+      "upper_fore_L": {
+       "pitch": -18,
+       "roll": 4
+      },
+      "fore_L": {
+       "pitch": 60.9
+      },
+      "hand_L": {
+       "pitch": -11.7
+      },
+      "pelvis": {
+       "pitch": 4
+      },
+      "spine_01": {
+       "pitch": -7
+      },
+      "spine_02": {
+       "pitch": -5
+      },
+      "spine_03": {
+       "pitch": 6
+      },
+      "neck": {
+       "pitch": -12
+      },
+      "head": {
+       "pitch": 4
+      },
+      "tail_01": {
+       "pitch": 18
+      },
+      "tail_02": {
+       "pitch": 10
+      },
+      "thigh_R": {
+       "pitch": 22.6
+      },
+      "shin_R": {
+       "pitch": -37
+      },
+      "foot_R": {
+       "pitch": 12.7
+      },
+      "upper_fore_R": {
+       "pitch": -18,
+       "roll": -4
+      },
+      "fore_R": {
+       "pitch": 60.9
+      },
+      "hand_R": {
+       "pitch": -11.7
+      }
+     }
+    },
+    {
+     "t": 0.62,
+     "ease": "smooth",
+     "pose": {
+      "thigh_L": {
+       "pitch": 22.6
+      },
+      "shin_L": {
+       "pitch": -37
+      },
+      "foot_L": {
+       "pitch": 12.7
+      },
+      "upper_fore_L": {
+       "pitch": -18,
+       "roll": 4
+      },
+      "fore_L": {
+       "pitch": 60.9
+      },
+      "hand_L": {
+       "pitch": -11.7
+      },
+      "pelvis": {
+       "pitch": 4
+      },
+      "spine_01": {
+       "pitch": -7
+      },
+      "spine_02": {
+       "pitch": -5
+      },
+      "spine_03": {
+       "pitch": 6
+      },
+      "neck": {
+       "pitch": -12
+      },
+      "head": {
+       "pitch": 4
+      },
+      "tail_01": {
+       "pitch": 18
+      },
+      "tail_02": {
+       "pitch": 10
+      },
+      "thigh_R": {
+       "pitch": 22.6
+      },
+      "shin_R": {
+       "pitch": -37
+      },
+      "foot_R": {
+       "pitch": 12.7
+      },
+      "upper_fore_R": {
+       "pitch": -18,
+       "roll": -4
+      },
+      "fore_R": {
+       "pitch": 60.9
+      },
+      "hand_R": {
+       "pitch": -11.7
+      }
+     }
+    },
+    {
+     "t": 0.78,
+     "ease": "in",
+     "pose": {
+      "pelvis": {
+       "move": [
+        0,
+        0.04,
+        0.34
+       ],
+       "pitch": -4
+      },
+      "thigh_L": {
+       "pitch": -34
+      },
+      "shin_L": {
+       "pitch": 18
+      },
+      "foot_L": {
+       "pitch": -12
+      },
+      "upper_fore_L": {
+       "pitch": 62,
+       "roll": 6
+      },
+      "fore_L": {
+       "pitch": -18
+      },
+      "hand_L": {
+       "pitch": 10
+      },
+      "spine_01": {
+       "pitch": 3
+      },
+      "spine_02": {
+       "pitch": 3
+      },
+      "spine_03": {
+       "pitch": -2
+      },
+      "neck": {
+       "pitch": -4
+      },
+      "head": {
+       "pitch": 6
+      },
+      "tail_01": {
+       "pitch": -6
+      },
+      "tail_02": {
+       "pitch": -10
+      },
+      "thigh_R": {
+       "pitch": -34
+      },
+      "shin_R": {
+       "pitch": 18
+      },
+      "foot_R": {
+       "pitch": -12
+      },
+      "upper_fore_R": {
+       "pitch": 62,
+       "roll": -6
+      },
+      "fore_R": {
+       "pitch": -18
+      },
+      "hand_R": {
+       "pitch": 10
+      }
+     }
+    },
+    {
+     "t": 1.3,
+     "ease": "smooth",
+     "pose": {}
+    }
+   ]
+  },
+  "death": {
+   "length": 1.2,
+   "ground": "all",
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {}
+    },
+    {
+     "t": 0.25,
+     "pose": {
+      "spine_03": {
+       "pitch": 10
+      },
+      "neck": {
+       "pitch": 12
+      },
+      "head": {
+       "pitch": 10
+      }
+     }
+    },
+    {
+     "t": 1.0,
+     "ease": "in",
+     "pose": {
+      "pelvis": {
+       "roll": 8
+      },
+      "spine_02": {
+       "roll": 6
+      },
+      "thigh_L": {
+       "pitch": 40,
+       "roll": 20
+      },
+      "shin_L": {
+       "pitch": -70
+      },
+      "foot_L": {
+       "pitch": 30
+      },
+      "upper_fore_L": {
+       "pitch": -40,
+       "roll": 25
+      },
+      "fore_L": {
+       "pitch": 80
+      },
+      "hand_L": {
+       "pitch": -30
+      },
+      "neck": {
+       "pitch": -26
+      },
+      "head": {
+       "pitch": -18,
+       "roll": 20
+      },
+      "tail_01": {
+       "pitch": -12
+      },
+      "thigh_R": {
+       "pitch": 40,
+       "roll": -20
+      },
+      "shin_R": {
+       "pitch": -70
+      },
+      "foot_R": {
+       "pitch": 30
+      },
+      "upper_fore_R": {
+       "pitch": -40,
+       "roll": -25
+      },
+      "fore_R": {
+       "pitch": 80
+      },
+      "hand_R": {
+       "pitch": -30
+      }
+     }
+    },
+    {
+     "t": 1.2,
+     "ease": "out",
+     "pose": {
+      "pelvis": {
+       "roll": 8
+      },
+      "spine_02": {
+       "roll": 6
+      },
+      "thigh_L": {
+       "pitch": 40,
+       "roll": 20
+      },
+      "shin_L": {
+       "pitch": -70
+      },
+      "foot_L": {
+       "pitch": 30
+      },
+      "upper_fore_L": {
+       "pitch": -40,
+       "roll": 25
+      },
+      "fore_L": {
+       "pitch": 80
+      },
+      "hand_L": {
+       "pitch": -30
+      },
+      "neck": {
+       "pitch": -26
+      },
+      "head": {
+       "pitch": -18,
+       "roll": 20
+      },
+      "tail_01": {
+       "pitch": -12
+      },
+      "thigh_R": {
+       "pitch": 40,
+       "roll": -20
+      },
+      "shin_R": {
+       "pitch": -70
+      },
+      "foot_R": {
+       "pitch": 30
+      },
+      "upper_fore_R": {
+       "pitch": -40,
+       "roll": -25
+      },
+      "fore_R": {
+       "pitch": 80
+      },
+      "hand_R": {
+       "pitch": -30
+      }
+     }
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "all four feet on the ground at rest",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "bones": [
+    "hand_L",
+    "hand_R",
+    "foot_L",
+    "foot_R"
+   ],
+   "tol": 0.02,
+   "slide": 0.03
+  },
+  {
+   "name": "foreclaws stay planted in the crouch",
+   "type": "feet_planted",
+   "clip": "attack",
+   "t": 0.5,
+   "bones": [
+    "hand_L",
+    "hand_R",
+    "foot_L",
+    "foot_R"
+   ],
+   "tol": 0.02,
+   "slide": 0.06
+  },
+  {
+   "name": "low crouch before the lunge (hips lowered)",
+   "type": "drop",
+   "clip": "attack",
+   "t": 0.5,
+   "bone": "pelvis",
+   "min": 0.1
+  },
+  {
+   "name": "foreclaws clear the beak in the lunge",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.78,
+   "a": [
+    "part:claw_f*"
+   ],
+   "b": [
+    "part:beak"
+   ],
+   "min": 0.03
+  },
+  {
+   "name": "plates, spikes and beak are rigid",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "parts": [
+    "part:*"
+   ]
+  }
+ ]
+}

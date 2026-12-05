@@ -383,10 +383,49 @@ def leaves(p):
     return bm_
 
 
+def plate(p):
+    """A flat slab cut to an outline (door shields, fins): outline points [x, y] in units of
+    size [w, h], laid in the plane through `at` spanned by `side` (x) and `up` (y), extruded
+    `thick` along `out`. A raised `ridge` runs along the y axis on the outer face."""
+    c, up = bv(p["at"]), bv(p["up"]).normalized()
+    out = bv(p["out"])
+    out = (out - up * out.dot(up)).normalized()
+    side = up.cross(out).normalized()
+    w, h = p["size"]
+    th = p.get("thick", 0.03)
+    pts2 = [Vector((x * w, y * h, 0)) for x, y in p["outline"]]
+    from mathutils.geometry import tessellate_polygon
+    tris = tessellate_polygon([pts2])
+    bm_ = bmesh.new()
+    pos = [c + side * q.x + up * q.y for q in pts2]
+    top = [bm_.verts.new(q + out * th * 0.5) for q in pos]
+    bot = [bm_.verts.new(q - out * th * 0.5) for q in pos]
+    for t in tris:
+        bm_.faces.new([top[i] for i in t])
+        bm_.faces.new([bot[i] for i in reversed(t)])
+    n = len(pos)
+    for k in range(n):
+        bm_.faces.new((top[k], bot[k], bot[(k + 1) % n], top[(k + 1) % n]))
+    if p.get("ridge"):
+        ys = [q.y for q in pts2]
+        a_, b_ = c + up * (min(ys) * 0.85), c + up * (max(ys) * 0.85)
+        rw = p.get("ridge_width", 0.15) * w
+        base = [bm_.verts.new(v + out * th * 0.5) for v in (a_ - side * rw, b_ - side * rw, b_ + side * rw, a_ + side * rw)]
+        apx = [bm_.verts.new(v + out * (th * 0.5 + p["ridge"])) for v in (a_, b_)]
+        bm_.faces.new((base[0], base[1], apx[1], apx[0]))
+        bm_.faces.new((base[2], base[3], apx[0], apx[1]))
+        bm_.faces.new((base[1], base[2], apx[1]))
+        bm_.faces.new((base[3], base[0], apx[0]))
+    bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces)
+    return bm_
+
+
 def core(p):
     bm_ = bmesh.new()
-    bmesh.ops.create_icosphere(bm_, subdivisions=p.get("subdiv", 1), radius=p["radius"],
-                               matrix=Matrix.Translation(bv(p["at"])))
+    r = p["radius"]
+    rr = r if isinstance(r, list) else [r, r, r]          # [x, y-up, z-fwd] radii: an ellipsoid
+    bmesh.ops.create_icosphere(bm_, subdivisions=p.get("subdiv", 1), radius=1.0,
+                               matrix=Matrix.Translation(bv(p["at"])) @ Matrix.Diagonal((rr[0], rr[2], rr[1], 1.0)))
     return bm_
 
 
@@ -394,7 +433,7 @@ def mirrored(p):
     q = json.loads(json.dumps(p))
     sw = lambda n: n[:-2] + "_R" if n.endswith("_L") else n
     q["name"], q["bone"] = sw(p["name"]), sw(p["bone"])
-    for k in ("from", "to", "at", "dir", "ref", "offset"):
+    for k in ("from", "to", "at", "dir", "ref", "offset", "up", "out"):
         if isinstance(q.get(k), list):
             q[k][0] = -q[k][0]
     if "angles" in q:
@@ -412,7 +451,8 @@ for p in SPEC.get("parts", []):
         part_specs.append(mirrored(p))
 parts = []
 for p in part_specs:
-    builder = {"shell": shell, "crystal": crystal, "core": core, "scatter": scatter, "leaves": leaves}[p["type"]]
+    builder = {"shell": shell, "crystal": crystal, "core": core, "scatter": scatter, "leaves": leaves,
+               "plate": plate}[p["type"]]
     parts.append(part_object(p["name"], builder(p), p["bone"], p.get("material", "chitin")))
 
 # ------------------------------------------------------------------ 5. join; materials; masks
@@ -641,6 +681,9 @@ for mname, slot in slots.items():
     b.inputs["Roughness"].default_value = md.get("rough", 0.15)
     b.inputs["Emission Color"].default_value = rgb(md.get("glow", md["color"]))
     b.inputs["Emission Strength"].default_value = md.get("glow_strength", 0.0)
+    if md.get("alpha", 1.0) < 1.0:   # glass: exported as an alpha-blended glTF material
+        b.inputs["Alpha"].default_value = md["alpha"]
+        m.blend_method = "BLEND"
 
 # ------------------------------------------------------------------ 7. animation
 
@@ -656,6 +699,7 @@ def clear_pose():
     for pb in arm.pose.bones:
         pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
 
 
 def apply_pose(pose):
@@ -673,6 +717,13 @@ def apply_pose(pose):
         pb.rotation_quaternion = M.inverted() @ R @ M
         if "move" in p:
             pb.location = M.inverted() @ bv(p["move"])
+        if "scale" in p:     # bone-local: a number, or [across, along the bone, across]
+            sc = p["scale"]
+            pb.scale = (sc, sc, sc) if not isinstance(sc, list) else tuple(sc)
+
+
+def _s3(s):
+    return list(s) if isinstance(s, list) else [s, s, s]
 
 
 def lerp_pose(a, b, t):
@@ -684,6 +735,9 @@ def lerp_pose(a, b, t):
             e[k] = pa.get(k, 0.0) + (pbb.get(k, 0.0) - pa.get(k, 0.0)) * t
         ma, mb = pa.get("move", [0, 0, 0]), pbb.get("move", [0, 0, 0])
         e["move"] = [ma[i] + (mb[i] - ma[i]) * t for i in range(3)]
+        if "scale" in pa or "scale" in pbb:
+            sa, sb = [_s3(pa.get("scale", 1.0)), _s3(pbb.get("scale", 1.0))]
+            e["scale"] = [sa[i] + (sb[i] - sa[i]) * t for i in range(3)]
         out[bn] = e
     return out
 
@@ -798,6 +852,8 @@ def set_clip_pose(clip, t):
             q[k] = q.get(k, 0.0) + p.get(k, 0.0)
         if "move" in p:
             q["move"] = p["move"]
+        if "scale" in p:
+            q["scale"] = p["scale"]
         pose[bn] = q
     apply_pose(pose)
     ground(clip.get("ground", "feet"))
@@ -805,6 +861,7 @@ def set_clip_pose(clip, t):
 
 arm.animation_data_create()
 clip_info = {}
+SCALED = "\"scale\"" in json.dumps(SPEC.get("clips", {}))   # scale tracks only for rigs that use them
 for cname, clip in SPEC["clips"].items():
     act = bpy.data.actions.new(cname)
     arm.animation_data.action = act
@@ -814,6 +871,8 @@ for cname, clip in SPEC["clips"].items():
         for pb in arm.pose.bones:
             pb.keyframe_insert("rotation_quaternion", frame=f + 1)
             pb.keyframe_insert("location", frame=f + 1)
+            if SCALED:
+                pb.keyframe_insert("scale", frame=f + 1)
     clip_info[cname] = {"frames": frames + 1, "length": clip["length"], "loop": clip.get("loop", False)}
     arm.animation_data.action = None
 

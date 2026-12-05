@@ -8,6 +8,9 @@ const ModelLook := preload("res://scripts/looks/model_look.gd")
 const MODELS := {
 	"grunt": "res://content/creatures/echo_husk.glb",
 	"broodling": "res://content/creatures/hive_mite.glb",
+	"runner": "res://content/creatures/furlong_runner.glb",
+	"spitter": "res://content/creatures/siltmaw_spitter.glb",
+	"bulwark": "res://content/creatures/doorward_bulwark.glb",
 }
 
 

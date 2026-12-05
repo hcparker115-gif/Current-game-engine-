@@ -26,13 +26,15 @@ exporter. On Debian/Ubuntu: `apt-get install blender python3-numpy`.
 | Body | a sphere per joint, a tapered cone per bone, ellipsoid muscle masses; fused with a voxel remesh, smoothed, decimated to `body_tris` |
 | Skeleton | from the same joints; `digits` generates finger chains (thumb 2 joints, fingers 3) |
 | Body weights | Blender's automatic (heat) weights, at most 4 per vertex, normalised |
-| Hard parts | curved shells (`shell`), scattered leaf plates (`scatter`), placed plates (`leaves`), crystals (`crystal`) and a core (`core`); faceted and weighted 100% to one bone; `"mirror": true` makes the `_R` copy |
+| Hard parts | curved shells (`shell`), scattered leaf plates (`scatter`), placed plates (`leaves`), flat slabs cut to an outline (`plate`, for shields and fins), crystals (`crystal`) and a core (`core`, a sphere or an ellipsoid); faceted and weighted 100% to one bone; `"mirror": true` makes the `_R` copy. A material with `alpha` below 1 is see-through glass |
 | Surface | a procedural dark-chitin shader (plate cells, seams, edge wear, sinew fibres, joint glow) baked by Cycles to albedo, roughness, normal and emission maps |
 | Clips | keyed poses or a gait generator, eased, with a ground solver that keeps feet at rest height (or the lowest bone on the floor for a death) |
 | Checks | on the deformed mesh: clearance between parts, feet planted, pelvis lowered, core visible from the front, rigid parts |
 
 Pose angles are in degrees in armature space: `pitch` moves a limb's tip forward and up, `yaw`
-turns toward the character's left, `roll` turns about the forward axis. Definition space is metres,
+turns toward the character's left, `roll` turns about the forward axis. `move` shifts a bone, and
+`scale` (a number, or `[across, along, across]` in the bone's own axes) swells it and whatever is
+weighted to it, such as a throat sac. Definition space is metres,
 +Y up, +Z forward; the character's right is −X, so `_L` bones are on +X.
 
 ## Props

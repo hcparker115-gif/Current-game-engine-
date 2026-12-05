@@ -1,0 +1,310 @@
+{
+ "name": "doorward_bulwark",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "both feet on the ground at rest",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "foot_L": 0.01,
+     "foot_R": 0.01
+    },
+    "slide": {
+     "foot_L": 0.0,
+     "foot_R": 0.0
+    }
+   },
+   "tolerance": 0.02,
+   "slide_tolerance": 0.03,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "staggered brace: both feet on the ground",
+   "type": "feet_planted",
+   "clip": "attack",
+   "t": 0.45,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "foot_L": 0.0051,
+     "foot_R": 0.0001
+    },
+    "slide": {
+     "foot_L": 0.0885,
+     "foot_R": 0.1006
+    }
+   },
+   "tolerance": 0.03,
+   "slide_tolerance": 0.3,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "brace: hips lowered",
+   "type": "drop",
+   "clip": "attack",
+   "t": 0.45,
+   "evidence": "deterministic",
+   "measured": 0.1093,
+   "min": 0.06,
+   "passed": true,
+   "detail": "pelvis lowered from rest"
+  },
+  {
+   "name": "lifted left shield clears the head",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.45,
+   "evidence": "deterministic",
+   "measured": 0.192,
+   "min": 0.03,
+   "passed": true,
+   "detail": "closest distance between 63 and 232 vertices"
+  },
+  {
+   "name": "the two shields do not cross in the brace",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.45,
+   "evidence": "deterministic",
+   "measured": 0.4901,
+   "min": 0.01,
+   "passed": true,
+   "detail": "closest distance between 43 and 43 vertices"
+  },
+  {
+   "name": "shields clear the thighs at rest",
+   "type": "clearance",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0.1082,
+   "min": 0.01,
+   "passed": true,
+   "detail": "closest distance between 36 and 737 vertices"
+  },
+  {
+   "name": "plates, shields and shards are rigid",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 96304,
+  "tris": 9000
+ },
+ "tris": 11392,
+ "verts": 5922,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "pelvis",
+   "root"
+  ],
+  [
+   "spine_01",
+   "pelvis"
+  ],
+  [
+   "chest",
+   "spine_01"
+  ],
+  [
+   "neck",
+   "chest"
+  ],
+  [
+   "head",
+   "neck"
+  ],
+  [
+   "jaw",
+   "head"
+  ],
+  [
+   "clavicle_L",
+   "chest"
+  ],
+  [
+   "upper_arm_L",
+   "clavicle_L"
+  ],
+  [
+   "forearm_L",
+   "upper_arm_L"
+  ],
+  [
+   "hand_L",
+   "forearm_L"
+  ],
+  [
+   "shield_L",
+   "forearm_L"
+  ],
+  [
+   "shield_wing_L",
+   "shield_L"
+  ],
+  [
+   "clavicle_R",
+   "chest"
+  ],
+  [
+   "upper_arm_R",
+   "clavicle_R"
+  ],
+  [
+   "forearm_R",
+   "upper_arm_R"
+  ],
+  [
+   "hand_R",
+   "forearm_R"
+  ],
+  [
+   "shield_R",
+   "forearm_R"
+  ],
+  [
+   "shield_wing_R",
+   "shield_R"
+  ],
+  [
+   "thigh_L",
+   "pelvis"
+  ],
+  [
+   "shin_L",
+   "thigh_L"
+  ],
+  [
+   "foot_L",
+   "shin_L"
+  ],
+  [
+   "toe_L",
+   "foot_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis"
+  ],
+  [
+   "shin_R",
+   "thigh_R"
+  ],
+  [
+   "foot_R",
+   "shin_R"
+  ],
+  [
+   "toe_R",
+   "foot_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "chitin",
+  "core",
+  "face",
+  "glass",
+  "shard",
+  "spike"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 63,
+   "length": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "frames": 30,
+   "length": 1.2,
+   "loop": true
+  },
+  "attack": {
+   "frames": 37,
+   "length": 1.5,
+   "loop": false
+  },
+  "death": {
+   "frames": 44,
+   "length": 1.8,
+   "loop": false
+  }
+ },
+ "parts": {
+  "shield_in_L": 18,
+  "shield_out_L": 18,
+  "window_in_L": 10,
+  "window_out_L": 10,
+  "hinge_L": 8,
+  "shield_shard_L": 7,
+  "wing_shard_L": 7,
+  "shield_face_L_eye_a": 42,
+  "shield_face_L_eye_b": 42,
+  "shield_face_L_mask": 42,
+  "shield_face_L_mouth": 12,
+  "shield_in_R": 18,
+  "shield_out_R": 18,
+  "window_in_R": 10,
+  "window_out_R": 10,
+  "hinge_R": 8,
+  "shield_shard_R": 7,
+  "wing_shard_R": 7,
+  "shield_face_R_eye_a": 42,
+  "shield_face_R_eye_b": 42,
+  "shield_face_R_mask": 42,
+  "shield_face_R_mouth": 12,
+  "pauldron_L": 117,
+  "pauldron_R": 117,
+  "arm_plates_L": 78,
+  "arm_plates_R": 78,
+  "thigh_plates_L": 78,
+  "thigh_plates_R": 78,
+  "shin_plates_L": 52,
+  "shin_plates_R": 52,
+  "back_plates": 156,
+  "chest_plates": 52,
+  "brow": 26,
+  "eye_L": 6,
+  "eye_R": 6,
+  "shoulder_shard_0_L": 7,
+  "shoulder_shard_0_R": 7,
+  "shoulder_shard_1_L": 7,
+  "shoulder_shard_1_R": 7,
+  "shoulder_shard_2_L": 7,
+  "shoulder_shard_2_R": 7,
+  "shoulder_shard_3_L": 7,
+  "shoulder_shard_3_R": 7,
+  "claw0_L": 6,
+  "claw0_R": 6,
+  "claw1_L": 6,
+  "claw1_R": 6,
+  "claw2_L": 6,
+  "claw2_R": 6
+ },
+ "texture_size": 1024,
+ "hands": 0,
+ "size": [
+  1.528,
+  1.606,
+  0.658
+ ],
+ "seconds": 7.8,
+ "glb_bytes": 1984308
+}

@@ -1,0 +1,308 @@
+{
+ "name": "siltmaw_spitter",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "all four feet on the ground at rest",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "hand_L": 0.0,
+     "hand_R": 0.0,
+     "foot_L": 0.0,
+     "foot_R": 0.0
+    },
+    "slide": {
+     "hand_L": 0.0,
+     "hand_R": 0.0,
+     "foot_L": 0.0,
+     "foot_R": 0.0
+    }
+   },
+   "tolerance": 0.02,
+   "slide_tolerance": 0.03,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "braced: all four feet planted in the windup",
+   "type": "feet_planted",
+   "clip": "attack",
+   "t": 0.5,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "hand_L": 0.0118,
+     "hand_R": 0.0118,
+     "foot_L": 0.0,
+     "foot_R": 0.0
+    },
+    "slide": {
+     "hand_L": 0.0221,
+     "hand_R": 0.0221,
+     "foot_L": 0.0004,
+     "foot_R": 0.0004
+    }
+   },
+   "tolerance": 0.02,
+   "slide_tolerance": 0.06,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "braced: body lowered for the windup",
+   "type": "drop",
+   "clip": "attack",
+   "t": 0.5,
+   "evidence": "deterministic",
+   "measured": 0.0763,
+   "min": 0.05,
+   "passed": true,
+   "detail": "pelvis lowered from rest"
+  },
+  {
+   "name": "lower teeth clear the swollen sac in the windup",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.5,
+   "evidence": "deterministic",
+   "measured": 0.0257,
+   "min": 0.01,
+   "passed": true,
+   "detail": "closest distance between 48 and 162 vertices"
+  },
+  {
+   "name": "the open jaw clears the sac when it spits",
+   "type": "clearance",
+   "clip": "attack",
+   "t": 0.78,
+   "evidence": "deterministic",
+   "measured": 0.0437,
+   "min": 0.01,
+   "passed": true,
+   "detail": "closest distance between 90 and 162 vertices"
+  },
+  {
+   "name": "plates, ridge, teeth and sac are rigid",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 80408,
+  "tris": 7500
+ },
+ "tris": 9590,
+ "verts": 4995,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "pelvis",
+   "root"
+  ],
+  [
+   "spine_01",
+   "pelvis"
+  ],
+  [
+   "spine_02",
+   "spine_01"
+  ],
+  [
+   "neck_01",
+   "spine_02"
+  ],
+  [
+   "neck_02",
+   "neck_01"
+  ],
+  [
+   "head",
+   "neck_02"
+  ],
+  [
+   "jaw",
+   "head"
+  ],
+  [
+   "sac",
+   "neck_02"
+  ],
+  [
+   "upper_fore_L",
+   "spine_01"
+  ],
+  [
+   "fore_L",
+   "upper_fore_L"
+  ],
+  [
+   "hand_L",
+   "fore_L"
+  ],
+  [
+   "upper_fore_R",
+   "spine_01"
+  ],
+  [
+   "fore_R",
+   "upper_fore_R"
+  ],
+  [
+   "hand_R",
+   "fore_R"
+  ],
+  [
+   "tail_01",
+   "pelvis"
+  ],
+  [
+   "tail_02",
+   "tail_01"
+  ],
+  [
+   "thigh_L",
+   "pelvis"
+  ],
+  [
+   "shin_L",
+   "thigh_L"
+  ],
+  [
+   "foot_L",
+   "shin_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis"
+  ],
+  [
+   "shin_R",
+   "thigh_R"
+  ],
+  [
+   "foot_R",
+   "shin_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "chitin",
+  "core",
+  "face",
+  "glass",
+  "shard",
+  "spike",
+  "tooth"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 59,
+   "length": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "frames": 20,
+   "length": 0.8,
+   "loop": true
+  },
+  "attack": {
+   "frames": 35,
+   "length": 1.4,
+   "loop": false
+  },
+  "death": {
+   "frames": 32,
+   "length": 1.3,
+   "loop": false
+  }
+ },
+ "parts": {
+  "ridge_0": 7,
+  "ridge_1": 7,
+  "ridge_1_L": 6,
+  "ridge_1_R": 6,
+  "ridge_2": 7,
+  "ridge_2_L": 6,
+  "ridge_2_R": 6,
+  "ridge_3": 7,
+  "ridge_3_L": 6,
+  "ridge_3_R": 6,
+  "ridge_4": 7,
+  "ridge_4_L": 6,
+  "ridge_4_R": 6,
+  "ridge_5": 7,
+  "ridge_6": 7,
+  "back_plates_L": 26,
+  "back_plates_R": 26,
+  "rump_plates_L": 26,
+  "rump_plates_R": 26,
+  "neck_plates": 26,
+  "skull": 52,
+  "tooth_up0_L": 6,
+  "tooth_up0_R": 6,
+  "tooth_lo0_L": 6,
+  "tooth_lo0_R": 6,
+  "tooth_up1_L": 6,
+  "tooth_up1_R": 6,
+  "tooth_lo1_L": 6,
+  "tooth_lo1_R": 6,
+  "tooth_up2_L": 6,
+  "tooth_up2_R": 6,
+  "tooth_lo2_L": 6,
+  "tooth_lo2_R": 6,
+  "tooth_up3_L": 6,
+  "tooth_up3_R": 6,
+  "tooth_lo3_L": 6,
+  "tooth_lo3_R": 6,
+  "maw_glow": 42,
+  "eye_L": 6,
+  "eye_R": 6,
+  "sac": 162,
+  "sac_face_eye_a": 42,
+  "sac_face_eye_b": 42,
+  "sac_face_mask": 42,
+  "sac_face_mouth": 12,
+  "thigh_plates_L": 65,
+  "thigh_plates_R": 65,
+  "upper_fore_plates_L": 52,
+  "upper_fore_plates_R": 52,
+  "shin_plates_L": 52,
+  "shin_plates_R": 52,
+  "fore_plates_L": 52,
+  "fore_plates_R": 52,
+  "claw_f0_L": 6,
+  "claw_f0_R": 6,
+  "claw_h0_L": 6,
+  "claw_h0_R": 6,
+  "claw_f1_L": 6,
+  "claw_f1_R": 6,
+  "claw_h1_L": 6,
+  "claw_h1_R": 6,
+  "claw_f2_L": 6,
+  "claw_f2_R": 6,
+  "claw_h2_L": 6,
+  "claw_h2_R": 6
+ },
+ "texture_size": 1024,
+ "hands": 0,
+ "size": [
+  0.695,
+  1.014,
+  1.937
+ ],
+ "seconds": 6.2,
+ "glb_bytes": 1788864
+}

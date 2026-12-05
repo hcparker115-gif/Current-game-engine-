@@ -25,6 +25,8 @@ var _path_i := 0
 var _repath := 0.0
 var _attack_cd := 0.0
 var _windup := -1.0
+var _spit_wind := -1.0
+const SPIT_WINDUP := 0.5
 var _spit_cd := 2.0
 var _rise := 0.7
 var _flash := 0.0
@@ -128,7 +130,7 @@ func _physics_process(dt: float) -> void:
 	# face the player, animate
 	if to_player.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(to_player.x, to_player.z), minf(dt * 10.0, 1.0))
-	look.animate(dt, Vector2(velocity.x, velocity.z).length(), _windup, _windup_total)
+	look.animate(dt, Vector2(velocity.x, velocity.z).length(), _windup if _spit_wind < 0.0 else _spit_wind, _windup_total)
 
 
 func _steer(to_player: Vector3, dist: float) -> Vector3:
@@ -160,9 +162,16 @@ func _spitter(dt: float, dist: float, to_player: Vector3) -> Vector3:
 	_spit_cd -= dt
 	var eye := global_position + Vector3(0, head_y, 0)
 	var sees: bool = game.clear_line(eye, game.player.global_position + Vector3(0, 1.2, 0))
+	if _spit_wind >= 0.0:
+		# braced windup: the look plays its attack clip; the glob leaves as the jaw opens
+		_spit_wind -= dt
+		if _spit_wind < 0.0 and game.player_alive():
+			spit.emit(self, eye + to_player.normalized() * 0.6, game.player.global_position + Vector3(0, 1.0, 0))
+		return Vector3.ZERO
 	if sees and dist < float(def.reach) and _spit_cd <= 0.0 and game.player_alive():
 		_spit_cd = randf_range(2.0, 2.8)
-		spit.emit(self, eye + to_player.normalized() * 0.6, game.player.global_position + Vector3(0, 1.0, 0))
+		_spit_wind = SPIT_WINDUP
+		_windup_total = SPIT_WINDUP
 	if not sees or dist > float(def.reach) * 0.9:
 		return _steer(to_player, dist)
 	if dist < 8.0:
