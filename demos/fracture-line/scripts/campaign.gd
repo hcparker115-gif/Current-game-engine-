@@ -32,6 +32,10 @@ const WEAPONS := [
 ]
 const MAX_TIER := 3   # Mk II, III, IV
 
+## Weapon levels: every kill gives the gun that made it XP (the enemy's glass value). Each level
+## adds 5% damage, 3% fire rate, 5% magazine and takes 3% off the reload, on top of the Mk tier.
+const MAX_LEVEL := 10
+
 const GEAR := [
 	{"id": "plating", "name": "Hard-light plating", "max": 4, "cost": 600, "desc": "+25 max health per level."},
 	{"id": "capacitor", "name": "Pulse capacitor", "max": 2, "cost": 900, "desc": "Your hard-light pulse recharges 25% faster per level."},
@@ -56,18 +60,18 @@ const ENEMIES := {
 
 ## Four arenas. `mix` is the share of each enemy type in a wave's budget.
 const LEVELS := [
-	{"id": "depot", "name": "Greendale Supply Depot", "waves": 5, "sky": Color("0a0f1e"), "fog": Color("141c30"), "lamp": Color("ffae55"),
+	{"id": "depot", "name": "Greendale Supply Depot", "waves": 8, "sky": Color("0a0f1e"), "fog": Color("141c30"), "lamp": Color("ffae55"),
 		"blurb": "Greendale's converted farm freight yard, after dark. The Hive is coming up through the loading yard.",
 		"mix": {"broodling": 0.45, "grunt": 0.4, "runner": 0.15}},
-	{"id": "docks", "name": "Greendale River Dock", "waves": 5, "sky": Color("141b26"), "fog": Color("4a525d"), "lamp": Color("ffb35c"),
+	{"id": "docks", "name": "Greendale River Dock", "waves": 8, "sky": Color("141b26"), "fog": Color("4a525d"), "lamp": Color("ffb35c"),
 		"blurb": "Greendale's river landing below the broken bridge: warehouse lamps, a grounded barge, and the Hive coming up out of cold grey water.",
 		"mix": {"broodling": 0.3, "grunt": 0.35, "runner": 0.2, "spitter": 0.15}},
-	{"id": "foundry", "name": "Cinder Forge", "waves": 5, "sky": Color("100818"), "fog": Color("3a2234"), "lamp": Color("ff7a2a"),
+	{"id": "foundry", "name": "Cinder Forge", "waves": 9, "sky": Color("100818"), "fog": Color("3a2234"), "lamp": Color("ff7a2a"),
 		"blurb": "A ruined Sentinel forge. The great furnace still breathes, and the Hive has come up through the brick.",
 		"mix": {"broodling": 0.25, "grunt": 0.3, "runner": 0.2, "spitter": 0.15, "bulwark": 0.1}},
-	{"id": "heart", "name": "Crystal Wasteland", "waves": 6, "sky": Color("23232e"), "fog": Color("5e5868"), "lamp": Color("b36cff"),
+	{"id": "heart", "name": "Crystal Wasteland", "waves": 10, "sky": Color("23232e"), "fog": Color("5e5868"), "lamp": Color("b36cff"),
 		"blurb": "Collapsed ground overtaken by memory-glass, under the Memory Spire. Every fracture meets here. Seal it, and the Hive has nowhere to come from.",
-		"mix": {"broodling": 0.25, "grunt": 0.25, "runner": 0.2, "spitter": 0.15, "bulwark": 0.15}, "boss_wave": 6},
+		"mix": {"broodling": 0.25, "grunt": 0.25, "runner": 0.2, "spitter": 0.15, "bulwark": 0.15}, "boss_wave": 10},
 ]
 
 const DIFFICULTY := {
@@ -80,6 +84,7 @@ const DIFFICULTY := {
 var glass := 0
 var unlocked_level := 0          # highest level index you can start
 var owned := {"revolver": 0}     # weapon id -> tier (0 = base)
+var xp := {}                     # weapon id -> total XP earned with it
 var gear := {}                   # gear id -> level
 var best := {}                   # level id -> best wave reached
 var completed := {}              # level id -> true
@@ -110,9 +115,54 @@ func stats(id: String) -> Dictionary:
 	w.dmg = float(w.dmg) * (1.0 + 0.25 * t)
 	w.mag = int(round(float(w.mag) * (1.0 + 0.2 * t)))
 	w.reload = float(w.reload) * (1.0 - 0.1 * t)
+	var lv := level_of(id) - 1
+	w.level = lv + 1
+	w.dmg = float(w.dmg) * (1.0 + 0.05 * lv)
+	w.rate = float(w.rate) * (1.0 + 0.03 * lv)
+	w.mag = int(round(float(w.mag) * (1.0 + 0.05 * lv)))
+	w.reload = float(w.reload) * (1.0 - 0.03 * lv)
 	if int(w.reserve) > 0:
 		w.reserve = int(float(w.reserve) * (1.0 + 0.2 * t) * (1.0 + 0.5 * gear.get("satchel", 0)))
 	return w
+
+
+## XP needed to go from `lv` to lv + 1.
+static func xp_step(lv: int) -> int:
+	return 100 + 80 * lv
+
+
+## Total XP at which a gun reaches `lv` (level 1 is 0).
+static func xp_for(lv: int) -> int:
+	var total := 0
+	for l in range(1, lv):
+		total += xp_step(l)
+	return total
+
+
+func level_of(id: String) -> int:
+	var x: int = xp.get(id, 0)
+	var lv := 1
+	while lv < MAX_LEVEL and x >= xp_for(lv + 1):
+		lv += 1
+	return lv
+
+
+## 0..1 progress towards the next level (1 at the cap).
+func level_progress(id: String) -> float:
+	var lv := level_of(id)
+	if lv >= MAX_LEVEL:
+		return 1.0
+	return float(int(xp.get(id, 0)) - xp_for(lv)) / float(xp_step(lv))
+
+
+## Credit a kill to a gun. Returns the new level if it went up, else 0.
+func add_xp(id: String, amount: int) -> int:
+	if not owned.has(id):
+		return 0
+	var before := level_of(id)
+	xp[id] = int(xp.get(id, 0)) + amount
+	var after := level_of(id)
+	return after if after > before else 0
 
 
 static func tier_name(t: int) -> String:
@@ -189,7 +239,7 @@ static func wave_plan(level: int, wave: int, difficulty: String, seed_value: int
 	var L: Dictionary = LEVELS[level]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + level * 1000 + wave
-	var budget := (6.0 + 6.0 * wave) * (1.0 + 0.45 * level) * float(DIFFICULTY[difficulty].count)
+	var budget := (6.0 + 5.0 * wave) * (1.0 + 0.35 * level) * float(DIFFICULTY[difficulty].count)
 	var out: Array[String] = []
 	var weights: Dictionary = L.mix
 	var cost := {"broodling": 0.5, "grunt": 1.0, "runner": 1.0, "spitter": 1.5, "bulwark": 4.0}
@@ -215,13 +265,17 @@ static func wave_plan(level: int, wave: int, difficulty: String, seed_value: int
 		spent += float(cost[pick]) * (3.0 if pick == "broodling" else 1.0)
 	if L.has("boss_wave") and wave == int(L.boss_wave):
 		out.insert(mini(6, out.size()), "apex")
+	elif wave == int(L.waves) and level > 0:
+		# a final wave ends with a Bulwark escort, so it lands as a climax
+		for k in level + 1:
+			out.append("bulwark")
 	return out
 
 
 # ------------------------------------------------------------------ save
 
 func to_save() -> Dictionary:
-	return {"glass": glass, "unlocked_level": unlocked_level, "owned": owned.duplicate(), "gear": gear.duplicate(),
+	return {"glass": glass, "unlocked_level": unlocked_level, "owned": owned.duplicate(), "xp": xp.duplicate(), "gear": gear.duplicate(),
 		"best": best.duplicate(), "completed": completed.keys(), "kills": kills, "play_time": play_time}
 
 
@@ -233,6 +287,11 @@ func from_save(d: Dictionary) -> void:
 	for k in o:
 		if weapon_index(str(k)) >= 0:
 			owned[str(k)] = clampi(int(o[k]), 0, MAX_TIER)
+	xp = {}
+	var x: Dictionary = d.get("xp", {})
+	for k in x:
+		if owned.has(str(k)):
+			xp[str(k)] = maxi(int(x[k]), 0)
 	gear = {}
 	var g: Dictionary = d.get("gear", {})
 	for k in g:

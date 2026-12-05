@@ -504,6 +504,14 @@ func _on_enemy_died(e, headshot: bool) -> void:
 	_run.earned += g
 	campaign.kills += 1
 	_run.kills += 1
+	var gun: String = player.arsenal.current()
+	var up: int = campaign.add_xp(gun, int(e.def.glass))
+	if up > 0:
+		player.arsenal.refresh_loadout(false)
+		hud.banner("%s  LEVEL %d" % [str(Campaign.weapon(gun).name).to_upper(), up], "+5% damage  ·  faster fire and reload  ·  bigger magazine", 2.2)
+		audio.play("wave_clear", 1.25, -3.0)
+		if _auto > 0.0:
+			print("[autoplay] %s reached Lv %d at %ds" % [gun, up, int(_auto_t)])
 	if headshot:
 		_run.heads += 1
 	audio.play_at("kill", e.global_position, randf_range(0.9, 1.1))
@@ -865,6 +873,10 @@ func _auto_finish() -> void:
 	var c := campaign
 	print("[autoplay] done: level %d wave %d, waves cleared %d, levels won %d, deaths %d" % [level_index, wave, _auto_log.waves, _auto_log.levels_won, _auto_log.deaths])
 	print("[autoplay] glass %d, kills %d, owned %s, gear %s" % [c.glass, c.kills, c.owned, c.gear])
+	var lv := {}
+	for id in c.owned:
+		lv[id] = "Lv %d (%d xp)" % [c.level_of(id), int(c.xp.get(id, 0))]
+	print("[autoplay] weapon levels %s" % lv)
 	for e in enemies:
 		print("[autoplay] still alive: %s at %s, rising %.2f, hp %d" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1), e._rise, e.hp])
 	if not _queue.is_empty():

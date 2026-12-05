@@ -230,7 +230,7 @@ func _howto() -> void:
 	text.custom_minimum_size.x = 700
 	text.text = """Each fracture pours out the Hive in waves. Survive every wave to seal it and open the next arena.
 
-Kills earn glass. Between waves the armoury opens: buy the next gun on the ladder (revolver → Breacher → Swift SMG → Longwatch rifle → Javelin beam → Bastion minigun), upgrade guns up to Mk IV, or buy gear.
+Kills earn glass. Between waves the armoury opens: buy the next gun on the ladder (revolver → Breacher → Swift SMG → Longwatch rifle → Javelin beam → Bastion minigun), upgrade guns up to Mk IV, or buy gear. Every kill also gives XP to the gun that made it: guns level up to Lv 10, getting stronger each time.
 
 %s %s %s %s move  ·  %s sprint  ·  %s jump
 %s fire  ·  %s aim  ·  %s reload  ·  %s hard-light pulse (knocks back everything close)
@@ -380,7 +380,7 @@ func _weapon_row(w: Dictionary) -> Control:
 	v.add_theme_constant_override("separation", 0)
 	h.add_child(v)
 	var s: Dictionary = c.stats(id) if owned else w
-	var name := "%s  %s" % [w.name, Campaign.tier_name(int(s.get("tier", 0))) if owned else ""]
+	var name := "%s  %s" % [w.name, "%s  ·  Lv %d" % [Campaign.tier_name(int(s.get("tier", 0))), int(s.level)] if owned else ""]
 	v.add_child(Style.label(name, 18, Style.INK if owned else Style.DIM))
 	var pellets := "%d×" % int(s.pellets) if int(s.pellets) > 1 else ""
 	var res := "∞" if int(s.reserve) < 0 else str(s.reserve)

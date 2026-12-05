@@ -2,8 +2,8 @@
 
 A first-person horde shooter set in the Sentinel Verse, built with The Current on Godot 4.5–4.7.
 
-The Hive is pouring out of four fractures across Greendale and the wastes beyond it. Hold each arena for five waves (six in the
-last) to seal it. Kills earn glass. Between waves the armoury opens, and you work your way up the
+The Hive is pouring out of four fractures across Greendale and the wastes beyond it. Hold each arena to seal it: eight waves in the
+first two, nine in the Cinder Forge, ten in the Crystal Wasteland, where the Apex comes on the last. Kills earn glass. Between waves the armoury opens, and you work your way up the
 gear ladder from a six-shot service revolver (the Relay Six) to the Bastion minigun.
 
 ## The ladder
@@ -18,7 +18,14 @@ gear ladder from a six-shot service revolver (the Relay Six) to the Bastion mini
 | Bastion minigun | 9,000 | spins up, 24 rounds a second, slows you down |
 
 You buy the guns in order. Each one upgrades to Mk II, Mk III and Mk IV. Every tier adds 25% damage
-and 20% magazine size, and cuts 10% off the reload. The gear is:
+and 20% magazine size, and cuts 10% off the reload.
+
+Guns also level up with use. Every kill gives the gun that made it XP (the enemy's glass value), up
+to Lv 10: each level adds 5% damage, 3% fire rate and 5% magazine, and cuts 3% off the reload, on
+top of the Mk tier. Lv 2 takes 180 XP (about nine grunts); Lv 10 takes 4,500. The HUD shows the
+level and the progress to the next; levels are saved.
+
+The final wave of every arena after the first ends with a Bulwark escort. The gear is:
 
 - **Hard-light plating:** +25 max health.
 - **Pulse capacitor:** faster pulse.

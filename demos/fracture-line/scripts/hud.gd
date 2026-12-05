@@ -161,7 +161,8 @@ func refresh(dt: float) -> void:
 	_hp_label.add_theme_color_override("font_color", Style.BAD if p.hp < p.max_hp * 0.3 else Style.INK)
 	_pulse_label.text = "HARD-LIGHT PULSE  [%s]  READY" % _key("pulse") if p.pulse_cd <= 0.0 else "PULSE  %ds" % ceilf(p.pulse_cd)
 	_pulse_label.add_theme_color_override("font_color", Style.CYAN if p.pulse_cd <= 0.0 else Style.DIM)
-	_weapon_label.text = "%s  ·  %s" % [s.name, Campaign.tier_name(int(s.tier))]
+	_weapon_label.text = "%s  ·  %s  ·  Lv %d%s" % [s.name, Campaign.tier_name(int(s.tier)), int(s.level),
+		"" if int(s.level) >= Campaign.MAX_LEVEL else "  (%d%%)" % int(game.campaign.level_progress(id) * 100.0)]
 	_ammo_label.text = str(a.ammo[id])
 	_ammo_label.add_theme_color_override("font_color", Style.BAD if a.ammo[id] <= int(s.mag) / 5 else Style.INK)
 	var res: int = a.reserve[id]
