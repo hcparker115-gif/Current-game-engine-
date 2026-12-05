@@ -2,7 +2,7 @@
 
 A first-person horde shooter set in the Sentinel Verse, built with The Current on Godot 4.5–4.7.
 
-The Hive is pouring out of four fractures in the city. Hold each arena for five waves (six in the
+The Hive is pouring out of four fractures across Greendale and the wastes beyond it. Hold each arena for five waves (six in the
 last) to seal it. Kills earn glass. Between waves the armoury opens, and you work your way up the
 gear ladder from a six-shot service revolver (the Relay Six) to the Bastion minigun.
 
@@ -25,6 +25,68 @@ and 20% magazine size, and cuts 10% off the reload. The gear is:
 - **Ammo satchel:** more reserve ammo.
 - **Field medic kit:** faster health regeneration.
 
+## The zones
+
+Each of the four arenas is built in code from a set of the owner's concept sheets: a modular kit, a
+layout, a palette and lighting. The Hive still comes through the waves from the game's own
+fractures, not from the enemy positions drawn on the sheets.
+
+### 1. Greendale Supply Depot
+
+A converted farm freight yard at night, built from the Night Supply Depot concept sheets: timber
+barns on stone plinths, wagon bays, supply crates and tarp racks, amber lantern pools and moonlit
+slate roofs. You arrive in a sheltered bay in the south-west corner, behind the closed main wagon
+gate. The open loading yard in the middle is the fighting space, with crates, wagons and tarp racks
+as cover. A covered side passage runs along the west barn for flanking. The barns line the north
+wall, with the stone dispatch house and its great doors between them. In the north-east, stairs on a
+stone plinth climb to an open hayloft that looks over the whole yard.
+
+It is built from the sheet's eight modular pieces on a 1 m grid (stone plinth, timber bay, wagon,
+canvas rack, lantern post, crate stack, barn wall, loft ladder). Their surfaces (aged oak, fieldstone,
+slate, canvas, hay, iron and the wet yard) are procedural, so the pieces need no texture files.
+
+### 2. Greendale River Dock
+
+Greendale's river trade landing below the damaged stone bridge, at dusk in mist. You come in along
+the warehouse approach in the north-west: stone ground storeys with lit doors and windows, jettied
+timber frames with plaster infill above, red banners. The exposed quay in the middle is wet cobbles
+with cargo bundles, crates and bollards for cover. Stone dock stairs drop to the waterline, where a
+grounded barge with a stern cabin makes the flank: gangplanks up from the shingle, a walkable deck of
+cargo under red tarps. The two-span bridge remnant across the inlet in the north-east is the high
+ground, reached by stairs from the quay and down to the dry bank. Hive glass grows through its
+broken parapet. The dry bank climbs east through rough grass past a dead tree to the inland exit.
+The kit is the sheet's eight modules: pier module, river wall, dock stairs, warehouse frontage,
+mooring pile, grounded barge, cargo bundles and bridge remnant.
+
+### 3. Cinder Forge
+
+A ruined Sentinel forge: sooted brick, hot slag, and cold violet veins where the Hive has come
+through. You enter the cooling yard in the west, with rails, crucible trolleys and slag crates. A
+wide arch leads into the furnace hall. The arched brick furnace fills its north wall, with
+crenellated towers, red banners and fire behind iron grate bars. A slag channel runs south from its
+mouth, crossed by two grates. Iron stairs climb to the upper catwalk across the furnace front, under
+a gantry with a crucible hanging on chains. The catwalk runs on into the maintenance gallery over an
+arcade, and stairs at its end come down into the quench court: steaming troughs, a spout off the
+wall, and the exit portcullis glowing violet. A flank runs along the hall's south side. The furnace
+pulses: its mouth, the slag and a warning arc on the floor build for three seconds before each heat
+surge. The pulse is visual only; it does no damage.
+
+### 4. Crystal Wasteland
+
+Collapsed ground overtaken by obsidian memory-glass under a grey sky, with the Memory Spire on the
+eastern horizon. The ground is one sculpted mesh: black dust on the flats, layered basalt on the
+slopes. The broken road comes in from the west, past a fence and a wayside cross with a red banner.
+Shard Canyon runs between tall tilted fins. The central basin is sunk in the middle with low crystal
+cover and basalt slabs. The raised shelf stands over it from the north, with ramps up from the basin
+and down to the exit plateau. The fractured arch in the east has glass grown through its crown and a
+faint face pressed into its side. The flank loops round the basin's south through two gaps in its
+rim, and glowing fissure rims crack the floor. The Apex comes here on wave six.
+
+The zones share one kit (`scripts/zones/kit.gd`) and one procedural surface shader, so nothing needs
+a texture file. The shader has 21 surfaces: oak, fieldstone, slate, canvas, hay, wet cobbles, iron,
+leather, sooted brick, basalt, slag, river water, memory-glass, dust, asphalt, plaster, mud, grass,
+iron grate, wasteland terrain and dressed stone. Any of them can carry the Hive's violet fissures.
+
 ## The Hive
 
 | Enemy | Behaviour |
@@ -32,17 +94,28 @@ and 20% magazine size, and cuts 10% off the reload. The gear is:
 | Broodlings | come in threes |
 | Grunts | the basic attacker |
 | Runners | zig-zag as they charge |
-| Spitters | keep their distance and lob bolts you can dodge |
+| Spitters | keep their distance, brace, and lob bolts you can dodge |
 | Bulwarks | slow tanks |
-| The Apex | the boss of the Fracture Heart: it charges and calls in broodlings |
+| The Apex | the boss of the Crystal Wasteland: it charges and calls in broodlings |
 
 Enemies climb out of the fractures and find their way to you through each arena's navigation mesh.
 
-Grunts are **echo husks**, forged models built by the Current Creature Forge (`tools/forge`) from
-`content/creatures/echo_husk.json`. Each one is a dark chitin frame with purple glowing joints and a
-violet core you can see between its ribs. When one is defeated, the core goes dark first, its three
-shards drop, and the frame folds through the knees. The other enemies still use the classic
-built-in look. Settings → Video → Enemy models switches every enemy to Classic.
+Every enemy but the Apex is a forged model built by the Current Creature Forge (`tools/forge`) from a
+definition in `content/creatures/`: dark chitin with purple glowing joints, and a glowing core that
+goes dark first when the creature is defeated.
+
+| Enemy | Model | Its attack |
+|---|---|---|
+| Broodling | **Hive mite**, a six-legged crab | rears up and strikes with its front claws |
+| Grunt | **Echo husk**, a gaunt biped with a core between its ribs | a heavy overhand swing; on defeat its three shards drop |
+| Runner | **Furlong Runner**, a lanky quadruped with a crystal-spiked back and a glass beak with a face inside | drops into a low crouch on planted foreclaws, then lunges off its coiled hind legs |
+| Spitter | **Siltmaw Spitter**, long-necked, with a huge maw, a spiked dorsal ridge and a glass throat sac with a face inside | braces all four legs, rears its neck as the sac swells, then snaps forward with the jaw wide as the bolt leaves |
+| Bulwark | **Doorward Bulwark**, a hulking shard-armoured biped with a hinged door shield on each forearm, faces in purple glass | a staggered brace with the right shield braced across its body and the left one lifted, then a slam |
+
+The rigs follow the concept sheets. The runner has a five-bone spine. The spitter's jaw and throat
+sac are separate controls, and the sac swells by bone scale. Each of the bulwark's shields has its
+own pivot on the forearm, plus a hinge down its middle, so one plate can lift while the other stays
+braced. Settings → Video → Enemy models switches every enemy to Classic.
 
 What an enemy looks like lives in `scripts/looks/`. The rules (hitbox, head height, speed, damage,
 timing) stay in `enemy.gd` and `campaign.gd`, so changing a look never changes the fight.
@@ -126,6 +199,10 @@ With `--glass`, the bot spends it before the first wave as well. Because it figh
 it owns, a budget picks the gun: 700 gets the Breacher, 2300 the Swift, 5500 the Longwatch, 10500 the
 Javelin, 19500 the Bastion.
 
+`tests/zone_tour.gd` renders an arena from fixed viewpoints and checks that the route reaches every
+spawn and landmark on the navigation mesh (levels 0 to 3: depot, dock, forge, wasteland):
+`godot --resolution 960x540 --path demos/fracture-line -s tests/zone_tour.gd -- OUT_DIR [level]`.
+
 `tests/gun_states.gd` renders each forged gun through its states to a contact sheet per gun:
 `godot --resolution 640x400 --path demos/fracture-line -s tests/gun_states.gd -- OUT_DIR [gun ...]`.
 
@@ -139,7 +216,8 @@ The bot prints a line per wave and a summary at the end. It never touches the re
 | `scripts/settings.gd` | settings, audio buses and key bindings |
 | `scripts/game.gd` | the game flow: waves, shooting, drops, spitter bolts, the pulse, autoplay |
 | `scripts/player.gd`, `scripts/weapons.gd` | the first-person controller and the guns |
-| `scripts/enemy.gd`, `scripts/level.gd` | Hive behaviour and the four arenas |
+| `scripts/enemy.gd`, `scripts/level.gd` | Hive behaviour and the arenas |
+| `scripts/zones/` | the four zones (`depot.gd`, `docks.gd`, `forge.gd`, `wasteland.gd`), the shared kit (`kit.gd`), the procedural surfaces (`zone_surface.gdshader`), the sky, mist and embedded-face shaders, and the forge's heat pulse (`forge_pulse.gd`) |
 | `scripts/looks/` | what each enemy looks like: `classic_look.gd`, `model_look.gd` and `registry.gd`, which maps each kind to its model; `forged_gun.gd` and one script per forged gun |
 | `content/creatures/` | forged creature definitions, the `.glb` models and the forge reports |
 | `content/guns/` | the forged gun definitions, models and forge reports |

@@ -236,7 +236,7 @@ Kills earn glass. Between waves the armoury opens: buy the next gun on the ladde
 %s fire  ·  %s aim  ·  %s reload  ·  %s hard-light pulse (knocks back everything close)
 1–6 or the mouse wheel switch guns  ·  Esc pauses
 
-Aim for the head: every gun does extra damage there. Broodlings come in swarms, runners zig-zag, spitters hang back and shoot, bulwarks soak bullets. In the Fracture Heart, something bigger is waiting.
+Aim for the head: every gun does extra damage there. Broodlings come in swarms, runners zig-zag, spitters hang back and shoot, bulwarks soak bullets. In the Crystal Wasteland, something bigger is waiting.
 
 Health comes back if you avoid damage for a few seconds. Glowing drops: green heals, blue refills ammo.""" % [
 		_k("move_forward"), _k("move_left"), _k("move_back"), _k("move_right"), _k("sprint"), _k("jump"),

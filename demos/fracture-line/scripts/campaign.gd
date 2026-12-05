@@ -56,17 +56,17 @@ const ENEMIES := {
 
 ## Four arenas. `mix` is the share of each enemy type in a wave's budget.
 const LEVELS := [
-	{"id": "yard", "name": "Cinder Yard", "waves": 5, "sky": Color("1a1024"), "fog": Color("2a1636"), "lamp": Color("ffb860"),
-		"blurb": "A rail yard on the edge of the district. The first fracture opened under the signal box.",
+	{"id": "depot", "name": "Greendale Supply Depot", "waves": 5, "sky": Color("0a0f1e"), "fog": Color("141c30"), "lamp": Color("ffae55"),
+		"blurb": "Greendale's converted farm freight yard, after dark. The Hive is coming up through the loading yard.",
 		"mix": {"broodling": 0.45, "grunt": 0.4, "runner": 0.15}},
-	{"id": "docks", "name": "Glasswater Docks", "waves": 5, "sky": Color("0c1624"), "fog": Color("16283a"), "lamp": Color("9fd0ff"),
-		"blurb": "The piers where the Glasswater ferries tie up. The Hive is coming up out of the water.",
+	{"id": "docks", "name": "Greendale River Dock", "waves": 5, "sky": Color("141b26"), "fog": Color("4a525d"), "lamp": Color("ffb35c"),
+		"blurb": "Greendale's river landing below the broken bridge: warehouse lamps, a grounded barge, and the Hive coming up out of cold grey water.",
 		"mix": {"broodling": 0.3, "grunt": 0.35, "runner": 0.2, "spitter": 0.15}},
-	{"id": "foundry", "name": "The Foundry", "waves": 5, "sky": Color("1c0e0a"), "fog": Color("2e1812"), "lamp": Color("ff8a40"),
-		"blurb": "Shardworks foundry. The fracture under the floor has stopped giving glass and started giving Hive.",
+	{"id": "foundry", "name": "Cinder Forge", "waves": 5, "sky": Color("100818"), "fog": Color("3a2234"), "lamp": Color("ff7a2a"),
+		"blurb": "A ruined Sentinel forge. The great furnace still breathes, and the Hive has come up through the brick.",
 		"mix": {"broodling": 0.25, "grunt": 0.3, "runner": 0.2, "spitter": 0.15, "bulwark": 0.1}},
-	{"id": "heart", "name": "Fracture Heart", "waves": 6, "sky": Color("12061e"), "fog": Color("26103a"), "lamp": Color("b36cff"),
-		"blurb": "Where every fracture in the city meets. Seal it, and the Hive has nowhere to come from.",
+	{"id": "heart", "name": "Crystal Wasteland", "waves": 6, "sky": Color("23232e"), "fog": Color("5e5868"), "lamp": Color("b36cff"),
+		"blurb": "Collapsed ground overtaken by memory-glass, under the Memory Spire. Every fracture meets here. Seal it, and the Hive has nowhere to come from.",
 		"mix": {"broodling": 0.25, "grunt": 0.25, "runner": 0.2, "spitter": 0.15, "bulwark": 0.15}, "boss_wave": 6},
 ]
 
