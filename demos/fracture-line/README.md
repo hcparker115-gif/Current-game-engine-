@@ -255,6 +255,11 @@ godot --path demos/fracture-line -- --autoplay=600 [--level=N] [--god] [--glass=
 - `--melee` makes the bot fight with the Riftward: it closes in, swings, uses the heavy on an open
   Bulwark and rolls out of strikes about to land, following a perfect dodge with a Phase Cut.
 
+When no Hive is in sight for a few seconds, the bot follows the navigation mesh to the nearest one. If a
+wave goes 60 seconds with enemies alive and none killed, the run prints `[autoplay] SOFT-LOCK` with where
+they are; the summary line `soft-locks N, enemies unstuck M` counts those and the enemies the stuck
+watchdog had to move. The nightly CI soak fails on any soft-lock.
+
 With `--glass`, the bot spends it before the first wave as well. Because it fights with the best gun
 it owns, a budget picks the gun: 700 gets the Breacher, 2300 the Swift, 5500 the Longwatch, 10500 the
 Javelin, 19500 the Bastion.

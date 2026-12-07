@@ -57,7 +57,9 @@ var _auto_god := false
 var _auto_menus := false
 var _auto_level := 0
 var _auto_glass := 0
-var _auto_log := {"dmg": {}, "waves": 0, "levels_won": 0, "deaths": 0, "bought": [], "shots": 0}
+var _auto_log := {"dmg": {}, "waves": 0, "levels_won": 0, "deaths": 0, "bought": [], "shots": 0, "unstuck": 0, "softlocks": 0}
+var _auto_quiet := 0.0       # seconds with enemies alive and none killed
+const AUTO_SOFTLOCK := 60.0  # that long and the run reports a soft-lock
 var _auto_strafe := 1.0
 var _auto_melee := false     # --melee: the bot fights with the Riftward and dodges
 var _auto_swing_cd := 0.0
@@ -515,13 +517,33 @@ func _on_attack_hit(en, d: float) -> void:
 
 
 func summon_brood(pos: Vector3, n: int) -> void:
+	# Each broodling lands on the navigation mesh, on the caller's side of any wall: a ring
+	# point inside a crate or behind a wall left a broodling nobody could reach (soak tests).
+	var from := NavigationServer3D.map_get_closest_point(nav_map, pos)
 	for i in n:
 		var a := TAU * i / n
-		_spawn("broodling", pos + Vector3(cos(a), 0, sin(a)) * 2.5)
+		var at := NavigationServer3D.map_get_closest_point(nav_map, pos + Vector3(cos(a), 0, sin(a)) * 2.5)
+		if not clear_line(from + Vector3(0, 0.5, 0), at + Vector3(0, 0.5, 0)):
+			at = from
+		_spawn("broodling", at)
+
+
+## A stuck enemy (enemy.gd's watchdog) goes back to the spawn point farthest from the
+## player, so the wave can still end.
+func unstick(e) -> void:
+	var pts: Array = level.spawns.duplicate()
+	pts.sort_custom(func(a, b): return a.distance_to(player.global_position) > b.distance_to(player.global_position))
+	var to: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, pts[0])
+	if _auto > 0.0:
+		_auto_log.unstuck = int(_auto_log.get("unstuck", 0)) + 1
+		print("[autoplay] unstuck %s at %s -> %s" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1), to.snapped(Vector3.ONE * 0.1)])
+	e.global_position = to + Vector3(0, 0.1, 0)
+	e.velocity = Vector3.ZERO
 
 
 func _on_enemy_died(e, headshot: bool) -> void:
 	enemies.erase(e)
+	_auto_quiet = 0.0
 	var g := int(float(e.def.glass) * (1.0 + level_index * 0.25) * (1.5 if headshot else 1.0))
 	campaign.glass += g
 	_run.earned += g
@@ -887,6 +909,15 @@ func _autoplay(delta: float) -> void:
 		return
 	if player == null or not player.alive or state != State.PLAYING:
 		return
+	if enemies.is_empty():
+		_auto_quiet = 0.0
+	else:
+		_auto_quiet += delta
+		if _auto_quiet >= AUTO_SOFTLOCK:
+			_auto_quiet = -1e9  # once per stall
+			_auto_log.softlocks += 1
+			var where := enemies.map(func(e): return "%s %s" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1)])
+			print("[autoplay] SOFT-LOCK: %s wave %d, %d enemies alive and none killed for %ds: %s" % [level_def().id, wave, enemies.size(), int(AUTO_SOFTLOCK), where])
 	if _auto_melee and player.sword:
 		_autoplay_melee(delta)
 		return
@@ -919,6 +950,11 @@ func _autoplay(delta: float) -> void:
 		var home := -player.global_position
 		home.y = 0.0
 		move = away * 0.9 + side * 0.6 + (home.normalized() * 0.5 if home.length() > 14.0 else Vector3.ZERO)
+	elif not enemies.is_empty() and _auto_quiet > 6.0:
+		# nobody in sight for a while: go and find the nearest one, as a player would
+		player.bot_fire = false
+		move = _auto_hunt()
+		player.bot_look = player.global_position + move * 5.0 + Vector3(0, 1.6, 0)
 	else:
 		player.bot_fire = false
 		player.bot_look = Vector3(0, 1.6, 0) + (player.global_position - Vector3(0, 0, 0)) * 0.0
@@ -943,6 +979,23 @@ func _autoplay(delta: float) -> void:
 	# out of ammo on the current gun: fall back to the revolver
 	if a.ammo[a.current()] == 0 and a.reserve[a.current()] == 0 and a.cur != 0:
 		a.switch_to(0)
+
+
+## Direction along the navigation mesh toward the nearest living enemy.
+func _auto_hunt() -> Vector3:
+	var near = null
+	for e in enemies:
+		if near == null or e.global_position.distance_to(player.global_position) < near.global_position.distance_to(player.global_position):
+			near = e
+	var path := NavigationServer3D.map_get_path(nav_map, player.global_position, near.global_position, true)
+	for p in path:
+		var d: Vector3 = p - player.global_position
+		d.y = 0.0
+		if d.length() > 0.8:
+			return d.normalized()
+	var d: Vector3 = near.global_position - player.global_position
+	d.y = 0.0
+	return d.normalized()
 
 
 ## The sword bot: close in on the nearest Hive, light combo, heavy on an open Bulwark, roll out of
@@ -1012,6 +1065,7 @@ func _auto_finish() -> void:
 	_auto = -1.0
 	var c := campaign
 	print("[autoplay] done: level %d wave %d, waves cleared %d, levels won %d, deaths %d" % [level_index, wave, _auto_log.waves, _auto_log.levels_won, _auto_log.deaths])
+	print("[autoplay] soft-locks %d, enemies unstuck %d" % [_auto_log.softlocks, _auto_log.unstuck])
 	print("[autoplay] glass %d, kills %d, owned %s, gear %s" % [c.glass, c.kills, c.owned, c.gear])
 	var lv := {}
 	for id in c.owned:

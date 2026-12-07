@@ -41,6 +41,13 @@ var _windup_total := 0.35
 var look: Node3D             # what it looks like (scripts/looks); nothing here depends on it
 var seam_mark := 0.0         # Seam Breaker: time left on a Phase Cut's mark
 var _mark_light: OmniLight3D
+# stuck watchdog: an enemy that wants to move but has not for a while re-paths, then is
+# moved to a spawn point (a wave must never hang on one body wedged where nobody can reach)
+var _probe_t := 0.0
+var _probe_pos := Vector3.INF
+var stuck_t := 0.0
+const STUCK_REPATH := 4.0
+const STUCK_RESPAWN := 10.0
 
 
 func setup(k: String, difficulty: Dictionary, game_ref) -> void:
@@ -130,8 +137,10 @@ func _physics_process(dt: float) -> void:
 	velocity.z = v.z
 	velocity.y = velocity.y - 20.0 * dt if not is_on_floor() else -0.5
 	move_and_slide()
+	_step_up(Vector3(v.x, 0.0, v.z))
 	if global_position.y < -5.0:
 		global_position = game.level.spawns[0] + Vector3(0, 0.5, 0)
+	_watch_stuck(dt, move, dist)
 	# face the player, animate
 	if to_player.length() > 0.1:
 		# a Bulwark turns slowly behind its plates, so getting round it opens its flank
@@ -205,6 +214,50 @@ func _apex(dt: float, dist: float, to_player: Vector3, spd: float) -> float:
 		roared.emit(self)
 		game.summon_brood(global_position, 6)
 	return spd
+
+
+## The navigation mesh is baked to climb MAX_STEP (level.gd: agent_max_climb); a capsule
+## alone climbs only ~0.15 m, so paths over kerbs, grate edges and rock lips ended against
+## them. Blocked on the floor with room above and ground within MAX_STEP ahead: step up.
+const MAX_STEP := 0.5
+
+func _step_up(want: Vector3) -> void:
+	if not is_on_floor() or not is_on_wall() or want.length() < 0.1:
+		return
+	var xf := global_transform
+	var ahead := want.normalized() * 0.2
+	if test_move(xf, Vector3(0, MAX_STEP, 0)):
+		return  # no head room
+	var up := xf.translated(Vector3(0, MAX_STEP, 0))
+	if test_move(up, ahead):
+		return  # still blocked when raised: a wall, not a step
+	var over := up.translated(ahead)
+	var hit := KinematicCollision3D.new()
+	if test_move(over, Vector3(0, -MAX_STEP, 0), hit):
+		global_position = over.origin + hit.get_travel()
+	# else nothing to stand on within a step: a drop, leave it to the path
+
+
+func _watch_stuck(dt: float, move: Vector3, dist: float) -> void:
+	_probe_t += dt
+	if _probe_t < 1.0:
+		return
+	_probe_t = 0.0
+	var moved := _probe_pos == Vector3.INF or global_position.distance_to(_probe_pos) > 0.3
+	_probe_pos = global_position
+	# not stuck: it moved, it does not want to move, or it is fighting
+	var engaged := _windup >= 0.0 or _spit_wind >= 0.0 or dist <= float(def.reach) + 1.0
+	if moved or move == Vector3.ZERO or engaged or _stagger > 0.0:
+		stuck_t = 0.0
+		return
+	stuck_t += 1.0
+	if stuck_t == STUCK_REPATH:
+		_path = []
+		_repath = 0.0
+	elif stuck_t >= STUCK_RESPAWN:
+		stuck_t = 0.0
+		_probe_pos = Vector3.INF
+		game.unstick(self)
 
 
 ## stagger < 0: the usual flinch from a shot. stagger >= 0 (the sword): that long a stagger, and a

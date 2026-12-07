@@ -287,9 +287,41 @@ func _draw_canvas() -> void:
 	for i in n:
 		var r2 := Rect2(Vector2(vs.x - 40 - (n - i) * 30, vs.y - 40), Vector2(24, 6))
 		_canvas.draw_rect(r2, Style.CYAN if i == a.cur else Color(1, 1, 1, 0.25))
+	_draw_stragglers(c, vs)
 	# boss bar
 	if boss_hp >= 0.0:
 		var bb := Rect2(Vector2(c.x - 300, 104), Vector2(600, 10))
 		_canvas.draw_rect(bb, Color(0, 0, 0, 0.6))
 		_canvas.draw_rect(Rect2(bb.position, Vector2(600 * boss_hp, 10)), Style.HIVE)
 		_canvas.draw_rect(bb, Color(1, 1, 1, 0.3), false, 1.0)
+
+
+## The last few Hive of a wave: a marker over each one on screen, an arrow at the screen's edge
+## for each one off it, so a wave never ends in a hunt for one hidden body.
+func _draw_stragglers(c: Vector2, vs: Vector2) -> void:
+	var left: Array = game.enemies
+	if left.is_empty() or left.size() > 3 or not game._queue.is_empty():
+		return
+	var cam: Camera3D = game.player.camera
+	var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 180.0)
+	var col := Color(Style.HIVE, pulse)
+	for e in left:
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		var at: Vector3 = e.global_position + Vector3(0, e.head_y + 0.5, 0)
+		var behind := cam.is_position_behind(at)
+		var sp := cam.unproject_position(at)
+		var inset := Rect2(Vector2(48, 48), vs - Vector2(96, 96))
+		if not behind and inset.has_point(sp):
+			var d := 7.0
+			_canvas.draw_colored_polygon(PackedVector2Array([sp + Vector2(0, -d), sp + Vector2(d, 0), sp + Vector2(0, d), sp + Vector2(-d, 0)]), col)
+			continue
+		# off screen (or behind): an arrow on the edge, pointing the way to turn
+		var dir := (sp - c) * (-1.0 if behind else 1.0)
+		if dir.length() < 1.0:
+			dir = Vector2.DOWN
+		dir = dir.normalized()
+		var t := minf(absf(inset.size.x / 2.0 / dir.x) if dir.x != 0.0 else 1e9, absf(inset.size.y / 2.0 / dir.y) if dir.y != 0.0 else 1e9)
+		var tip := c + dir * t
+		var side := Vector2(-dir.y, dir.x)
+		_canvas.draw_colored_polygon(PackedVector2Array([tip, tip - dir * 18.0 + side * 9.0, tip - dir * 18.0 - side * 9.0]), col)

@@ -507,6 +507,11 @@ func slag_channel(at: Vector3, crossing := false) -> void:
 func grate_bridge(at: Vector3) -> void:
 	var p := piece(at)
 	box(p, Vector3(0, 0.22, 0), Vector3(2.4, 0.06, 2.4), surf(GRATE))   # above the slag
+	# Its edge stands 0.19-0.25 m off the floor: the navigation mesh calls that walkable,
+	# but an enemy capsule meets it as a wall (soak tests left whole waves pressed against
+	# it). A 1 m ramp, invisible, at each end the paths come from.
+	for sx in [-1.0, 1.0]:
+		collider(p, Vector3(sx * 1.7, 0.095, 0), Vector3(1.04, 0.06, 2.4), Vector3(0, 0, -sx * atan2(0.25, 1.0)))
 
 
 ## Forge block: a squared stone with an anvil on it (cover).
