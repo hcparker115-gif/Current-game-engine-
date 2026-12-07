@@ -1,5 +1,7 @@
 #include "crowd_sim.h"
 
+#include <cstring>
+
 #include <memory>
 
 #include <godot_cpp/classes/rendering_server.hpp>
@@ -211,16 +213,16 @@ void CrowdSim::set_shelters(const PackedInt32Array &cells) {
 PackedInt32Array CrowdSim::get_shelter_field() const {
 	const auto &d = crowd_.shelter_field().distances();
 	PackedInt32Array out;
-	out.resize(d.size());
-	for (size_t i = 0; i < d.size(); i++) out.set(i, d[i]);
+	out.resize(int64_t(d.size()));
+	if (!d.empty()) std::memcpy(out.ptrw(), d.data(), d.size() * sizeof(int32_t));
 	return out;
 }
 
 PackedInt32Array CrowdSim::get_field() const {
 	const auto &d = crowd_.grid().distances();
 	PackedInt32Array out;
-	out.resize(d.size());
-	for (size_t i = 0; i < d.size(); i++) out.set(i, d[i]);
+	out.resize(int64_t(d.size()));
+	if (!d.empty()) std::memcpy(out.ptrw(), d.data(), d.size() * sizeof(int32_t));
 	return out;
 }
 
@@ -302,15 +304,22 @@ Dictionary CrowdSim::take_attacks() {
 	const int64_t n = int64_t(a.size());
 	agents.resize(n); kinds.resize(n); targets.resize(n); dmg.resize(n); ranged.resize(n); from.resize(n); to.resize(n);
 	on_agent.resize(n);
+	// raw pointers, taken once: Packed*Array::set checks bounds and copy-on-write per element
+	int64_t *wa = agents.ptrw(), *wt = targets.ptrw();
+	int32_t *wk = kinds.ptrw();
+	float *wd = dmg.ptrw();
+	uint8_t *wr = ranged.ptrw(), *wo = on_agent.ptrw();
+	Vector2 *wf = from.ptrw(), *wto = to.ptrw();
 	for (int64_t i = 0; i < n; i++) {
-		agents.set(i, a[i].agent_id);
-		kinds.set(i, a[i].kind);
-		targets.set(i, a[i].target);
-		dmg.set(i, a[i].damage);
-		ranged.set(i, a[i].ranged ? 1 : 0);
-		on_agent.set(i, a[i].on_agent ? 1 : 0);
-		from.set(i, Vector2(a[i].from.x, a[i].from.y));
-		to.set(i, Vector2(a[i].to.x, a[i].to.y));
+		const AttackEvent &e = a[size_t(i)];
+		wa[i] = e.agent_id;
+		wk[i] = e.kind;
+		wt[i] = e.target;
+		wd[i] = e.damage;
+		wr[i] = e.ranged ? 1 : 0;
+		wo[i] = e.on_agent ? 1 : 0;
+		wf[i] = Vector2(e.from.x, e.from.y);
+		wto[i] = Vector2(e.to.x, e.to.y);
 	}
 	a.clear();
 	Dictionary d;
@@ -332,10 +341,13 @@ Dictionary CrowdSim::take_saved() {
 	PackedVector2Array pos;
 	const int64_t n = int64_t(a.size());
 	ids.resize(n); kinds.resize(n); pos.resize(n);
+	int64_t *wi = ids.ptrw();
+	int32_t *wk = kinds.ptrw();
+	Vector2 *wp = pos.ptrw();
 	for (int64_t i = 0; i < n; i++) {
-		ids.set(i, a[i].agent_id);
-		kinds.set(i, a[i].kind);
-		pos.set(i, Vector2(a[i].pos.x, a[i].pos.y));
+		wi[i] = a[size_t(i)].agent_id;
+		wk[i] = a[size_t(i)].kind;
+		wp[i] = Vector2(a[size_t(i)].pos.x, a[size_t(i)].pos.y);
 	}
 	a.clear();
 	Dictionary d;
@@ -358,11 +370,15 @@ Dictionary CrowdSim::take_deaths() {
 	PackedFloat32Array radius;
 	const int64_t n = int64_t(a.size());
 	ids.resize(n); kinds.resize(n); pos.resize(n); radius.resize(n);
+	int64_t *wi = ids.ptrw();
+	int32_t *wk = kinds.ptrw();
+	Vector2 *wp = pos.ptrw();
+	float *wr = radius.ptrw();
 	for (int64_t i = 0; i < n; i++) {
-		ids.set(i, a[i].agent_id);
-		kinds.set(i, a[i].kind);
-		pos.set(i, Vector2(a[i].pos.x, a[i].pos.y));
-		radius.set(i, a[i].radius);
+		wi[i] = a[size_t(i)].agent_id;
+		wk[i] = a[size_t(i)].kind;
+		wp[i] = Vector2(a[size_t(i)].pos.x, a[size_t(i)].pos.y);
+		wr[i] = a[size_t(i)].radius;
 	}
 	a.clear();
 	Dictionary d;
@@ -408,8 +424,9 @@ PackedInt64Array CrowdSim::query_radius(const Vector2 &p, float r) {
 	ERR_FAIL_COND_V_MSG(!fin(p) || !radius_ok(r), PackedInt64Array(), "CrowdSim.query_radius: position and radius must be finite, radius non-negative");
 	crowd_.query_radius({p.x, p.y}, r, ids_scratch_);
 	PackedInt64Array out;
-	out.resize(ids_scratch_.size());
-	for (size_t i = 0; i < ids_scratch_.size(); i++) out.set(i, ids_scratch_[i]);
+	out.resize(int64_t(ids_scratch_.size()));
+	int64_t *w = out.ptrw();
+	for (size_t i = 0; i < ids_scratch_.size(); i++) w[i] = ids_scratch_[i];
 	return out;
 }
 
@@ -425,9 +442,11 @@ Dictionary CrowdSim::query_segment(const Vector2 &a, const Vector2 &b, float ext
 	PackedVector2Array pos;
 	ids.resize(hits_scratch_.size());
 	pos.resize(hits_scratch_.size());
+	int64_t *wi = ids.ptrw();
+	Vector2 *wp = pos.ptrw();
 	for (size_t i = 0; i < hits_scratch_.size(); i++) {
-		ids.set(i, hits_scratch_[i].id);
-		pos.set(i, Vector2(hits_scratch_[i].pos.x, hits_scratch_[i].pos.y));
+		wi[i] = hits_scratch_[i].id;
+		wp[i] = Vector2(hits_scratch_[i].pos.x, hits_scratch_[i].pos.y);
 	}
 	Dictionary d;
 	d["ids"] = ids;

@@ -21,8 +21,9 @@ jobs:
           - { platform: macos, os: macos-latest, args: "" }
           - { platform: web, os: ubuntu-latest, args: "threads=no" }
           - { platform: web-threads, os: ubuntu-latest, args: "threads=yes" }
-          - { platform: android-arm64, os: ubuntu-latest, args: "arch=arm64" }
-          - { platform: android-x86_64, os: ubuntu-latest, args: "arch=x86_64" }
+          # godot-cpp builds Android without LTO unless asked; the release build asks.
+          - { platform: android-arm64, os: ubuntu-latest, args: "arch=arm64", release_args: "lto=full" }
+          - { platform: android-x86_64, os: ubuntu-latest, args: "arch=x86_64", release_args: "lto=full" }
           - { platform: ios, os: macos-latest, args: "arch=arm64" }
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +49,7 @@ jobs:
           ./bootstrap.sh
           platform=${{ matrix.platform }}
           platform=${platform%%-*}  # web-threads -> web, android-arm64 -> android
-          scons -j4 platform=$platform target=template_release ${{ matrix.args }}
+          scons -j4 platform=$platform target=template_release ${{ matrix.args }} ${{ matrix.release_args }}
           scons -j4 platform=$platform target=template_debug ${{ matrix.args }}
           find addons/current_native/bin -maxdepth 2
       - uses: actions/upload-artifact@v4

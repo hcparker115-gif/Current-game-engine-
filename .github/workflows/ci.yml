@@ -25,6 +25,23 @@ jobs:
       - name: The maths oracle still matches V8
         run: node native/tests/dmath_oracle.js | diff - native/tests/dmath_expected.txt
 
+  sanitizers:
+    name: Native sanitizers
+    # The engine-free tests again under AddressSanitizer + UndefinedBehaviorSanitizer
+    # (memory errors, leaks, undefined behaviour) and ThreadSanitizer (races in the
+    # threaded step). Undefined behaviour would break the determinism promise on some
+    # future compiler even while every checksum still matches today.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASan + UBSan, then TSan
+        # TSan cannot map its shadow memory under the runner's full address-space
+        # randomisation ("unexpected memory mapping"); 28 bits is the usual fix.
+        run: |
+          sudo sysctl -w vm.mmap_rnd_bits=28
+          native/tools/sanitize.sh
+
   determinism:
     name: Determinism (${{ matrix.name }})
     # One scripted battle; every platform must print the checksums recorded in

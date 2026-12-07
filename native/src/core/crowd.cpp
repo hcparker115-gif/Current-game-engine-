@@ -485,10 +485,10 @@ uint32_t Crowd::nearest_civilian(Vec2 p, float r) const {
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
 		const Range rg = cell_range(c);
 		for (uint32_t k = rg.begin; k < rg.end; k++) {
-			const uint32_t o = sorted_[k];
-			if (hp_[o] <= 0.0f || !kinds_[kind_[o]].civilian) continue;
-			const float dx = snap_x_[o] - p.x, dy = snap_y_[o] - p.y;
+			if (hrole_[k] != 2) continue;
+			const float dx = hsnap_x_[k] - p.x, dy = hsnap_y_[k] - p.y;
 			const float d = dx * dx + dy * dy;
+			const uint32_t o = sorted_[k];
 			if (d < best || (d == best && out != INVALID && id_[o] < id_[out])) {
 				best = d;
 				out = o;
@@ -570,6 +570,15 @@ void Crowd::step(float dt) {
 		ensure_hash();
 		snap_x_.assign(px_.begin(), px_.begin() + n_);
 		snap_y_.assign(py_.begin(), py_.begin() + n_);
+		hsnap_x_.resize(n_);
+		hsnap_y_.resize(n_);
+		hrole_.resize(n_);
+		for (size_t k = 0; k < n_; k++) {
+			const uint32_t o = sorted_[k];
+			hsnap_x_[k] = px_[o];
+			hsnap_y_[k] = py_[o];
+			hrole_[k] = hp_[o] <= 0.0f ? 0 : (kinds_[kind_[o]].civilian ? 2 : 1);
+		}
 	}
 	run_chunks([&](size_t b, size_t e, int c) {
 		std::vector<AttackEvent> &out = chunk_attacks_[c];
@@ -723,9 +732,8 @@ void Crowd::step_civilian(size_t i, float dt, std::vector<uint32_t> &saved) {
 		for_cells(hw_, hh_, t, p, r, [&](int c) {
 			const Range rg = cell_range(c);
 			for (uint32_t q = rg.begin; q < rg.end; q++) {
-				const uint32_t o = sorted_[q];
-				if (o == i || hp_[o] <= 0.0f || kinds_[kind_[o]].civilian) continue;
-				const float dx = p.x - snap_x_[o], dy = p.y - snap_y_[o];
+				if (hrole_[q] != 1) continue;   // hostiles only (never this civilian itself)
+				const float dx = p.x - hsnap_x_[q], dy = p.y - hsnap_y_[q];
 				const float d2 = dx * dx + dy * dy;
 				if (d2 > r * r) continue;
 				const float d = std::sqrt(d2);
@@ -759,28 +767,49 @@ void Crowd::separate() {
 		push_x_.resize(n_);
 		push_y_.resize(n_);
 	}
+	if (sep_x_.size() < n_) {
+		sep_x_.resize(n_);
+		sep_y_.resize(n_);
+		sep_r_.resize(n_);
+	}
+	for (size_t k = 0; k < n_; k++) {
+		const uint32_t o = sorted_[k];
+		sep_x_[k] = px_[o];
+		sep_y_[k] = py_[o];
+		sep_r_[k] = kinds_[kind_[o]].radius;
+	}
+	// Agents are visited in hash order, so neighbours share the cells just read; each agent's push
+	// depends only on its own neighbours, met in the same cell and slot order as ever, so every
+	// sum is added up in the same order and the result is bit-identical.
 	run_chunks([&](size_t b, size_t e, int) {
-	for (size_t i = b; i < e; i++) {
-		push_x_[i] = 0.0f;
-		push_y_[i] = 0.0f;
-		const float ri = kinds_[kind_[i]].radius;
-		const float x = px_[i], y = py_[i];
+	for (size_t si = b; si < e; si++) {
+		const uint32_t i = sorted_[si];
+		float pxi = 0.0f, pyi = 0.0f;
+		const float ri = sep_r_[si];
+		const float x = sep_x_[si], y = sep_y_[si];
 		const int c = int(cell_of_[i]);
 		const int cx = c % hw_, cy = c / hw_;
+		const int x0 = std::max(0, cx - 1), x1 = std::min(hw_ - 1, cx + 1);
 		for (int yy = std::max(0, cy - 1); yy <= std::min(hh_ - 1, cy + 1); yy++) {
-			for (int xx = std::max(0, cx - 1); xx <= std::min(hw_ - 1, cx + 1); xx++) {
-				const int cc = yy * hw_ + xx;
-				const Range rg = cell_range(cc);
+			// dense hash: a row's cells are adjacent in sorted_, so the row is one range
+			const int rows = sparse_ ? x1 - x0 + 1 : 1;
+			for (int q = 0; q < rows; q++) {
+				Range rg;
+				if (sparse_) {
+					rg = cell_range(yy * hw_ + x0 + q);
+				} else {
+					rg = {cell_start_[size_t(yy * hw_ + x0)], cell_start_[size_t(yy * hw_ + x1 + 1)]};
+				}
 				for (uint32_t k = rg.begin; k < rg.end; k++) {
-					const uint32_t o = sorted_[k];
-					if (o == i) continue;
-					const float min_d = (ri + kinds_[kind_[o]].radius) * t * 0.8f;
-					float dx = x - px_[o], dy = y - py_[o];
+					if (k == si) continue;
+					const float min_d = (ri + sep_r_[k]) * t * 0.8f;
+					float dx = x - sep_x_[k], dy = y - sep_y_[k];
 					const float l2 = dx * dx + dy * dy;
 					if (l2 >= min_d * min_d) continue;
 					float l = std::sqrt(l2);
 					if (l < 0.01f) {
 						// Exactly stacked: split along a direction fixed by the id pair.
+						const uint32_t o = sorted_[k];
 						const uint32_t h = (id_[i] * 2654435761u) ^ (id_[o] * 40503u);
 						// No sin/cos here: libm results differ between platforms, sqrt does not.
 						float ux = float(int32_t(h & 0xffff) - 32768) + 0.5f;
@@ -790,16 +819,18 @@ void Crowd::separate() {
 						uy /= ul;
 						dx = ux * (id_[i] < id_[o] ? 1.0f : -1.0f);
 						dy = uy * (id_[i] < id_[o] ? 1.0f : -1.0f);
-						push_x_[i] += dx * min_d * 0.25f;
-						push_y_[i] += dy * min_d * 0.25f;
+						pxi += dx * min_d * 0.25f;
+						pyi += dy * min_d * 0.25f;
 						continue;
 					}
 					const float s = (min_d - l) * 0.5f / l;
-					push_x_[i] += dx * s;
-					push_y_[i] += dy * s;
+					pxi += dx * s;
+					pyi += dy * s;
 				}
 			}
 		}
+		push_x_[i] = pxi;
+		push_y_[i] = pyi;
 	}
 	});
 	run_chunks([&](size_t b, size_t e, int) {

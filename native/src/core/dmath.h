@@ -201,7 +201,7 @@ inline double atan2(double y, double x) {
 	if ((uint32_t(ix) | ((lx | (0u - lx)) >> 31)) > 0x7ff00000u || (uint32_t(iy) | ((ly | (0u - ly)) >> 31)) > 0x7ff00000u)
 		return x + y;
 	if (((uint32_t(hx) - 0x3ff00000u) | lx) == 0) return atan(y);
-	int m = ((hy >> 31) & 1) | ((hx >> 30) & 2);
+	int m = int((uint32_t(hy) >> 31) | ((uint32_t(hx) >> 30) & 2u));  // the two signs (unsigned: no implementation-defined shift)
 	if ((uint32_t(iy) | ly) == 0) {
 		switch (m) {
 			case 0: case 1: return y;
@@ -290,8 +290,10 @@ inline double exp(double x) {
 	const double c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
 	if (k == 0) return one - ((x * c) / (c - 2.0) - x);
 	double y = one - ((lo_ - (x * c) / (2.0 - c)) - hi_);
-	if (k >= -1021) return make(uint32_t(hi(y) + (k << 20)), lo(y));
-	y = make(uint32_t(hi(y) + ((k + 1000) << 20)), lo(y));
+	// k * 2^20 added to the exponent bits, in unsigned arithmetic: a left shift of a negative int
+	// is undefined before C++20, and this must give the same bits on every compiler
+	if (k >= -1021) return make(uint32_t(hi(y)) + (uint32_t(k) << 20), lo(y));
+	y = make(uint32_t(hi(y)) + (uint32_t(k + 1000) << 20), lo(y));
 	return y * twom1000;
 }
 

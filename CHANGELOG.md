@@ -16,6 +16,9 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   `distribute`, `frame` and `bake_navigation`.
 - **Current AI:** `edit` takes `dry_run` to validate a batch and report what it would change without changing
   anything.
+- **Current Native:** `native/tools/sanitize.sh` runs the native tests under AddressSanitizer +
+  UndefinedBehaviorSanitizer and ThreadSanitizer, and CI runs it on every push. Android release builds now use
+  link-time optimisation (godot-cpp leaves it off for Android unless asked).
 - **Demo:** [Room Kit](demos/room-kit/), the Phase II proving scene, built, checked, fixed and rolled back
   through Current AI by a script.
 
@@ -23,6 +26,21 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   saved playtests (`tests/playtests/night.json` and `apex.json`).
 
 ### Fixed
+
+- **Current Native:** `CrowdSim` steps faster, with results bit for bit the same (the determinism goldens are
+  unchanged). Crowd separation reads positions gathered in spatial-hash order and visits agents in that order;
+  the civilian flee and prey scans read a per-step snapshot gathered the same way. On the benchmark: 31% faster
+  at 50,000 agents, 35% with civilians, 23% on the geometric mean.
+- **Current Native:** the attack, death and saved event arrays, `query_radius`, `query_segment` and the field
+  getters fill Godot's packed arrays through one write pointer instead of a checked `set` per element.
+- **Current AI:** `check` and the ground, snap and support queries are much faster on big scenes: vertical rays
+  test only the meshes whose footprint holds them (a grid built once per query), `items_of` is cached, and a ray
+  tests the cheap bounding box before node ancestry. Same answers; on 600 objects `ground_contact` went from
+  1.2 s to about 0.1 s.
+
+- **Current Native:** `DeterministicMath.exp` no longer left-shifts a negative integer, which is undefined
+  behaviour in C++17 (UBSan caught it); the bits are the same. The atan2 quadrant sign test no longer relies on
+  an implementation-defined shift, and the crowd's event structs start fully initialised.
 
 - **Current AI:** `scene_create` with `overwrite` on a scene that is open now shows the new file, not the old
   copy still in memory.

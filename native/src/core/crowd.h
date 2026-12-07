@@ -54,31 +54,31 @@ struct CrowdTarget {
 };
 
 struct AttackEvent {
-	uint32_t agent_id;
-	uint16_t kind;
-	int64_t target;  // script handle; 0 = the goal (evac point); a civilian agent's id when on_agent
-	float damage;
-	bool ranged;
+	uint32_t agent_id = 0;
+	uint16_t kind = 0;
+	int64_t target = 0;  // script handle; 0 = the goal (evac point); a civilian agent's id when on_agent
+	float damage = 0.0f;
+	bool ranged = false;
 	Vec2 from, to;
 	bool on_agent = false;  // hit a civilian agent: the crowd has already applied the damage
 };
 
 // A civilian agent that reached a shelter and left the crowd.
 struct SavedEvent {
-	uint32_t agent_id;
-	uint16_t kind;
+	uint32_t agent_id = 0;
+	uint16_t kind = 0;
 	Vec2 pos;
 };
 
 struct DeathEvent {
-	uint32_t agent_id;
-	uint16_t kind;
+	uint32_t agent_id = 0;
+	uint16_t kind = 0;
 	Vec2 pos;
-	float radius;  // pixels
+	float radius = 0.0f;  // pixels
 };
 
 struct SegmentHit {
-	uint32_t id;
+	uint32_t id = 0;
 	Vec2 pos;
 };
 
@@ -239,6 +239,9 @@ private:
 	Range cell_range(int c) const;
 	uint32_t table_hash(int32_t c) const { return (uint32_t(c) * 0x9e3779b1u) >> (32 - table_bits_); }
 	std::vector<float> push_x_, push_y_;
+	// separate(): positions and radii gathered in hash order, so the neighbour loop reads memory
+	// in a stream instead of jumping through sorted_
+	std::vector<float> sep_x_, sep_y_, sep_r_;
 	std::vector<uint32_t> scratch_;
 
 	std::vector<CrowdTarget> targets_;
@@ -268,6 +271,10 @@ private:
 	bool skip(size_t i) const { return hp_[i] <= 0.0f || (!queries_civ_ && kinds_[kind_[i]].civilian); }
 	void apply_push_zones(size_t i, float dt);
 	std::vector<float> snap_x_, snap_y_;
+	// the snapshot again in hash order, with each slot's role (0 dead, 1 hostile, 2 civilian), so
+	// the flee and prey scans stream through memory
+	std::vector<float> hsnap_x_, hsnap_y_;
+	std::vector<uint8_t> hrole_;
 	int max_steps_ = 64;  // 64 steps = ~1 s of game time per frame (covers 4x speed at 15 fps)
 	double dropped_ = 0.0;
 

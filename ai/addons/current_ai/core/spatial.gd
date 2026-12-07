@@ -33,6 +33,11 @@ class Item:
 
 var root: Node
 var items: Array[Item] = []
+# A Spatial is a snapshot of one moment: these caches are filled on first use and never go stale.
+var _of := {}                      # node -> Array[Item], for items_of
+var _grid := {}                    # Vector2i (x, z cell) -> PackedInt32Array of item indices, ascending
+var _grid_cell := 0.0              # cell size; 0 until the grid is built
+var _wide := PackedInt32Array()    # items too big to list cell by cell: in every vertical query
 
 
 func _init(scene_root: Node, include_hidden := false) -> void:
@@ -66,10 +71,13 @@ func _add(n: Node3D, mesh: Mesh, xf: Transform3D) -> void:
 
 ## Items belonging to `n` (itself and its descendants).
 func items_of(n: Node) -> Array[Item]:
+	if _of.has(n):
+		return _of[n]
 	var out: Array[Item] = []
 	for it in items:
 		if it.node == n or n.is_ancestor_of(it.node):
 			out.append(it)
+	_of[n] = out
 	return out
 
 
@@ -103,8 +111,14 @@ func triangle_count(n: Node) -> int:
 func ray_mesh(from: Vector3, to: Vector3, exclude: Array = []) -> Dictionary:
 	var best := {}
 	var best_d := INF
-	for it in items:
-		if _excluded(it.node, exclude) or not it.aabb.grow(0.001).intersects_segment(from, to):
+	# A vertical ray (ground, snap, support) only meets items whose footprint holds its x, z: the
+	# grid lists them in the same order as `items`, so the answer is the same, ties included.
+	var vertical := from.x == to.x and from.z == to.z
+	var idx: PackedInt32Array = _grid_items(from.x, from.z) if vertical else PackedInt32Array()
+	var count := idx.size() if vertical else items.size()
+	for j in count:
+		var it: Item = items[idx[j]] if vertical else items[j]
+		if not it.aabb.grow(0.001).intersects_segment(from, to) or _excluded(it.node, exclude):
 			continue
 		var hit: Dictionary = it.tm().intersect_segment(it.inv * from, it.inv * to)
 		if hit.is_empty():
@@ -116,6 +130,53 @@ func ray_mesh(from: Vector3, to: Vector3, exclude: Array = []) -> Dictionary:
 			var nrm: Vector3 = (it.xform.basis.inverse().transposed() * hit.normal).normalized()
 			best = {"node": it.node, "position": p, "normal": nrm, "distance": d}
 	return best
+
+
+## The items whose footprint (x, z, grown by 1 mm as in ray_mesh) may hold the point.
+func _grid_items(x: float, z: float) -> PackedInt32Array:
+	if _grid_cell == 0.0:
+		_build_grid()
+	var cell: PackedInt32Array = _grid.get(Vector2i(floori(x / _grid_cell), floori(z / _grid_cell)), PackedInt32Array())
+	if _wide.is_empty():
+		return cell
+	# merge the two ascending lists, so items are still met in their original order
+	var out := PackedInt32Array()
+	var a := 0
+	var b := 0
+	while a < cell.size() or b < _wide.size():
+		if b >= _wide.size() or (a < cell.size() and cell[a] < _wide[b]):
+			out.append(cell[a])
+			a += 1
+		else:
+			out.append(_wide[b])
+			b += 1
+	return out
+
+
+func _build_grid() -> void:
+	var span := AABB()
+	for i in items.size():
+		span = items[i].aabb if i == 0 else span.merge(items[i].aabb)
+	# about one item per cell on average, never finer than 0.25 m
+	var area := maxf(span.size.x * span.size.z, 1.0)
+	_grid_cell = maxf(sqrt(area / maxf(items.size(), 1.0)), 0.25)
+	for i in items.size():
+		var b: AABB = items[i].aabb.grow(0.001)
+		var x0 := floori(b.position.x / _grid_cell)
+		var x1 := floori(b.end.x / _grid_cell)
+		var z0 := floori(b.position.z / _grid_cell)
+		var z1 := floori(b.end.z / _grid_cell)
+		if (x1 - x0 + 1) * (z1 - z0 + 1) > 4096:
+			# a huge item (a terrain, a floor): too many cells to list it in, so it goes in every
+			# query instead, via the grid's catch-all list
+			_wide.append(i)
+			continue
+		for cx in range(x0, x1 + 1):
+			for cz in range(z0, z1 + 1):
+				var k := Vector2i(cx, cz)
+				var a: PackedInt32Array = _grid.get(k, PackedInt32Array())
+				a.append(i)
+				_grid[k] = a
 
 
 ## Nearest physics hit (colliders) on the segment. Returns {} or {node, position, normal, distance}.
