@@ -530,13 +530,13 @@ func summon_brood(pos: Vector3, n: int) -> void:
 
 ## A stuck enemy (enemy.gd's watchdog) goes back to the spawn point farthest from the
 ## player, so the wave can still end.
-func unstick(e) -> void:
+func unstick(e, why := "stuck") -> void:
 	var pts: Array = level.spawns.duplicate()
 	pts.sort_custom(func(a, b): return a.distance_to(player.global_position) > b.distance_to(player.global_position))
 	var to: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, pts[0])
 	if _auto > 0.0:
 		_auto_log.unstuck = int(_auto_log.get("unstuck", 0)) + 1
-		print("[autoplay] unstuck %s at %s -> %s" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1), to.snapped(Vector3.ONE * 0.1)])
+		print("[autoplay] unstuck %s (%s) at %s -> %s" % [e.kind, why, e.global_position.snapped(Vector3.ONE * 0.1), to.snapped(Vector3.ONE * 0.1)])
 	e.global_position = to + Vector3(0, 0.1, 0)
 	e.velocity = Vector3.ZERO
 

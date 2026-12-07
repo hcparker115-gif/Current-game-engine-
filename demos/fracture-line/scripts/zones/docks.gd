@@ -38,7 +38,10 @@ func build(level: Node3D) -> void:
 	box(base, Vector3(-7, 0.06, 5.75), Vector3(54, 0.12, 0.5), surf(BLOCKS, Color(0.8, 0.8, 0.82)), false)   # coping
 	# the waterline: shingle and mud under the wall, the river beyond
 	box(base, Vector3(0, SHORE - 1.0, 8.0), Vector3(68, 2, 4), surf(MUD))              # z 6..10
-	box(base, Vector3(0, SHORE - 1.12, 10.6), Vector3(68, 2, 1.4), surf(MUD), false)   # shelving into the water
+	# shelving into the water: solid, so the shingle stays one walkable strip past the dock stairs' side
+	# walls (they leave only z 8.9..10 of the box above, which the bake's agent radius closed off and
+	# stranded enemies west of the stairs)
+	box(base, Vector3(0, SHORE - 1.12, 10.6), Vector3(68, 2, 1.4), surf(MUD))
 	var water := surf(WATER)
 	box(base, Vector3(0, RIVER - 0.5, 50.0), Vector3(240, 1, 80), water, false)
 	box(base, Vector3(-80, RIVER - 0.5, 0.0), Vector3(90, 1, 60), water, false)

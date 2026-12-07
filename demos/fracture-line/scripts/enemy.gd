@@ -216,7 +216,7 @@ func _apex(dt: float, dist: float, to_player: Vector3, spd: float) -> float:
 	return spd
 
 
-## The navigation mesh is baked to climb MAX_STEP (level.gd: agent_max_climb); a capsule
+## The navigation mesh is baked to climb just under MAX_STEP (level.gd: agent_max_climb); a capsule
 ## alone climbs only ~0.15 m, so paths over kerbs, grate edges and rock lips ended against
 ## them. Blocked on the floor with room above and ground within MAX_STEP ahead: step up.
 const MAX_STEP := 0.5
@@ -238,6 +238,11 @@ func _step_up(want: Vector3) -> void:
 	# else nothing to stand on within a step: a drop, leave it to the path
 
 
+## How far short of the arena's main area the best path may end before the enemy counts as stranded.
+const STRANDED_GAP := 1.0
+var stranded_t := 0.0
+
+
 func _watch_stuck(dt: float, move: Vector3, dist: float) -> void:
 	_probe_t += dt
 	if _probe_t < 1.0:
@@ -245,6 +250,23 @@ func _watch_stuck(dt: float, move: Vector3, dist: float) -> void:
 	_probe_t = 0.0
 	var moved := _probe_pos == Vector3.INF or global_position.distance_to(_probe_pos) > 0.3
 	_probe_pos = global_position
+	# Stranded: it fell into a pocket the navigation mesh doesn't join to the rest of the level,
+	# so no path reaches the arena's main area (where the player starts). A spitter there keeps
+	# shooting, so it never counts as stuck below. Measured against the start, not the player:
+	# a player on a perch the mesh doesn't reach must not strand every enemy at once.
+	if not moved and dist > float(def.reach) + 1.0:
+		var home := NavigationServer3D.map_get_closest_point(game.nav_map, game.level.player_start)
+		var p := NavigationServer3D.map_get_path(game.nav_map, global_position, home, true)
+		var end_gap := INF if p.is_empty() else p[-1].distance_to(home)
+		stranded_t = stranded_t + 1.0 if end_gap > STRANDED_GAP else 0.0
+		if stranded_t >= STUCK_RESPAWN:
+			stranded_t = 0.0
+			stuck_t = 0.0
+			_probe_pos = Vector3.INF
+			game.unstick(self, "stranded")
+			return
+	else:
+		stranded_t = 0.0
 	# not stuck: it moved, it does not want to move, or it is fighting
 	var engaged := _windup >= 0.0 or _spit_wind >= 0.0 or dist <= float(def.reach) + 1.0
 	if moved or move == Vector3.ZERO or engaged or _stagger > 0.0:

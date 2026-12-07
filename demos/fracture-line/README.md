@@ -257,8 +257,13 @@ godot --path demos/fracture-line -- --autoplay=600 [--level=N] [--god] [--glass=
 
 When no Hive is in sight for a few seconds, the bot follows the navigation mesh to the nearest one. If a
 wave goes 60 seconds with enemies alive and none killed, the run prints `[autoplay] SOFT-LOCK` with where
-they are; the summary line `soft-locks N, enemies unstuck M` counts those and the enemies the stuck
-watchdog had to move. The nightly CI soak fails on any soft-lock.
+they are; the summary line `soft-locks N, enemies unstuck M` counts those and the enemies the watchdog
+had to move: `stuck` (no progress for 10 s) or `stranded` (no path to the arena's main area for 10 s). The
+nightly CI soak fails on any soft-lock.
+
+`tests/nav_steps.gd` runs Current AI's `navigation_steps` check on each level as built: it fails when the
+navigation mesh sends enemies over a lip taller than their 0.5 m step-up. It needs the Current AI add-on
+copied into the project first (`cp -R ../../ai/addons/current_ai addons/`); nightly CI does that.
 
 With `--glass`, the bot spends it before the first wave as well. Because it fights with the best gun
 it owns, a budget picks the gun: 700 gets the Breacher, 2300 the Swift, 5500 the Longwatch, 10500 the

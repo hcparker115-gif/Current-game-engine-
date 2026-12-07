@@ -29,9 +29,13 @@ func build(index: int, shadows: bool) -> void:
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.agent_radius = 0.5
 	nm.agent_height = 2.0
-	nm.agent_max_climb = 0.5
+	# Climb stays under the enemies' 0.5 m step-up (enemy.gd MAX_STEP). Heights are stored in
+	# cell_height steps, so at 0.25 m a 0.5 m climb let lips up to ~0.7 m through: Current AI's
+	# navigation_steps check found 45 (tests/nav_steps.gd). The project's
+	# navigation/3d/default_cell_height must match cell_height.
+	nm.agent_max_climb = 0.45
 	nm.cell_size = 0.25
-	nm.cell_height = 0.25
+	nm.cell_height = 0.05
 	region.navigation_mesh = nm
 	add_child(region)
 	_environment(shadows)
