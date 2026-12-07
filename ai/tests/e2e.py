@@ -71,6 +71,23 @@ s, r = http({"jsonrpc": "2.0", "id": 1, "method": "ping"}, {"Origin": "https://e
 check("browser Origin rejected even with token -> 403", s == 403, s)
 s, r = http({"jsonrpc": "2.0", "id": 1, "method": "ping"}, {"Host": "evil.example:7820"})
 check("DNS-rebinding Host rejected -> 403", s == 403, s)
+# Without the token the server answers from the headers alone: it never waits for (or
+# buffers) a body, however large the client says it is.
+def raw(data, wait=5.0):
+    sk = socket.create_connection(("127.0.0.1", int(URL.rsplit(":", 1)[1].split("/")[0])))
+    sk.settimeout(wait)
+    t0 = time.time()
+    try:
+        sk.sendall(data)
+        got = sk.recv(64)
+    except Exception as e:
+        got = repr(e).encode()
+    sk.close()
+    return got, time.time() - t0
+got, dt = raw(b"POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 8000000\r\n\r\n")
+check("no token: 401 before the body is sent", got.startswith(b"HTTP/1.1 401") and dt < 3, (got[:30], round(dt, 2)))
+got, dt = raw(bytes(range(256)) * 4 + b"\r\n\r\n")
+check("binary garbage: answered at once, no hang", got.startswith(b"HTTP/1.1 4") and dt < 3, (got[:30], round(dt, 2)))
 # Is the port reachable on a non-loopback interface?
 port = int(URL.rsplit(":", 1)[1].split("/")[0])
 ext_ip = None

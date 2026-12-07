@@ -117,12 +117,14 @@ func _on_wall_destroyed(cell: int) -> void:
 ### Inside
 
 - **Storage:** agents are stored as a structure of arrays. Ids are generational, so a stale id held by a soldier
-  never hits a new agent that reuses the slot.
+  never hits a new agent that reuses the slot. A slot whose 12-bit generation would wrap is retired rather than
+  reused, so this holds forever, not just for the first 4096 reuses (about four billion spawns fit in the id space).
 - **Pathing:** a Dijkstra flow field toward the goal. Breakable walls are passable at a cost, and agents attack the
   wall when it's next on their path. A precomputed per-cell "next step" table makes path following O(1).
 - **Neighbour lookup:** a counting-sort spatial hash rebuilt every step. Separation uses Jacobi updates, which are
   order-independent and ready for threading. Exactly stacked agents are split along a direction derived from their
-  ids.
+  ids. Each agent is pushed by at most 32 overlapping neighbours, so a crowd spawned on one spot costs O(agents),
+  not O(agents²), until it spreads.
 - **Clock:** a fixed 60 Hz timestep with its own RNG, so identical inputs give identical state (tested by
   checksum).
 - **Dropped time:** time beyond `max_steps` per frame (default 64) is dropped to avoid a death spiral, and is counted

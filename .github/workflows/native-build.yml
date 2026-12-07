@@ -18,16 +18,16 @@ jobs:
         include:
           - { platform: linux, os: ubuntu-latest, args: "" }
           - { platform: windows, os: windows-latest, args: "" }
-          - { platform: macos, os: macos-latest, args: "" }
+          - { platform: macos, os: macos-latest, args: "", release_args: "lto=full" }
           - { platform: web, os: ubuntu-latest, args: "threads=no" }
           - { platform: web-threads, os: ubuntu-latest, args: "threads=yes" }
-          # godot-cpp builds Android without LTO unless asked; the release build asks.
+          # godot-cpp builds Android and Apple targets without LTO unless asked; release builds ask.
           - { platform: android-arm64, os: ubuntu-latest, args: "arch=arm64", release_args: "lto=full" }
           - { platform: android-x86_64, os: ubuntu-latest, args: "arch=x86_64", release_args: "lto=full" }
-          - { platform: ios, os: macos-latest, args: "arch=arm64" }
+          - { platform: ios, os: macos-latest, args: "arch=arm64", release_args: "lto=full" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install scons
@@ -52,7 +52,7 @@ jobs:
           scons -j4 platform=$platform target=template_release ${{ matrix.args }} ${{ matrix.release_args }}
           scons -j4 platform=$platform target=template_debug ${{ matrix.args }}
           find addons/current_native/bin -maxdepth 2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: current-native-${{ matrix.platform }}
           path: native/addons/current_native/bin

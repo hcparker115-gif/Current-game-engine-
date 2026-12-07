@@ -1,0 +1,102 @@
+name: Nightly stress
+# The long runs that found real bugs and are too slow for every push: crowd stress,
+# a 12-seed bindings fuzz, the editor server under load, and Fracture Line played
+# headless on every level until a wave hangs or the time runs out.
+on:
+  schedule:
+    - cron: "17 7 * * *"   # 07:17 UTC
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.1
+
+jobs:
+  native-stress:
+    name: Crowd stress
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Stress (optimised build)
+        working-directory: native
+        run: |
+          mkdir -p build
+          g++ -O2 -std=c++17 -ffp-contract=off -pthread -Isrc/core tests/stress.cpp src/core/*.cpp -o build/stress
+          build/stress
+      - name: Churn and stacking under AddressSanitizer + UBSan
+        working-directory: native
+        run: |
+          g++ -O1 -g -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all -std=c++17 \
+            -ffp-contract=off -pthread -Isrc/core tests/stress.cpp src/core/*.cpp -o build/stress_asan
+          build/stress_asan churn --quick
+
+  bindings-fuzz:
+    name: Bindings fuzz, 12 seeds
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install scons
+      - name: Build the Linux extension
+        working-directory: native
+        run: ./bootstrap.sh && scons -j4 platform=linux target=template_debug
+      - name: Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Fuzz
+        run: |
+          P=native/tests/godot
+          cp -R native/addons "$P/addons"
+          native/tools/prepare_project.sh "$P"
+          "$GODOT" --headless --import --path "$P" > /dev/null 2>&1
+          for seed in $(seq 11 22); do
+            timeout 900 "$GODOT" --headless --path "$P" -s fuzz.gd -- --rounds=8000 --seed=$seed > fuzz.log 2>&1 || { tail -40 fuzz.log; exit 1; }
+            grep "FUZZ OK" fuzz.log
+          done
+
+  server-stress:
+    name: Current AI server stress
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Virtual display and software OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - run: ai/tests/run_e2e.sh tests/stress.py
+      - if: failure()
+        run: tail -100 ai/tests/editor.log
+
+  game-soak:
+    name: Fracture Line soak (level ${{ matrix.level }})
+    # A headless bot plays the level for 15 minutes. It fails on a script error, a crash,
+    # or a wave that hangs (no kill for 60 s with enemies alive: "SOFT-LOCK").
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Play
+        working-directory: demos/fracture-line
+        run: |
+          "$GODOT" --headless --import --path . > /dev/null 2>&1 || true
+          timeout 1200 "$GODOT" --headless --path . -- --autoplay=900 --level=${{ matrix.level }} --god --glass=200000 > soak.log 2>&1
+          rc=$?
+          grep -E "^\[autoplay\] (.*cleared|done|soft-locks|unstuck|SOFT-LOCK)" soak.log || true
+          if [ $rc -ne 0 ] || grep -qE "SCRIPT ERROR|SOFT-LOCK|Segmentation|crash" soak.log || ! grep -q "^\[autoplay\] done" soak.log; then
+            echo "::error::soak failed (exit $rc)"; tail -60 soak.log; exit 1
+          fi

@@ -105,20 +105,26 @@ kit BTRepeat.ignore_failure: inferred false (export)
 kit BTSet.erase: inferred false (export)
 kit BTSet.key: StringName (export)
 kit BTSet.value: Variant (export)
+kit SaveFile signal stored(err: Error)
+kit SaveFile.CHECK_KEY := "_sha256"
 kit SaveFile.add_migration(from_version: int, step: Callable) -> SaveFile
 kit SaveFile.backup_path() -> String
+kit SaveFile.checksum: inferred true
 kit SaveFile.defaults: Callable
 kit SaveFile.enum Format { JSON, TYPED }
 kit SaveFile.enum Status { NONE, NEW, LOADED, BACKUP, NEWER }
 kit SaveFile.erase() -> void
 kit SaveFile.exists() -> bool
 kit SaveFile.format: inferred Format.JSON
+kit SaveFile.is_storing() -> bool
 kit SaveFile.load() -> Dictionary
+kit SaveFile.max_kept_copies: inferred 5
 kit SaveFile.messages: PackedStringArray
 kit SaveFile.migrate(data: Dictionary) -> Dictionary
 kit SaveFile.path: String
 kit SaveFile.status: inferred Status.NONE
 kit SaveFile.store(data: Dictionary) -> Error
+kit SaveFile.store_async(data: Dictionary) -> void
 kit SaveFile.unversioned: inferred 1
 kit SaveFile.version: int
 kit SaveFile.version_key: inferred "v"

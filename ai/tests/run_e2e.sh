@@ -2,7 +2,8 @@
 # Starts a headless Godot editor on a scratch copy of the test project and runs
 # the e2e suite against it. The committed test_project/ is never modified.
 #
-#   GODOT=/path/to/godot ai/tests/run_e2e.sh
+#   GODOT=/path/to/godot ai/tests/run_e2e.sh                   the e2e suite
+#   GODOT=/path/to/godot ai/tests/run_e2e.sh tests/stress.py   the server stress (nightly)
 set -u
 G=${GODOT:?set GODOT to the Godot editor binary}
 PY=${PYTHON:-python3}
@@ -48,7 +49,7 @@ LOG=tests/editor.log
 "$G" --headless --editor --path "$P" > "$LOG" 2>&1 &
 EPID=$!
 for i in $(seq 1 90); do grep -q "Current AI: MCP server" "$LOG" 2>/dev/null && break; sleep 1; done
-"$PY" tests/e2e.py "$P"; RC=$?
+"$PY" "${1:-tests/e2e.py}" "$P"; RC=$?
 [ $URC -ne 0 ] && RC=1
 kill $EPID $XPID 2>/dev/null
 sleep 1

@@ -13,7 +13,12 @@ extends RefCounted
 signal request_received(req: Dictionary, respond: Callable)
 
 const MAX_BODY := 8 * 1024 * 1024
+const MAX_HEADERS := 64 * 1024
 const IDLE_TIMEOUT_MS := 30_000
+## Time a client gets to send its headers (and so its token).
+const HEADER_TIMEOUT_MS := 10_000
+## Connections allowed to wait for headers at once; the oldest beyond this are dropped.
+const MAX_UNAUTHENTICATED := 64
 
 var port := 0
 var token := ""
@@ -41,70 +46,101 @@ func is_listening() -> bool:
 
 
 func poll() -> void:
+	var now := Time.get_ticks_msec()
 	while _server.is_connection_available():
 		var peer := _server.take_connection()
-		_conns.append({"peer": peer, "buf": PackedByteArray(), "last": Time.get_ticks_msec(), "state": "reading"})
-	var now := Time.get_ticks_msec()
-	for c in _conns.duplicate():
-		var peer: StreamPeerTCP = c.peer
-		peer.poll()
-		var st := peer.get_status()
-		if st != StreamPeerTCP.STATUS_CONNECTED:
-			_conns.erase(c)
-			continue
-		if c.state == "done":
-			if now - c.last > 1000:
-				peer.disconnect_from_host()
-				_conns.erase(c)
-			continue
-		if c.state == "working":
-			continue
-		var avail := peer.get_available_bytes()
-		if avail > 0:
-			var r := peer.get_partial_data(avail)
-			if r[0] == OK:
-				c.buf.append_array(r[1])
-				c.last = now
-		if now - c.last > IDLE_TIMEOUT_MS:
+		_conns.append({"peer": peer, "buf": PackedByteArray(), "last": now, "born": now, "state": "reading", "scan": 0, "head": {}})
+	_limit_unauthenticated()
+	var keep: Array[Dictionary] = []
+	for c in _conns:
+		if _poll_one(c, now):
+			keep.append(c)
+	_conns = keep
+
+
+## True while the connection should stay open.
+func _poll_one(c: Dictionary, now: int) -> bool:
+	var peer: StreamPeerTCP = c.peer
+	peer.poll()
+	if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+		return false
+	if c.state == "done":
+		if now - c.last > 1000:
 			peer.disconnect_from_host()
-			_conns.erase(c)
-			continue
-		_try_parse(c)
+			return false
+		return true
+	if c.state == "working":
+		return true
+	var avail := peer.get_available_bytes()
+	if avail > 0:
+		var r := peer.get_partial_data(avail)
+		if r[0] == OK:
+			c.buf.append_array(r[1])
+			c.last = now
+	# a client that has not sent its headers (so has not shown the token) gets less time
+	var limit := IDLE_TIMEOUT_MS if not c.head.is_empty() else HEADER_TIMEOUT_MS
+	if now - c.last > limit or (c.head.is_empty() and now - c.born > HEADER_TIMEOUT_MS):
+		peer.disconnect_from_host()
+		return false
+	_try_parse(c)
+	return true
+
+
+## Connections that have not yet sent complete, authorised headers cost memory and a
+## poll each frame; past MAX_UNAUTHENTICATED the oldest are dropped (new clients still
+## get in, so idle sockets cannot lock the editor out).
+func _limit_unauthenticated() -> void:
+	var waiting := _conns.filter(func(c): return c.head.is_empty() and c.state == "reading")
+	if waiting.size() <= MAX_UNAUTHENTICATED:
+		return
+	waiting.sort_custom(func(a, b): return a.born < b.born)
+	for k in waiting.size() - MAX_UNAUTHENTICATED:
+		waiting[k].peer.disconnect_from_host()
+		_conns.erase(waiting[k])
 
 
 func _try_parse(c: Dictionary) -> void:
 	var buf: PackedByteArray = c.buf
-	var header_end := _find_header_end(buf)
-	if header_end < 0:
-		if buf.size() > 64 * 1024:
-			_send(c, 431, {"error": "headers too large"})
-		return
-	var head := buf.slice(0, header_end).get_string_from_utf8()
-	var lines := head.split("\r\n")
-	var first := lines[0].split(" ")
-	if first.size() < 2:
-		_send(c, 400, {"error": "bad request line"})
-		return
-	var headers := {}
-	for i in range(1, lines.size()):
-		var idx := lines[i].find(":")
-		if idx > 0:
-			headers[lines[i].substr(0, idx).strip_edges().to_lower()] = lines[i].substr(idx + 1).strip_edges()
-	var length := int(headers.get("content-length", "0"))
-	if length > MAX_BODY:
-		_send(c, 413, {"error": "body too large"})
-		return
-	if buf.size() < header_end + 4 + length:
+	if c.head.is_empty():
+		var header_end := _find_header_end(buf, c.scan)
+		if header_end < 0:
+			c.scan = maxi(buf.size() - 3, 0)
+			if buf.size() > MAX_HEADERS:
+				_send(c, 431, {"error": "headers too large"})
+			return
+		# Request line and headers are ASCII; decoding them as UTF-8 would log a warning
+		# for every stray byte a broken or hostile client sends.
+		var head := buf.slice(0, header_end).get_string_from_ascii()
+		var lines := head.split("\r\n")
+		var first := lines[0].split(" ")
+		if first.size() < 2:
+			_send(c, 400, {"error": "bad request line"})
+			return
+		var headers := {}
+		for i in range(1, lines.size()):
+			var idx := lines[i].find(":")
+			if idx > 0:
+				headers[lines[i].substr(0, idx).strip_edges().to_lower()] = lines[i].substr(idx + 1).strip_edges()
+		# Authorise before reading the body: without the token a client never makes the
+		# editor hold more than its headers.
+		var denial := _security_check(headers)
+		if denial != "":
+			_send(c, 403 if denial != "unauthorized" else 401, {"error": denial})
+			return
+		var length := int(headers.get("content-length", "0"))
+		if length < 0:
+			_send(c, 400, {"error": "bad content-length"})
+			return
+		if length > MAX_BODY:
+			_send(c, 413, {"error": "body too large"})
+			return
+		c.head = {"method": first[0], "path": first[1], "headers": headers, "start": header_end + 4, "length": length}
+	var h: Dictionary = c.head
+	if buf.size() < h.start + h.length:
 		return  # wait for the rest of the body
-	var body := buf.slice(header_end + 4, header_end + 4 + length).get_string_from_utf8()
-
-	var denial := _security_check(headers)
-	if denial != "":
-		_send(c, 403 if denial != "unauthorized" else 401, {"error": denial})
-		return
-
+	var body := buf.slice(h.start, h.start + h.length).get_string_from_utf8()
 	c.state = "working"
-	var req := {"method": first[0], "path": first[1], "headers": headers, "body": body}
+	var req := {"method": h.method, "path": h.path, "headers": h.headers, "body": body}
 	request_received.emit(req, func(status: int, payload: Variant, extra_headers: Dictionary) -> void:
 		_send(c, status, payload, extra_headers))
 
@@ -159,10 +195,15 @@ func _send(c: Dictionary, status: int, payload: Variant, extra_headers: Dictiona
 	c.last = Time.get_ticks_msec()
 
 
-static func _find_header_end(buf: PackedByteArray) -> int:
-	for i in range(0, buf.size() - 3):
-		if buf[i] == 13 and buf[i + 1] == 10 and buf[i + 2] == 13 and buf[i + 3] == 10:
+## Index of the blank line ending the headers, or -1. Starts at [param from] so each
+## poll only looks at bytes it has not seen (find() runs natively; a per-byte GDScript
+## loop over a large buffer every frame stalled the editor).
+static func _find_header_end(buf: PackedByteArray, from: int = 0) -> int:
+	var i := buf.find(13, from)
+	while i >= 0 and i + 3 < buf.size():
+		if buf[i + 1] == 10 and buf[i + 2] == 13 and buf[i + 3] == 10:
 			return i
+		i = buf.find(13, i + 1)
 	return -1
 
 

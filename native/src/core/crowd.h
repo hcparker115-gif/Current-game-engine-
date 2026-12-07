@@ -195,6 +195,7 @@ private:
 	void step_agent(size_t i, float dt, std::vector<AttackEvent> &out);
 	void run_chunks(const std::function<void(size_t begin, size_t end, int chunk)> &fn);
 	void compact();
+	void release_index(uint32_t index);
 	void build_hash();
 	void ensure_hash() { if (hash_dirty_) build_hash(); }
 	int target_index(int64_t handle) const;
@@ -275,6 +276,7 @@ private:
 	// the flee and prey scans stream through memory
 	std::vector<float> hsnap_x_, hsnap_y_;
 	std::vector<uint8_t> hrole_;
+	size_t civ_live_ = 0;  // live civilian agents in the step snapshot
 	int max_steps_ = 64;  // 64 steps = ~1 s of game time per frame (covers 4x speed at 15 fps)
 	double dropped_ = 0.0;
 

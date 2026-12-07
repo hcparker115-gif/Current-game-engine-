@@ -135,6 +135,86 @@ func _initialize() -> void:
 	var nested := SaveFile.new(DIR + "/slots/slot1.json")
 	check(nested.store({"a": 1}) == OK and nested.load().a == 1, "store creates the folder")
 
+	# Checksums: a changed byte is caught, an unchecked save still loads.
+	var c := make()
+	c.store({"xp": 10, "gold": 5})
+	c.store({"xp": 11, "gold": 5})
+	var good := FileAccess.get_file_as_string(c.path)
+	check(good.ends_with("\"}") and "\"_sha256\":\"" in good and JSON.parse_string(good) is Dictionary,
+		"the checksum is the last key; the file stays one JSON object")
+	write(c.path, good.replace("\"xp\":11", "\"xp\":91"))
+	d = c.load()
+	check(c.status == SaveFile.Status.BACKUP and d.xp == 10, "a changed value fails the checksum: the backup loads")
+	check(c.messages.size() == 1 and "checksum" in c.messages[0], "and the message says why: %s" % [c.messages])
+	check(not d.has("_sha256"), "the checksum key never reaches the game")
+	write(c.path, JSON.stringify({"v": 3, "xp": 42}))
+	d = c.load()
+	check(c.status == SaveFile.Status.LOADED and d.xp == 42, "a save without a checksum (older, or hand-edited) loads")
+	write(c.path, good + "\n")
+	d = c.load()
+	check(c.status == SaveFile.Status.LOADED and d.xp == 11, "a trailing newline does not break the check")
+	var flips := 0
+	var silent := 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 200:
+		var b := good.to_utf8_buffer()
+		var at := rng.randi_range(0, b.size() - 1)
+		b[at] = b[at] ^ (1 << rng.randi_range(0, 6))
+		var f := FileAccess.open(c.path, FileAccess.WRITE)
+		f.store_buffer(b)
+		f.close()
+		d = c.load()
+		flips += 1
+		if c.status == SaveFile.Status.LOADED and (d.xp != 11 or d.gold != 5):
+			silent += 1
+	check(silent == 0, "200 single-bit flips: none loads changed data (%d did)" % silent)
+
+	# Copies of bad files: one per distinct file, at most max_kept_copies.
+	clean()
+	c = make()
+	c.max_kept_copies = 3
+	c.store({"xp": 1})
+	c.store({"xp": 2})
+	for i in 5:
+		write(c.path, "same bad text")
+		c.load()
+	check(kept("game.corrupt-").size() == 1, "loading the same bad file 5 times keeps one copy")
+	for i in 6:
+		write(c.path, "bad text %d" % i)
+		c.load()
+	check(kept("game.corrupt-").size() == 3, "only the newest max_kept_copies are kept (%d)" % kept("game.corrupt-").size())
+	check(FileAccess.get_file_as_string(DIR + "/" + kept("game.corrupt-").filter(func(n): return true).back()) != "", "copies hold the bad text")
+
+	# Typed format with a checksum.
+	var t2 := SaveFile.new(DIR + "/typed2.json", 1)
+	t2.format = SaveFile.Format.TYPED
+	t2.store({"pos": Vector3(1, 2, 3)})
+	t2.store({"pos": Vector3(4, 5, 6)})
+	check(t2.load().pos == Vector3(4, 5, 6) and t2.status == SaveFile.Status.LOADED, "typed saves carry a checksum too")
+	var tt := FileAccess.get_file_as_string(t2.path)
+	write(t2.path, tt.replace("4", "7"))
+	t2.load()
+	check(t2.status == SaveFile.Status.BACKUP, "and a changed typed save is caught")
+
+	# store_async: written off the main thread, newest data wins, store() waits for it.
+	var a := make()
+	var seen: Array = []
+	a.stored.connect(func(e): seen.append(e))
+	a.store_async({"xp": 1})
+	a.store_async({"xp": 2})   # queued behind the first
+	a.store_async({"xp": 3})   # replaces the queued one
+	check(a.is_storing(), "is_storing while a write runs")
+	while a.is_storing():
+		await process_frame
+	check(a.load().xp == 3, "after the writes the file holds the newest data")
+	check(seen.size() == 2 and seen.all(func(e): return e == OK), "stored emitted once per write that ran: %s" % [seen])
+	a.store_async({"xp": 4})
+	check(a.store({"xp": 5}) == OK and a.load().xp == 5, "a store() during store_async waits for it, then wins")
+	for i in 3:
+		await process_frame
+	check(not a.is_storing() and a.load().xp == 5, "the finished async write does not undo it")
+
 	# erase()
 	s.erase()
 	check(not s.exists(), "erase removes save and backup")

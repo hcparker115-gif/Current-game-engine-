@@ -34,15 +34,17 @@ cd native && ./bootstrap.sh && scons -j4
 
 | Suite | Command | Checks |
 |---|---|---|
-| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 131 |
-| Current Native unit tests | `cd native && scons tests` | 840 |
-| Current Kit (SaveFile, behaviour trees) | `GODOT=/path/to/godot kit/tests/run.sh` | 92 |
+| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 133 |
+| Current Native unit tests | `cd native && scons tests` | 845 |
+| Current Kit (SaveFile, behaviour trees) | `GODOT=/path/to/godot kit/tests/run.sh` | 109 |
 | Sanitizers (ASan + UBSan, then TSan, over the native tests) | `native/tools/sanitize.sh` | memory errors, leaks, undefined behaviour, data races |
 | Determinism (two battles, serial and threaded) | `cd native && scons tests` | Linux, Windows, macOS, WebAssembly with and without threads |
-| Public API and versions | `GODOT=/path/to/godot tools/api_surface.py`, `tools/release.py check` | 234 API items against `api/surface.txt` |
+| Public API and versions | `GODOT=/path/to/godot tools/api_surface.py`, `tools/release.py check` | 240 API items against `api/surface.txt` |
 | Binding fuzz (hostile calls to every method) | see [adding a module](docs/adding-a-module.md#4-fuzz-it) | 12,000 calls per Godot version |
 
-All of these run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on
+| Nightly stress ([`nightly.yml`](.github/workflows/nightly.yml)) | `native/tests/stress.cpp`, `ai/tests/run_e2e.sh tests/stress.py`, 12-seed fuzz, Fracture Line soaks | id churn, stacked spawns, long threaded determinism, the editor server under load, a 15-minute bot run per level that fails on a hung wave |
+
+All of these except the nightly stress run in CI on every push. The end-to-end suite runs on Godot 4.5.1, 4.6.2 and 4.7.1 on Linux, and on
 4.7.1 on Windows and macOS. CI builds Current Native for Linux, Windows, macOS, the web (with and without threads),
 Android (arm64, x86_64) and iOS (arm64).
 

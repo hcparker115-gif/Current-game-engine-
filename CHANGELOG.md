@@ -19,6 +19,17 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
 - **Current Native:** `native/tools/sanitize.sh` runs the native tests under AddressSanitizer +
   UndefinedBehaviorSanitizer and ThreadSanitizer, and CI runs it on every push. Android release builds now use
   link-time optimisation (godot-cpp leaves it off for Android unless asked).
+- **Current Kit:** `SaveFile` writes a SHA-256 of each save as its last key and checks it on load, so a damaged
+  save falls back to the backup instead of loading wrong values (a stress run of 300 single-bit flips loaded 146
+  changed saves silently before, none now). Saves without one, older or hand-edited, still load. `store_async()`
+  encodes and writes on a worker thread (5 ms of main-thread time instead of 18 ms for a 300 KB save) and emits
+  `stored`; `max_kept_copies` bounds the corrupt copies kept beside the save.
+- **CI:** a nightly stress workflow ([`nightly.yml`](.github/workflows/nightly.yml)): `native/tests/stress.cpp`
+  (id churn, stacked spawns, a long determinism battle on 1, 3 and 4 threads, the agent cap, step times up to
+  400,000 agents), a 12-seed bindings fuzz, `ai/tests/stress.py` against a live editor, and Fracture Line played
+  by its bot for 15 minutes per level, failing on a hung wave. macOS and iOS release builds use link-time
+  optimisation. Every action runs on Node 24 (`ilammy/msvc-dev-cmd`, still on Node 20, is replaced by a vswhere
+  step).
 - **Demo:** [Room Kit](demos/room-kit/), the Phase II proving scene, built, checked, fixed and rolled back
   through Current AI by a script.
 
@@ -27,6 +38,27 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
 
 ### Fixed
 
+- **Current Native:** a `CrowdSim` agent id is never reused. Slot generations are 12 bits, and the 4097th reuse of
+  a slot used to hand out the first id again, so a script holding a dead agent's id could hit a new one. A slot is
+  now retired when its generation would wrap (one slot per 4096 reuses; about four billion spawns fit).
+- **Current Native:** agents spawned on one spot no longer cost (agents)² per step. 16,000 on one point took
+  483 ms for the first step and 66 ms after; now 3 ms and 4 ms. Separation counts at most 32 overlapping
+  neighbours per agent, and the civilian search is skipped when the crowd has no civilian agents. Spread-out
+  crowds never reach the cap: the determinism goldens are unchanged.
+- **Current AI:** the server checks the token as soon as the headers arrive, before reading a body: 40 clients
+  sending 8 MB bodies without the token grew the editor by 331 MB, now by 0. Clients still sending headers get
+  10 s and at most 64 of them wait at once (the oldest are dropped). Headers are read as ASCII, so garbage no
+  longer writes ~70 warnings per request to the editor log, and a large body no longer rescans the whole buffer
+  in GDScript every frame (garbage requests answered in under 10 ms, from up to 2.5 s).
+- **Current Kit:** `SaveFile` copies a corrupt file once, however often it is loaded, and keeps only the newest
+  `max_kept_copies` (600 bad loads used to leave 531 copies). A write that fails part-way (a full disk) leaves
+  the current save untouched. Loading converts whole numbers about 20% faster.
+- **Demo:** Fracture Line waves no longer hang on an enemy that cannot reach the player. Enemies step up ledges as
+  high as the navigation mesh is baked to climb (0.5 m; a bare capsule climbed about 0.15 m, so paths over kerbs,
+  grate edges and rock lips ended against them), broodlings are summoned onto the navigation mesh on the caller's
+  side of any wall, a watchdog re-paths and then respawns an enemy that has not moved for 10 s, and the HUD
+  marks the last three Hive of a wave. The autoplay bot hunts enemies it cannot see and reports `SOFT-LOCK` when
+  a wave stalls. Soak runs that hung on three of four levels now finish all four.
 - **Current Native:** `CrowdSim` steps faster, with results bit for bit the same (the determinism goldens are
   unchanged). Crowd separation reads positions gathered in spatial-hash order and visits agents in that order;
   the civilian flee and prey scans read a per-step snapshot gathered the same way. On the benchmark: 31% faster

@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: pip install scons
       - name: Unit tests and benchmark
         working-directory: native
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: ASan + UBSan, then TSan
         # TSan cannot map its shadow memory under the runner's full address-space
         # randomisation ("unexpected memory mapping"); 28 bits is the usual fix.
@@ -58,9 +58,18 @@ jobs:
           - { name: "WebAssembly", os: ubuntu-latest }
           - { name: "WebAssembly threads", os: ubuntu-latest }
     steps:
-      - uses: actions/checkout@v4
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: actions/checkout@v6
+      - name: MSVC environment
+        # vcvars64 into the job's environment (what ilammy/msvc-dev-cmd did; that action
+        # still runs on the retired Node 20).
         if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($matches[1])=$($matches[2])" }
+          } | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Emscripten
         if: startsWith(matrix.name, 'WebAssembly')
         run: |
@@ -106,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 2
       - name: Benchmarks against the previous commit
@@ -137,8 +146,8 @@ jobs:
       matrix:
         godot: ["4.5.1", "4.6.2", "4.7.1"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
         with:
           name: current-native-linux
           path: native/addons/current_native/bin
@@ -169,7 +178,7 @@ jobs:
       matrix:
         godot: ["4.5.1", "4.6.2", "4.7.1"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Godot ${{ matrix.godot }}
         run: |
           curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip"
@@ -192,7 +201,7 @@ jobs:
       matrix:
         godot: ["4.5.1", "4.6.2", "4.7.1"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Virtual display and software OpenGL for the launched game
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0
       - name: Godot ${{ matrix.godot }}
@@ -213,8 +222,8 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Godot 4.7.1

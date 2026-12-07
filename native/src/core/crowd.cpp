@@ -74,6 +74,9 @@ uint32_t Crowd::spawn(int kind, Vec2 pos, float hp, float damage, float rate, bo
 		index = free_ids_.back();
 		free_ids_.pop_back();
 	} else {
+		if (slot_of_.size() >= INDEX_MASK) {
+			return INVALID;  // every index is in use or retired
+		}
 		index = uint32_t(slot_of_.size());
 		slot_of_.push_back(INVALID);
 		gen_.push_back(0);
@@ -106,12 +109,23 @@ uint32_t Crowd::spawn(int kind, Vec2 pos, float hp, float damage, float rate, bo
 	return id;
 }
 
+// A slot whose generation would wrap back to 0 is retired instead of reused, so an
+// id, once dead, can never name a live agent again (with 12 generation bits a
+// reused slot would otherwise repeat its ids after 4096 reuses). Retiring costs
+// one index per 4096 reuses of that slot: 2^20 slots x 4096 reuses is over four
+// billion spawns before spawn() runs out of indices.
+void Crowd::release_index(uint32_t index) {
+	slot_of_[index] = INVALID;
+	gen_[index] = uint16_t(gen_[index] + 1) & 0x0fff;
+	if (gen_[index] != 0) {
+		free_ids_.push_back(index);
+	}
+}
+
 void Crowd::clear() {
 	for (size_t i = 0; i < n_; i++) {
 		const uint32_t index = id_[i] & INDEX_MASK;
-		slot_of_[index] = INVALID;
-		gen_[index] = uint16_t(gen_[index] + 1) & 0x0fff;
-		free_ids_.push_back(index);
+		release_index(index);
 	}
 	n_ = 0;
 	needs_compact_ = false;
@@ -132,9 +146,7 @@ void Crowd::compact() {
 			continue;
 		}
 		const uint32_t index = id_[i] & INDEX_MASK;
-		slot_of_[index] = INVALID;
-		gen_[index] = uint16_t(gen_[index] + 1) & 0x0fff;
-		free_ids_.push_back(index);
+		release_index(index);
 		const size_t last = --n_;
 		if (i != last) {
 			px_[i] = px_[last]; py_[i] = py_[last]; hx_[i] = hx_[last]; hy_[i] = hy_[last];
@@ -480,6 +492,7 @@ int64_t Crowd::pick_target(size_t i) {
 }
 
 uint32_t Crowd::nearest_civilian(Vec2 p, float r) const {
+	if (civ_live_ == 0) return INVALID;  // no civilian agents: skip scanning every hostile in range
 	float best = r * r;
 	uint32_t out = INVALID;
 	for_cells(hw_, hh_, grid_.tile(), p, r, [&](int c) {
@@ -573,11 +586,13 @@ void Crowd::step(float dt) {
 		hsnap_x_.resize(n_);
 		hsnap_y_.resize(n_);
 		hrole_.resize(n_);
+		civ_live_ = 0;
 		for (size_t k = 0; k < n_; k++) {
 			const uint32_t o = sorted_[k];
 			hsnap_x_[k] = px_[o];
 			hsnap_y_[k] = py_[o];
 			hrole_[k] = hp_[o] <= 0.0f ? 0 : (kinds_[kind_[o]].civilian ? 2 : 1);
+			civ_live_ += hrole_[k] == 2;
 		}
 	}
 	run_chunks([&](size_t b, size_t e, int c) {
@@ -778,6 +793,10 @@ void Crowd::separate() {
 		sep_y_[k] = py_[o];
 		sep_r_[k] = kinds_[kind_[o]].radius;
 	}
+	// At most SEP_NEIGHBOURS overlapping neighbours push each agent, met in the same fixed order:
+	// a crowd spawned on one spot would otherwise cost (agents)^2 in its first steps. Agents
+	// spread out with room to spare never have that many overlaps (the cap is a no-op for them).
+	constexpr int SEP_NEIGHBOURS = 32;
 	// Agents are visited in hash order, so neighbours share the cells just read; each agent's push
 	// depends only on its own neighbours, met in the same cell and slot order as ever, so every
 	// sum is added up in the same order and the result is bit-identical.
@@ -785,6 +804,7 @@ void Crowd::separate() {
 	for (size_t si = b; si < e; si++) {
 		const uint32_t i = sorted_[si];
 		float pxi = 0.0f, pyi = 0.0f;
+		int met = 0;
 		const float ri = sep_r_[si];
 		const float x = sep_x_[si], y = sep_y_[si];
 		const int c = int(cell_of_[i]);
@@ -821,14 +841,16 @@ void Crowd::separate() {
 						dy = uy * (id_[i] < id_[o] ? 1.0f : -1.0f);
 						pxi += dx * min_d * 0.25f;
 						pyi += dy * min_d * 0.25f;
-						continue;
+					} else {
+						const float s = (min_d - l) * 0.5f / l;
+						pxi += dx * s;
+						pyi += dy * s;
 					}
-					const float s = (min_d - l) * 0.5f / l;
-					pxi += dx * s;
-					pyi += dy * s;
+					if (++met == SEP_NEIGHBOURS) goto pushed;
 				}
 			}
 		}
+	pushed:
 		push_x_[i] = pxi;
 		push_y_[i] = pyi;
 	}

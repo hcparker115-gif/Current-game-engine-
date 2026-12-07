@@ -3,6 +3,8 @@
 #include "crowd.h"
 #include "drandom.h"
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <queue>
@@ -188,6 +190,58 @@ static void test_damage_and_ids() {
 	int n = c.damage_radius({5.5f * T, 5 * T}, 1.2f * T, 100);
 	CHECK(n == 2, "damage_radius hits both nearby agents");
 	CHECK(c.alive(far), "and not the far one");
+}
+
+// A slot reused thousands of times must never hand a dead agent's id to a new one
+// (12 generation bits: before the fix the 4097th reuse repeated the first id).
+static void test_id_generations() {
+	std::printf("id generations never repeat\n");
+	Crowd c;
+	make_map(c);
+	const uint32_t first = c.spawn(0, {5 * T, 5 * T}, 1, 1, 1, false);
+	std::set<uint32_t> seen = {first};
+	bool repeated = false;
+	c.clear();
+	for (int i = 0; i < 9000; i++) {
+		const uint32_t id = c.spawn(0, {5 * T, 5 * T}, 1, 1, 1, false);
+		if (!seen.insert(id).second) repeated = true;
+		c.clear();
+	}
+	CHECK(!repeated, "9000 spawns through one slot: every id is new");
+	CHECK(!c.alive(first), "the first id is still dead");
+	// kill + compact path, same promise
+	Crowd d;
+	make_map(d);
+	const uint32_t f2 = d.spawn(0, {5 * T, 5 * T}, 1, 1, 1, false);
+	bool back = false;
+	d.damage(f2, 10);
+	d.step(Crowd::FIXED_DT);
+	for (int i = 0; i < 4200; i++) {
+		const uint32_t id = d.spawn(0, {5 * T, 5 * T}, 1, 1, 1, false);
+		if (id == f2) back = true;
+		d.damage(id, 10);
+		d.step(Crowd::FIXED_DT);
+		d.deaths().clear();
+	}
+	CHECK(!back && !d.alive(f2), "4200 kills through one slot: the first id never returns");
+}
+
+// A crowd spawned on one spot must not cost (agents)^2: separation caps the
+// neighbours it counts, and the civilian search is skipped when there are none.
+static void test_stacked_spawn() {
+	std::printf("agents stacked on one point\n");
+	Crowd c;
+	make_map(c);
+	for (int i = 0; i < 20000; i++) c.spawn(0, {15 * T, 5 * T}, 1e9f, 1, 1, false);
+	const auto t0 = std::chrono::steady_clock::now();
+	for (int s = 0; s < 3; s++) c.step(Crowd::FIXED_DT);
+	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+	char buf[96];
+	std::snprintf(buf, sizeof buf, "20000 stacked agents step in bounded time (3 steps: %.0f ms)", ms);
+	CHECK(ms < 3000.0, buf);  // was ~2 s per step before the cap; ~10 ms after
+	float spread = 0;
+	for (size_t i = 0; i < c.count(); i++) spread = std::max(spread, std::fabs(c.px()[i] - 15 * T));
+	CHECK(spread > 0.0f, "and they start to spread apart");
 }
 
 static void test_segment() {
@@ -781,6 +835,8 @@ int main() {
 	test_reach_goal_and_determinism();
 	test_separation();
 	test_damage_and_ids();
+	test_id_generations();
+	test_stacked_spawn();
 	test_segment();
 	test_targeting();
 	test_civilians();

@@ -28,8 +28,14 @@ What it guarantees:
 
 - **Atomic writes.** The new save goes to a temporary file, the previous save becomes `save.bak.json`, then the
   temporary file is moved into place. A crash at any point leaves a loadable save.
-- **Corrupt saves are never lost.** An unreadable file is copied aside as `save.corrupt-<time>.json` and the
-  backup is loaded instead.
+- **Damage is caught.** Each save ends with a SHA-256 of its contents (the last key, `"_sha256"`, so the file is
+  still plain JSON). A file that fails it (a flipped bit, a half-synced cloud copy) is treated as corrupt instead of
+  loading wrong values. To edit a save by hand, delete that key; a save without one loads unchecked.
+- **Corrupt saves are never lost.** An unreadable file is copied aside as `save.corrupt-<time>-<hash>.json` and
+  the backup is loaded instead. The same bad file is copied once however often it is loaded, and only the newest
+  `max_kept_copies` (5) copies are kept.
+- **Autosave without a hitch.** `store_async(data)` copies the data and encodes and writes it on a worker thread
+  (about 5 ms of main-thread time for a 300 KB save instead of 18 ms); `stored` fires when it is on disk.
 - **Old saves upgrade** one version at a time through your migrations. Fields an old save lacks come from
   `defaults`.
 - **Newer saves are protected.** If a player goes back to an older build, the save is copied aside first, loads
