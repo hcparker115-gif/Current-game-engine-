@@ -23,7 +23,7 @@ const DEFAULT_PROFILE := {
 	"free_groups": ["no_ground_check"],  # objects allowed to float (lamps, signs, birds)
 	"overlap_allow": 0.01,       # metres: crossings smaller than this are ignored
 	"collision_tolerance": 0.05, # metres: collider vs mesh bounds
-	"agent": {"height": 1.8, "radius": 0.3},
+	"agent": {"height": 1.8, "radius": 0.3, "step": 0.15},  # step: the highest ledge the body can walk up
 	"doorway_groups": ["doorway"],
 	"budgets": {"triangles_per_mesh": 100000, "triangles_total": 1000000},
 	"size_limits": {"min": 0.001, "max": 1000.0},
@@ -62,6 +62,10 @@ const CHECKS := {
 		"tags": ["navigation"], "severity": "error",
 		"about": "For each marker in doorway_groups (a Node3D at floor level in the doorway, facing through it), tests whether a box as wide and tall as the profile's agent fits there without touching a collider, and, when navigation is baked, whether the walkable mesh actually reaches the doorway.",
 		"limits": "Uses physics colliders: a wall without collision does not block. Only doorways marked with a group are tested. The navigation part runs only when a NavigationRegion3D is baked, and needs the bake to be current."},
+	"navigation_steps": {"title": "Navigation only climbs steps the agent can", "evidence": "deterministic",
+		"tags": ["navigation"], "severity": "error",
+		"about": "Samples the baked navigation mesh, finds the real floor under each sample with a physics ray, and reports places where the walkable mesh crosses a near-vertical lip taller than the profile's agent.step. Agents path over such a lip and then press against it forever: the navigation mesh was baked with an agent_max_climb larger than what the character body can actually climb.",
+		"limits": "Samples every cell (or coarser on very large meshes, and says so): a lip narrower than the spacing can be missed. Uses physics colliders, so a ledge with no collider is not seen. Measures the last bake. agent.step must match the character controller: a plain CharacterBody3D with a capsule climbs only a few centimetres."},
 	"collision_alignment": {"title": "Colliders match what you see", "evidence": "deterministic",
 		"tags": ["physics"], "severity": "warning",
 		"about": "For each physics body, compares the bounds of its visible meshes with the bounds of its collision shapes, and finds solid-looking bodies with no collider.",
@@ -372,6 +376,132 @@ func _check_doorway_clearance() -> bool:
 				"widen the opening: the bake narrows it by the agent radius rounded up to whole %.2f m cells on each side, and loses part of a cell to grid alignment. Or bake with a smaller cell size. Re-bake after moving walls: this measures the last bake" % cell))
 	Spatial.free_nav(nav)
 	return true
+
+
+const STEP_SAMPLES_MAX := 300000
+const STEP_REPORT_MAX := 12
+
+
+func _check_navigation_steps() -> bool:
+	var step := float(profile.agent.get("step", 0.15))
+	var regions := root.find_children("*", "NavigationRegion3D", true, false)
+	if root is NavigationRegion3D:
+		regions.push_front(root)
+	var space := world.direct_space_state
+	for reg: NavigationRegion3D in regions:
+		var nm := reg.navigation_mesh
+		if not reg.enabled or nm == null or nm.get_polygon_count() == 0:
+			continue
+		var xf := reg.global_transform
+		var verts := nm.get_vertices()
+		var gv := PackedVector3Array()
+		for v in verts:
+			gv.append(xf * v)
+		var area := 0.0
+		for i in nm.get_polygon_count():
+			area += _poly_area_xz(gv, nm.get_polygon(i))
+		var sp_s := maxf(nm.cell_size, 0.2)
+		var coarse := false
+		if area / (sp_s * sp_s) > STEP_SAMPLES_MAX:
+			sp_s = sqrt(area / STEP_SAMPLES_MAX)
+			coarse = true
+		# (ix, iz) -> [[nav height, floor height, floor point], ...]
+		var cells := {}
+		var reach := float(profile.agent.height) * 0.5
+		for i in nm.get_polygon_count():
+			var poly := nm.get_polygon(i)
+			var lo := Vector2(INF, INF)
+			var hi := Vector2(-INF, -INF)
+			for k in poly:
+				lo = Vector2(minf(lo.x, gv[k].x), minf(lo.y, gv[k].z))
+				hi = Vector2(maxf(hi.x, gv[k].x), maxf(hi.y, gv[k].z))
+			for ix in range(ceili(lo.x / sp_s), floori(hi.x / sp_s) + 1):
+				for iz in range(ceili(lo.y / sp_s), floori(hi.y / sp_s) + 1):
+					var x := ix * sp_s
+					var z := iz * sp_s
+					var h = _poly_height(gv, poly, x, z)
+					if h == null:
+						continue
+					var q := PhysicsRayQueryParameters3D.create(Vector3(x, h + reach, z), Vector3(x, h - 1.0, z))
+					q.collide_with_areas = false
+					var hit := space.intersect_ray(q)
+					if hit.is_empty() or hit.normal.y < 0.5:
+						continue
+					var key := Vector2i(ix, iz)
+					if not cells.has(key):
+						cells[key] = []
+					cells[key].append([h, hit.position.y])
+		var lips := []
+		for key: Vector2i in cells:
+			for nb in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var other: Array = cells.get(key + nb, [])
+				for a in cells[key]:
+					for b in other:
+						if absf(a[0] - b[0]) > float(nm.agent_max_climb) + nm.cell_height * 2.0:
+							continue  # another floor
+						var rise: float = absf(a[1] - b[1])
+						if rise <= step:
+							continue
+						var low_k: Vector2i = key if a[1] < b[1] else key + nb
+						var high_k: Vector2i = key + nb if a[1] < b[1] else key
+						var y: float = minf(a[1], b[1]) + step + 0.02
+						var from := Vector3(low_k.x * sp_s, y, low_k.y * sp_s)
+						var to := Vector3(high_k.x * sp_s, y, high_k.y * sp_s)
+						var q := PhysicsRayQueryParameters3D.create(from, to)
+						q.collide_with_areas = false
+						var hit := space.intersect_ray(q)
+						if hit.is_empty() or absf(hit.normal.y) > 0.5:
+							continue  # a slope, not a lip
+						lips.append({"at": hit.position, "rise": rise, "by": hit.collider})
+		if lips.is_empty():
+			continue
+		# One finding per lip cluster (1.5 m buckets), highest first.
+		var groups := {}
+		for l in lips:
+			var g := Vector3i((l.at / 1.5).floor())
+			if not groups.has(g) or l.rise > groups[g].rise:
+				var n: int = groups[g].n + 1 if groups.has(g) else 1
+				groups[g] = l.duplicate()
+				groups[g].n = n
+			else:
+				groups[g].n += 1
+		var list := groups.values()
+		list.sort_custom(func(a, b): return a.rise > b.rise)
+		var fix := "bake with agent_max_climb at most %.2f m (now %.2f m) and re-bake, add a ramp, or give the character a step-up of %.2f m and set agent.step to it" % [step, nm.agent_max_climb, list[0].rise]
+		for l in list.slice(0, STEP_REPORT_MAX):
+			_find("navigation_steps", reg, "walks agents over a %.2f m lip at %s (%s) that a body climbing %.2f m cannot step up" % [l.rise, Spatial._v(l.at), _path(l.by), step],
+				{"rise": Spatial._r(l.rise), "at": Spatial._v(l.at), "collider": _path(l.by), "samples": l.n, "step": step,
+				"baked_max_climb": nm.agent_max_climb, "spacing": Spatial._r(sp_s), "coarse": coarse}, fix)
+		if list.size() > STEP_REPORT_MAX:
+			_find("navigation_steps", reg, "has %d more such lips (%d reported)" % [list.size() - STEP_REPORT_MAX, STEP_REPORT_MAX],
+				{"more": list.size() - STEP_REPORT_MAX}, fix)
+	return true
+
+
+static func _poly_area_xz(v: PackedVector3Array, poly: PackedInt32Array) -> float:
+	var a := 0.0
+	for k in poly.size():
+		var p := v[poly[k]]
+		var q := v[poly[(k + 1) % poly.size()]]
+		a += p.x * q.z - q.x * p.z
+	return absf(a) * 0.5
+
+
+## Height of the (convex) polygon at x, z, or null when the point is outside it.
+static func _poly_height(v: PackedVector3Array, poly: PackedInt32Array, x: float, z: float):
+	var p0 := v[poly[0]]
+	for k in range(1, poly.size() - 1):
+		var a := v[poly[k]]
+		var b := v[poly[k + 1]]
+		var d := (a.z - b.z) * (p0.x - b.x) + (b.x - a.x) * (p0.z - b.z)
+		if absf(d) < 1e-9:
+			continue
+		var w0 := ((a.z - b.z) * (x - b.x) + (b.x - a.x) * (z - b.z)) / d
+		var w1 := ((b.z - p0.z) * (x - b.x) + (p0.x - b.x) * (z - b.z)) / d
+		var w2 := 1.0 - w0 - w1
+		if w0 >= -1e-4 and w1 >= -1e-4 and w2 >= -1e-4:
+			return w0 * p0.y + w1 * a.y + w2 * b.y
+	return null
 
 
 func _check_collision_alignment() -> bool:

@@ -483,6 +483,22 @@ check("crate visible from the framed camera", r.get("in_camera_view") is True an
 r = call("undo")
 check("undo reverts the 3D helper", not r["_isError"], r)
 
+# A 0.3 m plate: a navmesh baked to climb 0.4 m walks agents onto it; a body that steps 0.15 m can't follow.
+r = call("edit", ops=body("Plate", [3, 0.3, 3], [-2.5, 0.15, -1]) + [{"op": "bake_navigation", "node": "Nav", "source": "scene", "agent": {"radius": 0.3, "climb": 0.4}}])
+check("plate added, baked to climb 0.4 m", not r["_isError"], r)
+r = call("check", action="run", checks=["navigation_steps"], overrides={"agent": {"step": 0.15}})
+lip = [f for f in r.get("findings", []) if f["check"] == "navigation_steps"]
+check("navigation_steps: the plate's 0.3 m lip is found",
+      r.get("result") == "fail" and lip and abs(lip[0]["measured"]["rise"] - 0.3) < 0.03 and "Plate" in lip[0]["measured"]["collider"]
+      and all(-4.1 < f["measured"]["at"][0] < -0.9 and -2.6 < f["measured"]["at"][2] < 0.6 for f in lip), r)
+r = call("check", action="run", checks=["navigation_steps"], overrides={"agent": {"step": 0.35}})
+check("navigation_steps: a body that steps 0.35 m passes", r.get("result") == "pass", r)
+r = call("edit", ops=[{"op": "bake_navigation", "node": "Nav", "source": "scene", "agent": {"radius": 0.3, "climb": 0.1}}])
+r = call("check", action="run", checks=["navigation_steps"], overrides={"agent": {"step": 0.15}})
+check("navigation_steps: re-baked to climb 0.1 m, the plate is cut off and the check passes", r.get("result") == "pass", r)
+r = call("spatial", action="reach", **{"from": [-3, 0, 3], "to": [3, 0, 3]})
+check("reach across the room still works after the re-bake", r.get("reachable") is True, r)
+
 # Rendering.
 if os.environ.get("DISPLAY") or sys.platform in ("win32", "darwin"):
     r = call("view", views=["three_quarter", "top", "camera:Cam"], mode="clay", size=[256, 192])

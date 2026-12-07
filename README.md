@@ -34,7 +34,7 @@ cd native && ./bootstrap.sh && scons -j4
 
 | Suite | Command | Checks |
 |---|---|---|
-| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 133 |
+| Current AI end-to-end (headless editor over real MCP) | `GODOT=/path/to/godot ai/tests/run_e2e.sh` | 138 |
 | Current Native unit tests | `cd native && scons tests` | 845 |
 | Current Kit (SaveFile, behaviour trees) | `GODOT=/path/to/godot kit/tests/run.sh` | 109 |
 | Sanitizers (ASan + UBSan, then TSan, over the native tests) | `native/tools/sanitize.sh` | memory errors, leaks, undefined behaviour, data races |

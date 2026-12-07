@@ -49,7 +49,7 @@ Safety rules every tool follows:
 - **Checked against the real engine.** API lookups and script checks ask the running editor's ClassDB and
   GDScript parser, not a model's memory of the API.
 
-The end-to-end suite (`ai/tests/e2e.py`, 133 checks) drives a real headless editor over real MCP. CI runs it on
+The end-to-end suite (`ai/tests/e2e.py`, 138 checks) drives a real headless editor over real MCP. CI runs it on
 Godot 4.5, 4.6 and 4.7 on Linux, and on 4.7 on Windows and macOS.
 
 ## Current Kit (`kit/`)

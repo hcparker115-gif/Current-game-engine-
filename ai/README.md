@@ -68,7 +68,7 @@ C# files can be read and written, but Current AI does not compile-check them. Wr
 
 ## Tests
 
-`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 133 end-to-end checks over real MCP:
+`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 138 end-to-end checks over real MCP:
 security, protocol, API grounding, atomic edits, undo, scripts, and a full play-test loop. The play-test loop
 launches the game, checks live physics, injects a jump, reads game logs, takes a screenshot, calls and watches live
 nodes, and runs scripted playtests that pass, fail, save and re-run.

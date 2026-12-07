@@ -90,6 +90,13 @@ jobs:
           curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -q godot.zip -d "$HOME/godot"
           echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Navigation steps (Current AI check on the level as built)
+        working-directory: demos/fracture-line
+        run: |
+          cp -R ../../ai/addons/current_ai addons/current_ai
+          "$GODOT" --headless --import --path . > /dev/null 2>&1 || true
+          timeout 600 "$GODOT" --headless --path . -s tests/nav_steps.gd -- 0.5 ${{ matrix.level }} | tee nav.log
+          grep -q "^NAV STEPS 0 findings" nav.log
       - name: Play
         working-directory: demos/fracture-line
         run: |

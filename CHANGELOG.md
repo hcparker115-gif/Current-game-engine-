@@ -30,6 +30,10 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   by its bot for 15 minutes per level, failing on a hung wave. macOS and iOS release builds use link-time
   optimisation. Every action runs on Node 24 (`ilammy/msvc-dev-cmd`, still on Node 20, is replaced by a vswhere
   step).
+- **Current AI:** a `navigation_steps` check (tag `navigation`). It samples the baked navigation mesh, finds the
+  real floor with physics rays, and reports each lip taller than the profile's new `agent.step` that the mesh
+  walks agents over. Recast keeps heights in `cell_height` steps, so a 0.5 m climb at 0.25 m cells let lips of
+  ~0.7 m through. In Fracture Line it found 45 across four levels.
 - **Demo:** [Room Kit](demos/room-kit/), the Phase II proving scene, built, checked, fixed and rolled back
   through Current AI by a script.
 
@@ -58,7 +62,12 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   grate edges and rock lips ended against them), broodlings are summoned onto the navigation mesh on the caller's
   side of any wall, a watchdog re-paths and then respawns an enemy that has not moved for 10 s, and the HUD
   marks the last three Hive of a wave. The autoplay bot hunts enemies it cannot see and reports `SOFT-LOCK` when
-  a wave stalls. Soak runs that hung on three of four levels now finish all four.
+  a wave stalls. Soak runs that hung on three of four levels now finish all four. The navigation mesh is baked
+  at 0.05 m cell height and 0.45 m climb, so it no longer walks enemies over lips up to 0.7 m (the
+  `navigation_steps` check, run nightly on every level by `tests/nav_steps.gd`). On the Docks, the waterline's
+  edge is solid, so the shingle stays one strip past the dock stairs instead of a pocket west of them with no
+  way out. An enemy with no path to the arena's main area for 10 s is moved back in (a spitter that fell into
+  that pocket used to hang the wave, shooting from where the bot could not reach it).
 - **Current Native:** `CrowdSim` steps faster, with results bit for bit the same (the determinism goldens are
   unchanged). Crowd separation reads positions gathered in spatial-hash order and visits agents in that order;
   the civilian flee and prey scans read a per-step snapshot gathered the same way. On the benchmark: 31% faster
