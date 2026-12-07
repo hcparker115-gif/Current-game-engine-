@@ -120,6 +120,14 @@ func hint(text: String, time := 8.0) -> void:
 	_hint_t = time
 
 
+var _perfect_t := 0.0
+
+
+## A perfect dodge: a cyan flash of the word, and the Phase Cut prompt while its window is open.
+func perfect() -> void:
+	_perfect_t = 0.6
+
+
 func hit(headshot: bool, kill: bool) -> void:
 	_hit_t = 0.14
 	_hit_head = headshot
@@ -169,6 +177,15 @@ func refresh(dt: float) -> void:
 	_reserve_label.text = "/ ∞" if res < 0 else "/ %d" % res
 	if a.reloading() > 0.0:
 		_reserve_label.text = "reloading"
+	if p.sword_out():
+		var sid := Campaign.MELEE_ID
+		var lv: int = game.campaign.level_of(sid)
+		_weapon_label.text = "%s  ·  Lv %d%s" % [Campaign.MELEE.name, lv,
+			"" if lv >= Campaign.MAX_LEVEL else "  (%d%%)" % int(game.campaign.level_progress(sid) * 100.0)]
+		_ammo_label.text = "PHASE CUT" if p.sword.phase_window > 0.0 else ("COMBO %d" % (p.sword.combo + 1) if p.sword._combo_t > 0.0 else "")
+		_ammo_label.add_theme_color_override("font_color", Style.CYAN)
+		_reserve_label.text = ""
+	_perfect_t = maxf(_perfect_t - dt, 0.0)
 	_glass_shown = lerpf(_glass_shown, float(game.campaign.glass), minf(dt * 8.0, 1.0))
 	if absf(_glass_shown - game.campaign.glass) < 1.0:
 		_glass_shown = game.campaign.glass
@@ -247,6 +264,20 @@ func _draw_canvas() -> void:
 	_canvas.draw_rect(hb, Color(0, 0, 0, 0.55))
 	_canvas.draw_rect(Rect2(hb.position, Vector2(hb.size.x * hp_frac, hb.size.y)), Style.BAD if hp_frac < 0.3 else Style.GOOD.lerp(Style.CYAN, 0.4))
 	_canvas.draw_rect(hb, Color(1, 1, 1, 0.25), false, 1.0)
+	# stamina, above health
+	var sf: float = p.stamina / p.stamina_max
+	var sb := Rect2(Vector2(40, vs.y - 78), Vector2(260, 5))
+	_canvas.draw_rect(sb, Color(0, 0, 0, 0.55))
+	var scol := Style.BAD if p.stamina_flash > 0.0 and fmod(p.stamina_flash, 0.16) < 0.08 else Color("f2d98a")
+	_canvas.draw_rect(Rect2(sb.position, Vector2(sb.size.x * sf, sb.size.y)), scol)
+	# the cost of a dodge, marked on the bar
+	var rx: float = sb.position.x + sb.size.x * float(Campaign.ROLL.cost) / p.stamina_max
+	_canvas.draw_line(Vector2(rx, sb.position.y - 1), Vector2(rx, sb.end.y + 1), Color(1, 1, 1, 0.35), 1.0)
+	if _perfect_t > 0.0:
+		var f := _canvas.get_theme_default_font()
+		var txt := "PERFECT"
+		var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+		_canvas.draw_string(f, c + Vector2(-w / 2.0, -46), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(Style.CYAN, clampf(_perfect_t * 2.5, 0.0, 1.0)))
 	var pf: float = 1.0 - p.pulse_cd / p.pulse_max
 	var pb := Rect2(Vector2(40, vs.y - 52), Vector2(260, 4))
 	_canvas.draw_rect(pb, Color(0, 0, 0, 0.55))

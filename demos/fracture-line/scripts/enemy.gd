@@ -39,6 +39,8 @@ var _charge_cd := 6.0
 var _roar_cd := 12.0
 var _windup_total := 0.35
 var look: Node3D             # what it looks like (scripts/looks); nothing here depends on it
+var seam_mark := 0.0         # Seam Breaker: time left on a Phase Cut's mark
+var _mark_light: OmniLight3D
 
 
 func setup(k: String, difficulty: Dictionary, game_ref) -> void:
@@ -76,6 +78,9 @@ func _physics_process(dt: float) -> void:
 	_t += dt
 	_flash = maxf(_flash - dt, 0.0)
 	look.set_flash(_flash > 0.0)
+	if seam_mark > 0.0:
+		seam_mark = maxf(seam_mark - dt, 0.0)
+		_show_mark(seam_mark > 0.0)
 	if _rise > 0.0:
 		# climbing out of the fracture
 		_rise -= dt
@@ -129,7 +134,9 @@ func _physics_process(dt: float) -> void:
 		global_position = game.level.spawns[0] + Vector3(0, 0.5, 0)
 	# face the player, animate
 	if to_player.length() > 0.1:
-		rotation.y = lerp_angle(rotation.y, atan2(to_player.x, to_player.z), minf(dt * 10.0, 1.0))
+		# a Bulwark turns slowly behind its plates, so getting round it opens its flank
+		var turn := 2.2 if kind == "bulwark" else 10.0
+		rotation.y = lerp_angle(rotation.y, atan2(to_player.x, to_player.z), minf(dt * turn, 1.0))
 	look.animate(dt, Vector2(velocity.x, velocity.z).length(), _windup if _spit_wind < 0.0 else _spit_wind, _windup_total)
 
 
@@ -200,12 +207,20 @@ func _apex(dt: float, dist: float, to_player: Vector3, spd: float) -> float:
 	return spd
 
 
-func hurt(amount: float, at: Vector3, headshot: bool, knock := Vector3.ZERO) -> void:
+## stagger < 0: the usual flinch from a shot. stagger >= 0 (the sword): that long a stagger, and a
+## real one (0.3 s or more) breaks off an attack being wound up.
+func hurt(amount: float, at: Vector3, headshot: bool, knock := Vector3.ZERO, stagger := -1.0) -> void:
 	if not alive or _rise > 0.25:
 		return
 	hp -= amount
 	_flash = 0.06
-	if kind != "bulwark" and kind != "apex":
+	if stagger >= 0.0:
+		_stagger = maxf(_stagger, stagger)
+		if stagger >= 0.3:
+			_windup = -1.0
+			_spit_wind = -1.0
+			_attack_cd = maxf(_attack_cd, 0.3)
+	elif kind != "bulwark" and kind != "apex":
 		_stagger = 0.12
 	_knock += knock * (0.25 if kind in ["bulwark", "apex"] else 1.0)
 	if hp <= 0.0:
@@ -220,6 +235,35 @@ func defeat() -> float:
 	collision_mask = 0
 	set_physics_process(false)
 	return look.die()
+
+
+## A Bulwark's front plates turn a blade aside, unless the plate is lifted to strike (its windup)
+## or the blow comes from the flank or behind.
+func plates_block(from: Vector3) -> bool:
+	if kind != "bulwark" or _windup >= 0.0:
+		return false
+	var to := from - global_position
+	to.y = 0.0
+	var fwd := global_basis.z
+	fwd.y = 0.0
+	return to.length() > 0.01 and rad_to_deg(fwd.normalized().angle_to(to.normalized())) < 60.0
+
+
+## An armour seam is exposed: a Bulwark hit where its plates are not in the way.
+func seam_exposed(from: Vector3) -> bool:
+	return kind == "bulwark" and not plates_block(from)
+
+
+func _show_mark(on: bool) -> void:
+	if _mark_light == null:
+		_mark_light = OmniLight3D.new()
+		_mark_light.light_color = Color("38dcff")
+		_mark_light.light_energy = 2.5
+		_mark_light.omni_range = 2.5 * float(def.size)
+		_mark_light.position.y = head_y * 0.6
+		add_child(_mark_light)
+	_mark_light.visible = on
+	_mark_light.light_energy = 2.0 + sin(_t * 18.0) * 1.0
 
 
 func is_headshot(at: Vector3) -> bool:

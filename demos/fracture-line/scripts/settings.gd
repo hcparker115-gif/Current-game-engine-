@@ -16,6 +16,8 @@ const ACTIONS := [
 	["aim", "Aim down sights", ["mouse:2"]],
 	["reload", "Reload", ["key:82"]],                  # R
 	["pulse", "Hard-light pulse", ["key:81"]],         # Q
+	["dodge", "Dodge roll", ["key:4194326"]],          # Ctrl
+	["melee", "Draw / stow the Riftward", ["key:86"]], # V
 	["next_weapon", "Next weapon", ["mouse:5"]],       # wheel down
 	["prev_weapon", "Previous weapon", ["mouse:4"]],   # wheel up
 	["weapon_1", "Weapon 1", ["key:49"]],
@@ -31,7 +33,8 @@ const DEFAULTS := {
 	"video": {"window": "windowed", "resolution": "1280x720", "vsync": true, "max_fps": 0, "render_scale": 100.0,
 		"aa": "msaa2", "shadows": "high", "brightness": 100.0, "fov": 85.0, "show_fps": false, "enemy_models": "forged", "gun_models": "forged"},
 	"controls": {"sensitivity": 1.0, "aim_sensitivity": 0.6, "invert_y": false, "toggle_aim": false},
-	"gameplay": {"difficulty": "sentinel", "head_bob": true, "shake": 100.0, "crosshair": "cyan", "crosshair_size": 100.0},
+	"gameplay": {"difficulty": "sentinel", "head_bob": true, "shake": 100.0, "crosshair": "cyan", "crosshair_size": 100.0,
+		"reduce_motion": false},
 }
 
 const WINDOW_MODES := {"windowed": "Windowed", "borderless": "Borderless fullscreen", "fullscreen": "Exclusive fullscreen"}

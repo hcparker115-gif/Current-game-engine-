@@ -186,7 +186,14 @@ def crystal(bm, p):
         bm.faces.new((ring[(k + 1) % sides], ring[k], tail))
 
 
-BUILD = {"profile": profile, "strip": strip, "box": box, "cylinder": cylinder, "ring_boxes": ring_boxes,
+def ball(bm, p):
+    """An ellipsoid (knuckles, a palm, fingertips): "radii" along the prop's x, y, z."""
+    rx, ry, rz = p["radii"]
+    bmesh.ops.create_uvsphere(bm, u_segments=p.get("sides", 12), v_segments=p.get("rings", 8), radius=1.0,
+                              matrix=Matrix.Translation(P(*p["at"])) @ Matrix.Diagonal((rx, rz, ry, 1.0)))
+
+
+BUILD = {"profile": profile, "ball": ball, "strip": strip, "box": box, "cylinder": cylinder, "ring_boxes": ring_boxes,
          "hex_cells": hex_cells, "crystal": crystal, "prism": prism, "tube": tube}
 
 # ------------------------------------------------------------------ nodes: one object per moving piece

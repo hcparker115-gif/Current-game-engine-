@@ -32,6 +32,31 @@ const WEAPONS := [
 ]
 const MAX_TIER := 3   # Mk II, III, IV
 
+## The Riftward, the hard-light sword every Sentinel carries (always owned; not on the gun ladder).
+## Swing times are seconds; `hit` is when in the swing the blade connects. cone is the half-angle
+## (degrees) in front of the player a target has to be in. stagger is seconds of stagger on a hit.
+const MELEE_ID := "riftward"
+const MELEE := {
+	"name": "Riftward",
+	"light": [
+		{"dmg": 34.0, "reach": 2.4, "cost": 6.0, "time": 0.4, "hit": 0.13, "cone": 55.0, "targets": 1, "stagger": 0.3},
+		{"dmg": 38.0, "reach": 2.4, "cost": 6.0, "time": 0.4, "hit": 0.13, "cone": 55.0, "targets": 1, "stagger": 0.3},
+		{"dmg": 52.0, "reach": 2.4, "cost": 6.0, "time": 0.6, "hit": 0.2, "cone": 75.0, "targets": 3, "stagger": 0.45},   # finisher: cleaves
+	],
+	"combo_window": 0.5,     # seconds after a swing ends in which the next light continues the combo
+	"heavy": {"dmg": 92.0, "reach": 2.7, "cost": 24.0, "windup": 0.55, "time": 0.95, "cone": 50.0, "targets": 1, "stagger": 0.6,
+		"seam_stagger": 2.0},    # x normal stagger against an exposed armour seam
+	"phase": {"dmg": 76.0, "reach": 2.4, "cost": 8.0, "window": 0.35, "lunge": 0.8, "time": 0.4, "hit": 0.1, "cone": 60.0,
+		"targets": 1, "stagger": 0.45, "refund": 12.0},
+	"seam_mark": 3.0,        # Seam Breaker: seconds a Phase Cut's mark lasts
+	"seam_bonus": 0.25,      # Seam Breaker: extra damage on the heavy that consumes it
+	"deploy": 0.32,          # seconds for the blade to form
+}
+## The dodge roll and stamina.
+const STAMINA := {"max": 100.0, "regen": 25.0, "delay": 0.75}
+const ROLL := {"distance": 3.0, "time": 0.55, "cost": 22.0, "cooldown": 0.25, "evade": [0.08, 0.28], "perfect": [0.08, 0.16],
+	"buffer": 0.15}
+
 ## Weapon levels: every kill gives the gun that made it XP (the enemy's glass value). Each level
 ## adds 5% damage, 3% fire rate, 5% magazine and takes 3% off the reload, on top of the Mk tier.
 const MAX_LEVEL := 10
@@ -41,6 +66,8 @@ const GEAR := [
 	{"id": "capacitor", "name": "Pulse capacitor", "max": 2, "cost": 900, "desc": "Your hard-light pulse recharges 25% faster per level."},
 	{"id": "satchel", "name": "Ammo satchel", "max": 2, "cost": 800, "desc": "+50% reserve ammo per level."},
 	{"id": "medic", "name": "Field medic kit", "max": 2, "cost": 1000, "desc": "Health comes back twice as fast, and sooner."},
+	{"id": "seam_breaker", "name": "Seam Breaker", "max": 1, "cost": 1500,
+		"desc": "Riftward perk. A Phase Cut marks the first enemy it hits for 3 s; your next heavy on it deals +25% and spends the mark."},
 ]
 
 const ENEMIES := {
@@ -157,12 +184,19 @@ func level_progress(id: String) -> float:
 
 ## Credit a kill to a gun. Returns the new level if it went up, else 0.
 func add_xp(id: String, amount: int) -> int:
-	if not owned.has(id):
+	if not owned.has(id) and id != MELEE_ID:
 		return 0
 	var before := level_of(id)
 	xp[id] = int(xp.get(id, 0)) + amount
 	var after := level_of(id)
 	return after if after > before else 0
+
+
+## One Riftward move at the sword's level (+5% damage a level, like the guns).
+func melee_move(kind: String, i := 0) -> Dictionary:
+	var m: Dictionary = (MELEE.light[i] if kind == "light" else MELEE[kind]).duplicate()
+	m.dmg = float(m.dmg) * (1.0 + 0.05 * (level_of(MELEE_ID) - 1))
+	return m
 
 
 static func tier_name(t: int) -> String:
@@ -290,7 +324,7 @@ func from_save(d: Dictionary) -> void:
 	xp = {}
 	var x: Dictionary = d.get("xp", {})
 	for k in x:
-		if owned.has(str(k)):
+		if owned.has(str(k)) or str(k) == MELEE_ID:
 			xp[str(k)] = maxi(int(x[k]), 0)
 	gear = {}
 	var g: Dictionary = d.get("gear", {})

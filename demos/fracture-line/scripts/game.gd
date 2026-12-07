@@ -59,6 +59,8 @@ var _auto_level := 0
 var _auto_glass := 0
 var _auto_log := {"dmg": {}, "waves": 0, "levels_won": 0, "deaths": 0, "bought": [], "shots": 0}
 var _auto_strafe := 1.0
+var _auto_melee := false     # --melee: the bot fights with the Riftward and dodges
+var _auto_swing_cd := 0.0
 var _auto_shots_fast := false
 var _auto_strafe_t := 0.0
 
@@ -82,6 +84,8 @@ func _ready() -> void:
 			_auto_god = true
 		elif a == "--menus":
 			_auto_menus = true
+		elif a == "--melee":
+			_auto_melee = true
 	Settings.setup_buses()
 	settings = Settings.new()
 	settings.load_file()
@@ -211,6 +215,7 @@ func start_level(i: int) -> void:
 	player.damaged.connect(_on_player_hurt)
 	player.died.connect(_on_player_died)
 	player.pulsed.connect(_on_pulse)
+	player.perfect_dodge.connect(_on_perfect_dodge)
 	player.bot = _auto > 0.0
 	wave = 0
 	_run = {"kills": 0, "heads": 0, "shots": 0, "hits": 0, "earned": 0, "time": 0.0}
@@ -219,8 +224,9 @@ func start_level(i: int) -> void:
 	var L := level_def()
 	hud.banner(str(L.name).to_upper(), "%s  ·  %d waves" % [L.blurb, L.waves], 4.0)
 	if _first_deploy:
-		hud.hint("%s%s%s%s move  ·  %s sprint  ·  %s reload  ·  %s hard-light pulse  ·  1–6 switch guns  ·  Esc pause" % [
-			_key("move_forward"), _key("move_left"), _key("move_back"), _key("move_right"), _key("sprint"), _key("reload"), _key("pulse")], 10.0)
+		hud.hint("%s%s%s%s move  ·  %s sprint  ·  %s reload  ·  %s pulse  ·  1–6 guns  ·  %s Riftward  ·  %s dodge  ·  Esc pause" % [
+			_key("move_forward"), _key("move_left"), _key("move_back"), _key("move_right"), _key("sprint"), _key("reload"), _key("pulse"),
+			_key("melee"), _key("dodge")], 10.0)
 		_first_deploy = false
 	audio.play_music("combat")
 
@@ -405,6 +411,20 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 # ------------------------------------------------------------------ the frame
 
+## The sword bot's dodge runs on the physics tick: a strike's last 0.1 s is shorter than a frame
+## on a slow machine.
+func _physics_process(_dt: float) -> void:
+	if _auto <= 0.0 or not _auto_melee or player == null or not player.alive or state != State.PLAYING or player.rolling():
+		return
+	var me: Vector3 = player.global_position
+	for e in enemies:
+		if e._windup >= 0.09 and e._windup < 0.15 and me.distance_to(e.global_position) < float(e.def.reach) + 1.0 \
+				and player.stamina >= float(Campaign.ROLL.cost) + 4.0:
+			player.bot_dodge = true
+			player.bot_move = Vector3.ZERO      # no input: roll backward
+			return
+
+
 func _process(delta: float) -> void:
 	hud.refresh(delta)
 	if state == State.MENU and _menu_cam:
@@ -485,6 +505,9 @@ func _spawn(kind: String, at := Vector3.INF) -> void:
 func _on_attack_hit(en, d: float) -> void:
 	if not player_alive():
 		return
+	if player.try_evade():
+		audio.play("whiff", randf_range(0.9, 1.1), -4.0)
+		return
 	if _auto > 0.0:
 		_auto_log.dmg[en.kind] = float(_auto_log.dmg.get(en.kind, 0.0)) + d
 	player.hurt(0.0 if _auto_god else d, en.global_position)
@@ -504,11 +527,12 @@ func _on_enemy_died(e, headshot: bool) -> void:
 	_run.earned += g
 	campaign.kills += 1
 	_run.kills += 1
-	var gun: String = player.arsenal.current()
+	var gun: String = player.held_weapon()
 	var up: int = campaign.add_xp(gun, int(e.def.glass))
 	if up > 0:
 		player.arsenal.refresh_loadout(false)
-		hud.banner("%s  LEVEL %d" % [str(Campaign.weapon(gun).name).to_upper(), up], "+5% damage  ·  faster fire and reload  ·  bigger magazine", 2.2)
+		var gun_name: String = Campaign.MELEE.name if gun == Campaign.MELEE_ID else str(Campaign.weapon(gun).name)
+		hud.banner("%s  LEVEL %d" % [gun_name.to_upper(), up], "+5% damage  ·  faster fire and reload  ·  bigger magazine", 2.2)
 		audio.play("wave_clear", 1.25, -3.0)
 		if _auto > 0.0:
 			print("[autoplay] %s reached Lv %d at %ds" % [gun, up, int(_auto_t)])
@@ -565,6 +589,10 @@ func _bolts_step(dt: float) -> void:
 		var r := space.intersect_ray(q)
 		if not r.is_empty() or b.life <= 0.0:
 			if not r.is_empty() and r.collider == player and player_alive():
+				if player.try_evade():
+					# dodged: the glob flies on through
+					n.global_position = p1 + b.vel.normalized() * 1.2
+					continue
 				player.hurt(0.0 if _auto_god else float(b.dmg), p0)
 				audio.play("hurt")
 			_burst(p1 if r.is_empty() else r.position, Color("b36cff"), 10, 0.5)
@@ -576,6 +604,54 @@ func _bolts_step(dt: float) -> void:
 
 
 # ------------------------------------------------------------------ shooting
+
+## One Riftward blow landing on one enemy (melee.gd picks the targets). kind: "light", "heavy" or
+## "phase"; `first` is the Phase Cut's first target (the one Seam Breaker marks). Returns
+## "blocked" (a Bulwark's plates), "hit" or "kill".
+func melee_hit(e, mv: Dictionary, kind: String, first: bool) -> String:
+	var from: Vector3 = player.global_position
+	var at: Vector3 = e.global_position + Vector3(0, minf(e.head_y * 0.6, 1.4), 0)
+	var dir: Vector3 = (e.global_position - from)
+	dir.y = 0.0
+	dir = dir.normalized()
+	if e.plates_block(from):
+		audio.play_at("clang", at, randf_range(0.9, 1.1), 2.0)
+		_burst(at - dir * 0.6, Color("e8f4ff"), 14, 0.35)
+		player.shake(0.25)
+		if _auto > 0.0:
+			_auto_log.blocked = int(_auto_log.get("blocked", 0)) + 1
+		return "blocked"
+	var dmg := float(mv.dmg)
+	var stagger := float(mv.stagger)
+	if e.kind == "bulwark":
+		# armour: only a heavy on an exposed seam staggers it, and that one twice as long
+		stagger = stagger * float(mv.seam_stagger) if kind == "heavy" and e.seam_exposed(from) else 0.0
+	elif e.kind == "apex":
+		stagger = 0.0
+	if kind == "heavy" and e.seam_mark > 0.0:
+		dmg *= 1.0 + float(Campaign.MELEE.seam_bonus)
+		e.seam_mark = 0.0
+		hud.feed("SEAM BROKEN  +25%", Color("38dcff"))
+	var kill: bool = e.hp - dmg <= 0.0
+	e.hurt(dmg, at, false, dir * (2.5 if kind == "heavy" else 1.2), stagger)
+	if kind == "phase" and first and not kill and campaign.gear.get("seam_breaker", 0) > 0:
+		e.seam_mark = float(Campaign.MELEE.seam_mark)
+	hud.hit(false, kill)
+	audio.play_at("slash", at, randf_range(0.92, 1.08) * (0.8 if kind == "heavy" else 1.0), 0.0)
+	_burst(at, Color("6fe8ff"), 16 if kind != "heavy" else 26, 0.5)
+	_run.hits += 1
+	_run.shots += 1
+	if kind == "heavy":
+		player.shake(0.35)
+	if _auto > 0.0:
+		_auto_log[kind] = int(_auto_log.get(kind, 0)) + 1
+	return "kill" if kill else "hit"
+
+
+func _on_perfect_dodge() -> void:
+	audio.play("perfect", 1.0, -2.0)
+	hud.perfect()
+
 
 ## Called by the weapons for every bullet or pellet. Returns where it stopped.
 func fire_ray(origin: Vector3, dir: Vector3, dmg: float, head_mult: float, pierce: bool) -> Vector3:
@@ -811,6 +887,9 @@ func _autoplay(delta: float) -> void:
 		return
 	if player == null or not player.alive or state != State.PLAYING:
 		return
+	if _auto_melee and player.sword:
+		_autoplay_melee(delta)
+		return
 	# pick the closest Hive we can see and aim a little below the top of its head
 	var eye := player.camera.global_position
 	var target = null
@@ -866,6 +945,67 @@ func _autoplay(delta: float) -> void:
 		a.switch_to(0)
 
 
+## The sword bot: close in on the nearest Hive, light combo, heavy on an open Bulwark, roll out of
+## a strike that is about to land (a perfect dodge is then followed by a Phase Cut).
+func _autoplay_melee(delta: float) -> void:
+	var p = player
+	if not p.sword_out():
+		p.toggle_sword()
+	var me: Vector3 = p.global_position
+	var target = null
+	var best := 1e9
+	for e in enemies:
+		if e._rise > 0.2:
+			continue
+		var d: float = me.distance_to(e.global_position)
+		if d < best:
+			best = d
+			target = e
+	var move := Vector3.ZERO
+	_auto_swing_cd -= delta
+	if target:
+		p.bot_look = target.global_position + Vector3(0, minf(target.head_y * 0.6, 1.5), 0)
+		var to: Vector3 = target.global_position - me
+		to.y = 0.0
+		var gap: float = to.length() - 0.42 * float(target.def.size)
+		if gap > 1.8:
+			move = to.normalized()
+		elif gap < 0.9:
+			move = -to.normalized() * 0.5
+		else:
+			move = to.cross(Vector3.UP).normalized() * _auto_strafe * 0.5
+		var fwd: Vector3 = -p.camera.global_basis.z
+		var facing: bool = fwd.angle_to((p.bot_look - p.camera.global_position).normalized()) < deg_to_rad(20.0)
+		if p.sword.phase_window > 0.0:
+			p.bot_light = true
+		elif facing and gap < 2.2 and _auto_swing_cd <= 0.0 and not p.rolling():
+			var open_bulwark: bool = target.kind == "bulwark" and not target.plates_block(me)
+			if open_bulwark and p.stamina >= 30.0:
+				p.bot_heavy = true
+			elif target.kind != "bulwark" and p.stamina >= 30.0:
+				p.bot_light = true
+			_auto_swing_cd = 0.12
+		if target.kind == "bulwark" and target.plates_block(me):
+			move = to.cross(Vector3.UP).normalized() * _auto_strafe   # circle for its flank
+	else:
+		var home := -me
+		home.y = 0.0
+		if home.length() > 4.0:
+			move = home.normalized()
+	_auto_strafe_t -= delta
+	if _auto_strafe_t <= 0.0:
+		_auto_strafe_t = randf_range(1.5, 3.5)
+		_auto_strafe = -_auto_strafe
+	var local: Vector3 = p.global_transform.basis.inverse() * move
+	p.bot_move = Vector3(clampf(local.x, -1, 1), 0, clampf(local.z, -1, 1))
+	var close := 0
+	for e in enemies:
+		if e.global_position.distance_to(me) < 4.0:
+			close += 1
+	if close >= 4 and p.pulse_cd <= 0.0:
+		p.pulse()
+
+
 func _auto_finish() -> void:
 	if _auto < 0.0:
 		return
@@ -876,7 +1016,12 @@ func _auto_finish() -> void:
 	var lv := {}
 	for id in c.owned:
 		lv[id] = "Lv %d (%d xp)" % [c.level_of(id), int(c.xp.get(id, 0))]
+	lv[Campaign.MELEE_ID] = "Lv %d (%d xp)" % [c.level_of(Campaign.MELEE_ID), int(c.xp.get(Campaign.MELEE_ID, 0))]
 	print("[autoplay] weapon levels %s" % lv)
+	if player and player.sword:
+		print("[autoplay] sword: light %d, heavy %d, phase %d, blocked %d, blade hits %d; dodges evaded %d, perfect %d, stamina %d" % [
+			int(_auto_log.get("light", 0)), int(_auto_log.get("heavy", 0)), int(_auto_log.get("phase", 0)), int(_auto_log.get("blocked", 0)),
+			player.sword.hits, player.evades, player.perfects, int(player.stamina)])
 	for e in enemies:
 		print("[autoplay] still alive: %s at %s, rising %.2f, hp %d" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1), e._rise, e.hp])
 	if not _queue.is_empty():

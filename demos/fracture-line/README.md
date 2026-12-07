@@ -148,6 +148,55 @@ side you see in hand.
 reload time come from `campaign.gd` either way. Settings → Video → Gun models switches to the classic
 built-in guns.
 
+## Arms in view
+
+You see your Sentinel's arms holding the weapon: the navy duty sleeve with its blue piping and
+ribbed cuff, and a black fingerless glove (`content/arms/sentinel_arms.json`, forged like the guns as
+a kit of rigid parts: palm, three segments per finger and thumb, forearm, upper arm).
+`scripts/looks/arms.gd` puts them on the weapon's grips every frame and curls each finger round the
+grip it holds, so the hands follow the gun through recoil, sway and reloads, and the sword through
+every swing. The right hand takes the pistol grip (the sword's hilt); the left hand supports the
+fore-end, or cradles the Bastion's barrel cage from below; the Relay Six and the Riftward are one-handed.
+The left arm is the right one mirrored. The arms show with the forged gun models only (Settings →
+Video → Gun models). `tests/arms_poses.gd` renders them with every weapon:
+`-s tests/arms_poses.gd -- OUT_DIR [side [left] | close | closeleft]`.
+
+## The Riftward
+
+Every Sentinel also carries the Riftward, a hard-light sword (`content/guns/riftward.json`, forged
+like the guns). **V** draws it: the gun goes down and the blade forms out of the guard, violet
+turning cyan. **V** again, a number key or the wheel brings the gun back. With the sword out,
+left mouse is a light attack and right mouse a heavy one.
+
+| Move | Numbers | Use |
+|---|---|---|
+| Light combo | 34 / 38 / 52 damage, 2.4 m reach, 6 stamina a swing. The third swing cleaves up to 3 targets. Keep swinging within 0.5 s to continue the combo. | Clears Hive Mites (broodlings); punishes a Furlong Runner up close. |
+| Heavy cleave | 92 damage, 2.7 m reach, 24 stamina, 0.55 s windup. Twice the stagger on an exposed armour seam. | A committed punish when a Bulwark lifts a plate to strike or shows its flank. Its front plates still block it. |
+| Phase Cut | Light attack within 0.35 s of a perfect dodge: 76 damage for 8 stamina, lunging up to 0.8 m forward (stops on collision). Its first hit refunds 12 stamina, once per roll. | Turns defence into an opening. |
+| Seam Breaker (perk, 1,500 glass in the armoury) | A Phase Cut marks the first enemy it hits for 3 s (it glows cyan). Your next heavy on it deals +25% and spends the mark. | Perfect dodge → Phase Cut → heavy. |
+
+A sword hit staggers: light 0.3 s, finisher and Phase Cut 0.45 s, heavy 0.6 s. A stagger of 0.3 s or
+more breaks off an attack being wound up. A Bulwark's plates turn the blade from the front (60°
+either side of where it faces). It turns slowly, so rolling round it opens the flank; while it
+winds up a strike its plate is lifted. Only a heavy on an exposed seam staggers a Bulwark (1.2 s).
+The Apex is never staggered. Sword kills give the Riftward XP, and it levels up like the guns
+(+5% damage a level).
+
+**Dodge roll (Ctrl).** One press rolls the way you are moving, or backward with no movement input.
+Grounded only. It covers 3.0 m in 0.55 s, fastest at the start, and stops at walls, props, Hive
+bodies and before a drop. It evades direct attacks (strikes and spitter globs) from 0.08 to 0.28 s
+after the press; one evaded from 0.08 to 0.16 s is a **perfect dodge**, which opens the Phase Cut.
+It costs 22 stamina, with 0.25 s before you can roll again. An attack pressed in the last 0.15 s of
+a roll runs when it ends; stamina is checked then. The camera dips briefly and the horizon stays
+level; Settings → Gameplay → Reduce motion turns the dip off.
+
+**Stamina** (the gold bar above health; the tick marks one roll) is 100. It comes back at 25 a second
+after 0.75 s without spending. A move you can't afford doesn't start, and the bar flashes.
+
+The roll's evasion covers only direct attacks. The game has no persistent hazards (sludge,
+furnace heat) or fall damage yet; when they arrive they should ignore it. The roll keeps the
+standing capsule throughout rather than shrinking it.
+
 ## Controls (all rebindable)
 
 | Action | Default key |
@@ -160,6 +209,8 @@ built-in guns.
 | Reload | R |
 | Hard-light pulse | Q: knocks back and damages everything close |
 | Switch guns | 1–6 or the mouse wheel |
+| Draw / stow the Riftward | V (sword out: left mouse light, right mouse heavy) |
+| Dodge roll | Ctrl |
 | Pause | Esc |
 
 ## Settings
@@ -169,7 +220,7 @@ built-in guns.
 | Audio | master, music, sound effects and interface volume sliders (0 mutes) |
 | Video | window mode, resolution, v-sync, frame rate limit, render scale (FSR on Forward+), anti-aliasing, shadows, enemy models and gun models (Forged or Classic), brightness, field of view, FPS counter |
 | Controls | mouse and aim sensitivity, invert Y, toggle aim, key rebinding |
-| Gameplay | difficulty (Recruit, Sentinel, Veteran), head bob, screen shake, crosshair colour and size |
+| Gameplay | difficulty (Recruit, Sentinel, Veteran), head bob, screen shake, reduce motion (no camera dip on a dodge), crosshair colour and size |
 
 Each tab has a reset button. Settings are saved to `user://settings.cfg`. Campaign progress is saved
 after every wave to `user://fractureline.json`, using the Current Kit `SaveFile`, which writes
@@ -201,6 +252,8 @@ godot --path demos/fracture-line -- --autoplay=600 [--level=N] [--god] [--glass=
 - `--god` makes the bot take no damage.
 - `--glass` sets its starting glass.
 - `--looks=classic` or `--looks=forged` picks the enemy and gun models for the run.
+- `--melee` makes the bot fight with the Riftward: it closes in, swings, uses the heavy on an open
+  Bulwark and rolls out of strikes about to land, following a perfect dodge with a Phase Cut.
 
 With `--glass`, the bot spends it before the first wave as well. Because it fights with the best gun
 it owns, a budget picks the gun: 700 gets the Breacher, 2300 the Swift, 5500 the Longwatch, 10500 the
@@ -209,6 +262,13 @@ Javelin, 19500 the Bastion.
 `tests/zone_tour.gd` renders an arena from fixed viewpoints and checks that the route reaches every
 spawn and landmark on the navigation mesh (levels 0 to 3: depot, dock, forge, wasteland):
 `godot --resolution 960x540 --path demos/fracture-line -s tests/zone_tour.gd -- OUT_DIR [level]`.
+
+`tests/melee_rules.gd` checks the Riftward and the roll in the real game: each move's damage and
+cost, the finisher's cleave, stamina refusal and regeneration, Bulwark plates and seams, the roll's
+distance, cooldown and evade windows, Phase Cut and its refund, and Seam Breaker's mark:
+`godot --path demos/fracture-line -s tests/melee_rules.gd`. `tests/sword_poses.gd` renders the
+sword in hand forming and through each move: `-s tests/sword_poses.gd -- OUT_DIR [yaw]`.
+`tests/weapon_levels.gd` checks gun levels (headless).
 
 `tests/gun_states.gd` renders each forged gun through its states to a contact sheet per gun:
 `godot --resolution 640x400 --path demos/fracture-line -s tests/gun_states.gd -- OUT_DIR [gun ...]`.
@@ -222,11 +282,12 @@ The bot prints a line per wave and a summary at the end. It never touches the re
 | `scripts/campaign.gd` | every number: guns, gear, enemies, levels, the wave generator, the save |
 | `scripts/settings.gd` | settings, audio buses and key bindings |
 | `scripts/game.gd` | the game flow: waves, shooting, drops, spitter bolts, the pulse, autoplay |
-| `scripts/player.gd`, `scripts/weapons.gd` | the first-person controller and the guns |
+| `scripts/player.gd`, `scripts/weapons.gd`, `scripts/melee.gd` | the first-person controller (with stamina and the dodge roll), the guns, and the Riftward |
 | `scripts/enemy.gd`, `scripts/level.gd` | Hive behaviour and the arenas |
 | `scripts/zones/` | the four zones (`depot.gd`, `docks.gd`, `forge.gd`, `wasteland.gd`), the shared kit (`kit.gd`), the procedural surfaces (`zone_surface.gdshader`), the sky, mist and embedded-face shaders, and the forge's heat pulse (`forge_pulse.gd`) |
 | `scripts/looks/` | what each enemy looks like: `classic_look.gd`, `model_look.gd` and `registry.gd`, which maps each kind to its model; `forged_gun.gd` and one script per forged gun |
 | `content/creatures/` | forged creature definitions, the `.glb` models and the forge reports |
 | `content/guns/` | the forged gun definitions, models and forge reports |
+| `content/arms/`, `scripts/looks/arms.gd` | the first-person arms (sleeve and glove) and the solver that puts the hands on each grip |
 | `scripts/hud.gd`, `scripts/menus.gd`, `scripts/style.gd` | HUD, menus and theme |
 | `scripts/audio.gd` | synthesised sound and music |

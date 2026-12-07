@@ -43,7 +43,7 @@ A definition with `"kind": "prop"` (a gun, tool or pickup) goes to `prop_blender
 hard-surface model with no skeleton. It is built from side-view outlines (`profile`, concave
 allowed), bent bars (`strip`), boxes, cylinders along any axis, hollow rings (`tube`), rings of
 strips (`ring_boxes`), hexagonal cells (`hex_cells`), diamond crystals (`crystal`) and pointed
-prisms, alone or in a ring (`prism`). Hard edges get a bevel. Materials can be see-through glass
+prisms, alone or in a ring (`prism`), and ellipsoids (`ball`). Hard edges get a bevel. Materials can be see-through glass
 (`alpha`) or dark until the game lights them (`glow_color` with no `glow`). Each entry in `nodes` becomes its own
 object with a pivot, so the game can move it (a drum, hammer, trigger); `parent` hangs one node off
 another, and `markers` are empty points such as the muzzle. Prop space is metres, +Y up, muzzle

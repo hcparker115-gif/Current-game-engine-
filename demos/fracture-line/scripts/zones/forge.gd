@@ -387,7 +387,7 @@ func gantry() -> void:
 	chain(p, Vector3(7.5, y - 1.6, -4.6), Vector3(7.5, 6.6, -4.6))
 	var b := piece_in(p, Vector3(1.5, 5.0, -4.0))
 	cyl(b, Vector3(0, 0.6, 0), 1.0, 1.3, surf(IRON, Color(0.8, 0.75, 0.7)), false, Vector3.ZERO, 14, 1.25)
-	cyl(b, Vector3(0, 1.22, 0), 1.1, 0.06, surf(SLAG), false, Vector3.ZERO, 14)
+	cyl(b, Vector3(0, 1.27, 0), 1.1, 0.06, surf(SLAG), false, Vector3.ZERO, 14)   # 5 cm proud of the rim
 	box(b, Vector3(0, 1.3, 0), Vector3(2.7, 0.12, 0.12), iron, false)
 	light(b, Vector3(0, 1.8, 0), FIRE, 2.2, 10.0)
 	puffs(b, Vector3(0, 1.5, 0), Color(1.0, 0.55, 0.2, 0.9), 12, Vector3(0.7, 0.1, 0.7), 1.4, 2.5, 0.07, 3.0)
@@ -466,7 +466,7 @@ func crucible_trolley(at: Vector3, rot_y := 0.0, hot := true) -> void:
 	cyl(p, Vector3(0, 1.55, 0), 0.75, 1.3, surf(IRON, Color(0.75, 0.68, 0.62)), false, Vector3.ZERO, 14, 0.95)
 	box(p, Vector3(0, 1.9, 0), Vector3(2.1, 0.12, 0.12), iron, false)
 	if hot:
-		cyl(p, Vector3(0, 2.18, 0), 0.88, 0.06, surf(SLAG, Color(1.0, 0.99, 0.99)), false, Vector3.ZERO, 14)
+		cyl(p, Vector3(0, 2.23, 0), 0.88, 0.06, surf(SLAG, Color(1.0, 0.99, 0.99)), false, Vector3.ZERO, 14)
 		light(p, Vector3(0, 2.8, 0), FIRE, 1.6, 7.0)
 		puffs(p, Vector3(0, 2.4, 0), Color(1.0, 0.55, 0.2, 0.9), 8, Vector3(0.5, 0.1, 0.5), 1.2, 2.0, 0.06, 3.0)
 	else:
@@ -490,7 +490,8 @@ func slag_channel(at: Vector3, crossing := false) -> void:
 	var p := piece(at)
 	var stone := surf(BLOCKS, Color(0.6, 0.58, 0.58))
 	var hot := surf(SLAG)
-	box(p, Vector3(0, -0.02, 0), Vector3(1.4, 0.04, 4.02), hot, false)
+	# the slag surface sits 0.18 m above the floor, clear of it (level with it, the two z-fight)
+	box(p, Vector3(0, 0.12, 0), Vector3(1.4, 0.12, 4.02), hot, false)
 	for sx in [-1.0, 1.0]:
 		if crossing:
 			box(p, Vector3(sx * 0.9, 0.3, -1.6), Vector3(0.4, 0.6, 0.8), stone)
@@ -505,7 +506,7 @@ func slag_channel(at: Vector3, crossing := false) -> void:
 
 func grate_bridge(at: Vector3) -> void:
 	var p := piece(at)
-	box(p, Vector3(0, 0.03, 0), Vector3(2.4, 0.06, 2.4), surf(GRATE))
+	box(p, Vector3(0, 0.22, 0), Vector3(2.4, 0.06, 2.4), surf(GRATE))   # above the slag
 
 
 ## Forge block: a squared stone with an anvil on it (cover).
@@ -520,7 +521,7 @@ func forge_block(p: Node3D, at: Vector3, rot_y := 0.0) -> void:
 func slag_crate(p: Node3D, at: Vector3, rot_y := 0.0) -> void:
 	var n := piece_in(p, at, rot_y)
 	box(n, Vector3(0, 0.5, 0), Vector3(1.4, 1.0, 1.4), surf(IRON, Color(0.8, 0.75, 0.7)))
-	box(n, Vector3(0, 1.0, 0), Vector3(1.2, 0.04, 1.2), surf(SLAG, Color(0.98, 1.0, 1.0)), false)
+	box(n, Vector3(0, 1.04, 0), Vector3(1.2, 0.04, 1.2), surf(SLAG, Color(0.98, 1.0, 1.0)), false)
 	for k in 3:
 		rock(n, Vector3(_rng.randf_range(-0.4, 0.4), 0.95, _rng.randf_range(-0.4, 0.4)), Vector3(0.4, 0.3, 0.35), L.mat("cold slag", Color("1a1412")), _rng.randf() * TAU, false, k)
 
@@ -546,7 +547,7 @@ func torch(at: Vector3, rot_y: float) -> void:
 func brazier(p: Node3D, at: Vector3) -> void:
 	cyl(p, at + Vector3(0, 0.6, 0), 0.12, 1.2, surf(IRON), true, Vector3.ZERO, 8)
 	cyl(p, at + Vector3(0, 1.3, 0), 0.5, 0.35, surf(IRON), false, Vector3.ZERO, 10, 0.6)
-	cyl(p, at + Vector3(0, 1.48, 0), 0.5, 0.04, surf(SLAG, Color(1.0, 1.0, 0.99)), false, Vector3.ZERO, 10)
+	cyl(p, at + Vector3(0, 1.5, 0), 0.5, 0.04, surf(SLAG, Color(1.0, 1.0, 0.99)), false, Vector3.ZERO, 10)
 	light(p, at + Vector3(0, 2.0, 0), FIRE, 1.6, 8.0)
 	puffs(p, at + Vector3(0, 1.6, 0), Color(1.0, 0.55, 0.2, 0.9), 8, Vector3(0.3, 0.05, 0.3), 1.4, 1.8, 0.06, 3.0)
 

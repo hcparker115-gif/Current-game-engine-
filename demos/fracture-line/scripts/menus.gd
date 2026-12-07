@@ -235,12 +235,14 @@ Kills earn glass. Between waves the armoury opens: buy the next gun on the ladde
 %s %s %s %s move  ·  %s sprint  ·  %s jump
 %s fire  ·  %s aim  ·  %s reload  ·  %s hard-light pulse (knocks back everything close)
 1–6 or the mouse wheel switch guns  ·  Esc pauses
+%s draws the Riftward: %s light combo (the third swing cleaves)  ·  %s heavy cleave  ·  %s dodge roll
+Dodge a strike at the last moment for a PERFECT, then attack at once for a Phase Cut. Bulwark plates turn the blade: hit it as it lifts a plate to strike, or get round its flank.
 
 Aim for the head: every gun does extra damage there. Broodlings come in swarms, runners zig-zag, spitters hang back and shoot, bulwarks soak bullets. In the Crystal Wasteland, something bigger is waiting.
 
 Health comes back if you avoid damage for a few seconds. Glowing drops: green heals, blue refills ammo.""" % [
 		_k("move_forward"), _k("move_left"), _k("move_back"), _k("move_right"), _k("sprint"), _k("jump"),
-		_k("fire"), _k("aim"), _k("reload"), _k("pulse")]
+		_k("fire"), _k("aim"), _k("reload"), _k("pulse"), _k("melee"), _k("fire"), _k("aim"), _k("dodge")]
 	v.add_child(text)
 	v.add_child(_button("Back", back))
 
@@ -674,6 +676,7 @@ func _gameplay_tab() -> Control:
 	_row(v, "Difficulty", _options("gameplay", "difficulty", diffs, dn))
 	v.add_child(Style.label("Recruit: weaker, fewer Hive.  Veteran: tougher, hits harder, more of them. Takes effect on the next deploy.", 14, Style.DIM))
 	_row(v, "Head bob", _check("gameplay", "head_bob"))
+	_row(v, "Reduce motion (no camera dip on a dodge)", _check("gameplay", "reduce_motion"))
 	_row(v, "Screen shake", _slider("gameplay", "shake", 0, 150, 5))
 	var cols: Array = Settings.CROSSHAIRS.keys()
 	_row(v, "Crosshair colour", _options("gameplay", "crosshair", cols, cols.map(func(k): return str(k).capitalize())))

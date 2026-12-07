@@ -1,0 +1,57 @@
+{
+ "name": "sentinel_arms",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "triangle budget",
+   "measured": 13316,
+   "max": 20000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 13316,
+ "nodes": [
+  "palm",
+  "index_0",
+  "index_1",
+  "index_2",
+  "middle_0",
+  "middle_1",
+  "middle_2",
+  "ring_0",
+  "ring_1",
+  "ring_2",
+  "pinky_0",
+  "pinky_1",
+  "pinky_2",
+  "thumb_0",
+  "thumb_1",
+  "thumb_2",
+  "forearm",
+  "upperarm"
+ ],
+ "markers": [],
+ "size": [
+  0.12,
+  0.12,
+  0.398
+ ],
+ "materials": [
+  "glove",
+  "pad",
+  "strap",
+  "skin",
+  "nail",
+  "sleeve",
+  "cuff",
+  "seam",
+  "piping"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 1.0,
+ "glb_bytes": 466704
+}

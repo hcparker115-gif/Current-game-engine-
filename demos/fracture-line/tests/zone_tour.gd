@@ -36,6 +36,7 @@ const VIEWS := {
 		["gantry_perch", Vector3(10.0, 1.7, 8.0), Vector3(-2.0, 6.0, -10.0)],
 		["quench_court", Vector3(16.0, 1.7, 16.0), Vector3(34.0, 2.5, 4.0)],
 		["cooling_yard", Vector3(-16.0, 1.7, 14.0), Vector3(-28.0, 2.0, -12.0)],
+		["slag_channel", Vector3(-2.2, 1.7, 9.0), Vector3(0.3, 0.0, -1.0)],
 	],
 	"heart": [
 		["hero", Vector3(-39.0, 1.7, 3.4), Vector3(0.0, 4.0, -8.0)],

@@ -1,0 +1,61 @@
+{
+ "name": "riftward",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "overall length",
+   "measured": 1.173,
+   "range": [
+    1.1,
+    1.25
+   ],
+   "passed": true
+  },
+  {
+   "name": "guard span",
+   "measured": 0.268,
+   "range": [
+    0.24,
+    0.3
+   ],
+   "passed": true
+  },
+  {
+   "name": "triangle budget",
+   "measured": 7808,
+   "max": 14000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 7808,
+ "nodes": [
+  "hilt",
+  "blade"
+ ],
+ "markers": [
+  "base",
+  "tip"
+ ],
+ "size": [
+  0.069,
+  0.268,
+  1.173
+ ],
+ "materials": [
+  "navy",
+  "silver",
+  "grip",
+  "band",
+  "glow",
+  "blade",
+  "pane",
+  "core"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 13.6,
+ "glb_bytes": 224080
+}
