@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed Current asset manifest v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "status",
+    "category",
+    "tags",
+    "style",
+    "source",
+    "dependencies",
+    "variants",
+    "validation",
+    "approval"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^TC-(MAT|GEO|CHR|RIG|ANI|VFX|UI|LGT|SHD|ENV|SPR|TEC)-[0-9]{6}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "review",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "category": {
+      "enum": [
+        "material",
+        "mesh",
+        "character",
+        "rig",
+        "animation",
+        "effect",
+        "interface",
+        "lighting",
+        "shader",
+        "environment",
+        "sprite",
+        "technical"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "style": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "uri",
+        "sha256",
+        "license",
+        "provenance",
+        "recipe_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "recipe_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": "string"
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tier",
+          "platform",
+          "uri",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tier": {
+            "enum": [
+              "compatibility",
+              "performance",
+              "high",
+              "cinematic"
+            ]
+          },
+          "platform": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "physical": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "dimensions_m": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "texels_per_meter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pivot": {
+          "type": "string"
+        },
+        "normal_convention": {
+          "enum": [
+            "OpenGL",
+            "DirectX"
+          ]
+        },
+        "maps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "uri",
+              "color_space"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "base_color",
+                  "normal",
+                  "roughness",
+                  "metallic",
+                  "ao",
+                  "height",
+                  "emissive",
+                  "opacity",
+                  "subsurface"
+                ]
+              },
+              "uri": {
+                "type": "string"
+              },
+              "color_space": {
+                "enum": [
+                  "srgb",
+                  "linear"
+                ]
+              },
+              "sha256": {
+                "$ref": "#/$defs/hash"
+              }
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "state",
+        "report_uri"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "pass",
+            "fail"
+          ]
+        },
+        "report_uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "approval": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "owner",
+        "reference",
+        "date"
+      ]
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "type": "object"
+          },
+          "validation": {
+            "properties": {
+              "state": {
+                "const": "pass"
+              },
+              "report_uri": {
+                "type": "string"
+              }
+            }
+          },
+          "source": {
+            "properties": {
+              "sha256": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Style inheritance and validation — PROPOSED v0.2
+Resolve in order: engine-neutral technical contract > approved profile > approved project overlay > asset-specific allowed overrides. Technical safety and identity locks cannot be overridden. Explicit parent ID/version; reject cycles, missing parents and conflicting locked fields. Arrays replace unless field declares merge semantics; null is unknown, not delete. Resolve to canonical JSON and hash it; pin in task packet and manifest. Any change to locked fields requires owner review and a new version. No automatic mixing of Sentinel Cinematic, Glass, Trigger-inspired, Cathedral Noir, Gothic OVA or other profiles.
+## Profile fields
+Palette in explicit color space; silhouette and shape language; proportions and identity references; material roughness and metallic policy; texel density by camera distance; lighting and exposure; outline and shading rules; effects and bloom; typography and UI tokens; camera and aspect ratio; negative constraints; platform budgets; approved reference hashes. Keep technical defaults separate from aesthetic choices.
+## Review workflow
+1. Resolve profile and dependencies; validate schema, license, IDs, hashes and path containment.
+2. Check geometry units, axes, pivots, normals, UVs, topology, LOD and collision. Character checks include joint alignment, limb count, attachment and identity; stylized anatomy is compared against approved references, not universal ratios.
+3. Check texture dimensions, color spaces, normal convention, seams, mipmaps and compression. Inspect base color for baked lighting; visual judgment required.
+4. Render AD-001 fixed camera and project lighting; record renderer, hardware, exposure, camera, profile hash and asset hash. Compare like-for-like; image metrics flag differences but do not prove artistic quality.
+5. Import into isolated Godot project; verify resources, warnings, shader compatibility, runtime memory and frame-time percentiles. Test compatibility and intended renderer separately.
+6. Submit contact sheet, manifest, test evidence, changed fields and exceptions. Owner approves exact asset version and digest. Failures block publication; two repair attempts then escalate. Missing hardware is pending, never pass.
+## Architecture boundary
+Current AI uses localhost MCP, project-contained paths, UndoRedo and real ClassDB/parser checks. Preserve those guarantees; offline jobs do not bypass editor validation. GDScript handles orchestration/game rules; native C++ only for measured hot loops, with existing binding validation, tests and benchmarks. No new runtime module authorized here.
