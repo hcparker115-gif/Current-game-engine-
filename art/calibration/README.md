@@ -4,9 +4,12 @@ The neutral scene that every material, model and lighting change is judged in
 ([concept-art/direction/AD-001-calibration.md](../../concept-art/direction/AD-001-calibration.md)). It is an
 isolated Godot project: stock Godot 4.5+ only, nothing from the rest of the repository, no engine changes.
 
-**Status: proposed.** You approved the visual concept on 2026-12-07. This implementation is waiting for your
-review. The captures below come from a software renderer and show that the scene is correct; the GPU runs on
-the owner's desktop are recorded under "Not done yet".
+**Status: approved** (TC-TEC-000001, owner, 2026-12-08). The owner approved the visual concept on 2026-12-07.
+This implementation was accepted on 2026-12-08, after the owner reviewed the RTX 5070 Ti regression captures
+against that concept: neutral_daylight Hero, Overview and References, and studio Hero. The simplified laboratory
+layout is accepted. The concept's decorative walls, branding and reflective floor are presentation, not
+calibration requirements. The captures below come from a software renderer; the GPU runs are recorded under
+"Not done yet".
 
 ## What is in it
 
@@ -108,8 +111,8 @@ measurement does notice colour. Whether the images *look* right is for a person 
     0.5 ms.
   The art director has not reproduced these runs independently.
   Still pending: shader-compile stutter measured on purpose, and any optional effects (each is A/B tested later).
-- **The approved AD-001 concept image** is not in the repository yet, so this scene has not been compared
-  with it.
+- **The approved AD-001 concept image** is not in the repository. The owner compared it with the GPU captures
+  directly during review (2026-12-08).
 - **Materials:** all five are approved: brushed steel (0.1.0, style profile 0.1.0), and limestone, oak, woven
   canvas and dry soil (0.1.0, style profile 0.2.0). See [art/tools/README.md](../tools/README.md).
 - **Kit (AD-009):** the five pieces and the weathered-blend shader are approved (owner, 2026-12-08).

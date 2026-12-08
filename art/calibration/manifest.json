@@ -2,7 +2,7 @@
   "schema_version": "0.3",
   "id": "TC-TEC-000001",
   "version": "0.1.0",
-  "status": "proposed",
+  "status": "approved",
   "category": "technical",
   "tags": [
     "calibration",
@@ -14,7 +14,8 @@
   ],
   "style": {
     "id": "neutral-calibration",
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "sha256": "62c408d373f0d5895076d20a22b42b56dfa97531f207eda92d8724ac6b484468"
   },
   "source": {
     "uri": "art/calibration/calibration.tscn",
@@ -76,14 +77,20 @@
     },
     {
       "id": "owner-review",
-      "state": "pending",
-      "report_uri": null,
-      "reason": "D1: owner reviews the contact sheet"
+      "state": "pass",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-regression-rtx5070ti/calibration/summary.json",
+      "reason": "Owner review, 2026-12-08: final visual acceptance after inspecting the RTX 5070 Ti captures neutral_daylight Hero, Overview and References and studio Hero (AD-010 regression run) against the approved AD-001 concept; the simplified laboratory layout is accepted (decorative walls, branding and reflective floor are presentation, not calibration requirements)"
     }
   ],
   "validation": {
-    "state": "pending",
-    "report_uri": null
+    "state": "pass",
+    "report_uri": "art/calibration/validation.json"
   },
-  "approval": null
+  "approval": {
+    "owner": "Elf",
+    "reference": "Owner approval in the implementation session, 2026-12-08: AD-001 calibration environment accepted after review of the RTX 5070 Ti regression captures against the approved concept; simplified laboratory layout accepted",
+    "date": "2026-12-08",
+    "output_sha256": "078a4e829b3ceecd5cfd25f9303f236ba215091b984a3e8a173845ce71b7d27b",
+    "profile_sha256": "62c408d373f0d5895076d20a22b42b56dfa97531f207eda92d8724ac6b484468"
+  }
 }

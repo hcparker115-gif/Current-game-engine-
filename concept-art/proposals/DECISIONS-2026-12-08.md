@@ -32,9 +32,16 @@ regression run). They use style profile `neutral-calibration` 0.2.0:
 | Woven canvas | TC-MAT-000004 | `a1df4a490c0d…` |
 | Dry soil | TC-MAT-000005 | `bc23695cbd40…` |
 
-11 of the 12 records are now approved: five materials, five kit pieces and the shader. A kit rebuild reproduces
-the approved pieces byte for byte. The calibration environment (TC-TEC-000001) is still `proposed`: it waits
-for the owner's review against the approved AD-001 concept image, which is not in the repository yet.
+A kit rebuild reproduces the approved pieces byte for byte.
+
+## Calibration environment (AD-001)
+
+**TC-TEC-000001 approved.** The owner reviewed four RTX 5070 Ti captures from the AD-010 regression run against
+the approved AD-001 concept: neutral_daylight Hero, Overview and References, and studio Hero. The simplified
+laboratory layout is accepted. The concept's decorative walls, branding and reflective floor are presentation,
+not calibration requirements.
+
+All 12 records are now approved: the calibration environment, five materials, five kit pieces and the shader.
 
 ## D6
 
