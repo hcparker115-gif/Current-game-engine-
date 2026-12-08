@@ -1,0 +1,312 @@
+{
+  "checks": [
+    {
+      "asset": "wall_2m",
+      "check": "glb matches its record: aa7bf4bb3263",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "wear mask matches its record",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "imports as a scene with meshes: 1 mesh instances",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "bounds and pivot match the recipe: max error 0.0000 m, got (0.0, 0.0, -0.125)..(2.0, 3.0, 0.125)",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "surfaces use the recipe's materials: limestone, recipe limestone",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "UV2 (wear mask) on every surface",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "tangents on every surface",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "LODs generated: 1 LOD levels, 672 triangles",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "convex collision: 1 bodies, 1 shapes (1 convex)",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "collision fits the render mesh: max offset 0.0000 m",
+      "pass": true
+    },
+    {
+      "asset": "wall_2m",
+      "check": "wear mask imports with mipmaps: 512x512",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "glb matches its record: b8f4ae8bdd40",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "wear mask matches its record",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "imports as a scene with meshes: 1 mesh instances",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "bounds and pivot match the recipe: max error 0.0000 m, got (0.0, 0.0, -0.135)..(2.0, 3.0, 0.135)",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "surfaces use the recipe's materials: limestone, oak, recipe limestone, oak",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "UV2 (wear mask) on every surface",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "tangents on every surface",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "LODs generated: 2 LOD levels, 828 triangles",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "convex collision: 3 bodies, 3 shapes (3 convex)",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "collision fits the render mesh: max offset 0.0100 m",
+      "pass": true
+    },
+    {
+      "asset": "doorway_2m",
+      "check": "wear mask imports with mipmaps: 512x512",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "glb matches its record: 4bab1531aecd",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "wear mask matches its record",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "imports as a scene with meshes: 1 mesh instances",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "bounds and pivot match the recipe: max error 0.0000 m, got (0.0, -0.1, 0.0)..(2.0, 0.0, 2.0)",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "surfaces use the recipe's materials: limestone, recipe limestone",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "UV2 (wear mask) on every surface",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "tangents on every surface",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "LODs generated: 1 LOD levels, 188 triangles",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "convex collision: 1 bodies, 1 shapes (1 convex)",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "collision fits the render mesh: max offset 0.0000 m",
+      "pass": true
+    },
+    {
+      "asset": "floor_2m",
+      "check": "wear mask imports with mipmaps: 512x512",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "glb matches its record: 752a0f25ff3d",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "wear mask matches its record",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "imports as a scene with meshes: 1 mesh instances",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "bounds and pivot match the recipe: max error 0.0000 m, got (-0.3, 0.0, -0.3)..(0.3, 0.6, 0.3)",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "surfaces use the recipe's materials: oak, recipe oak",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "UV2 (wear mask) on every surface",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "tangents on every surface",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "LODs generated: 1 LOD levels, 1112 triangles",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "convex collision: 1 bodies, 1 shapes (1 convex)",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "collision fits the render mesh: max offset 0.0000 m",
+      "pass": true
+    },
+    {
+      "asset": "crate_0_6m",
+      "check": "wear mask imports with mipmaps: 512x512",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "glb matches its record: c6e2fcf96d7c",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "wear mask matches its record",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "imports as a scene with meshes: 1 mesh instances",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "bounds and pivot match the recipe: max error 0.0000 m, got (0.0, -0.11, -0.11)..(2.0, 0.11, 0.11)",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "surfaces use the recipe's materials: brushed_steel, recipe brushed_steel",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "UV2 (wear mask) on every surface",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "tangents on every surface",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "LODs generated: 3 LOD levels, 628 triangles",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "convex collision: 1 bodies, 1 shapes (1 convex)",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "collision fits the render mesh: max offset 0.0000 m",
+      "pass": true
+    },
+    {
+      "asset": "pipe_2m",
+      "check": "wear mask imports with mipmaps: 512x512",
+      "pass": true
+    },
+    {
+      "asset": "axis_marker",
+      "check": "points +X 1.0, +Y 0.6, +Z (front) 0.3: ends at (1.0, 0.6, 0.3)",
+      "pass": true
+    },
+    {
+      "asset": "weathered_blend",
+      "check": "loads",
+      "pass": true
+    },
+    {
+      "asset": "weathered_blend",
+      "check": "compiles with every uniform: 16 uniforms",
+      "pass": true
+    },
+    {
+      "asset": "weathered_blend",
+      "check": "renderer is real (not headless dummy): llvmpipe (LLVM 20.1.2, 256 bits)",
+      "pass": true
+    },
+    {
+      "asset": "board",
+      "check": "every vignette surface uses the weathered blend: 30 of 30 surfaces",
+      "pass": true
+    },
+    {
+      "asset": "board",
+      "check": "has the AD-009 review cameras: CleanHero, WeatheredHero, MacroWear, Front, Side, Back, Exploded, SilhouetteNear, SilhouetteMid, SilhouetteFar, Wireframe",
+      "pass": true
+    }
+  ],
+  "godot": "4.7.1-stable (official)",
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "tool": "art/calibration/tools/validate_kit.gd"
+}

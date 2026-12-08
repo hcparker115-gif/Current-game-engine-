@@ -1,0 +1,80 @@
+{
+  "recipe_format": "current-material-recipe/0.2",
+  "id": "TC-MAT-000004",
+  "slug": "woven_canvas",
+  "version": "0.1.0",
+  "status": "proposed",
+  "kind": "canvas",
+  "size_px": 2048,
+  "normal_convention": "OpenGL",
+  "metallic": 0.0,
+  "source_of_numbers": "concept-art/proposals/RESPONSE-001-art-direction.md section 2 (art director, proposed). sRGB endpoints are approximate art-directed texture values, not measured reflectance.",
+  "unknown": {
+    "measured_reflectance": null,
+    "ior": null,
+    "scattering": null,
+    "distributions": null
+  },
+  "maps": [
+    "base_color",
+    "normal",
+    "roughness",
+    "metallic",
+    "height"
+  ],
+  "derived": {
+    "orm": "R = cavity AO from the height map (material_kinds.cavity_ao), G = roughness, B = metallic"
+  },
+  "weathering_note": "Decision B: the weathered tile carries intrinsic surface ageing only. Wear that follows a mesh's edges, contact or exposure is applied per mesh later (masks or decals), not baked into the tile.",
+  "tile_m": [
+    0.25,
+    0.25
+  ],
+  "base_color_srgb": [
+    [
+      158,
+      149,
+      130
+    ],
+    [
+      205,
+      196,
+      175
+    ]
+  ],
+  "height_pv_mm": 0.2,
+  "ao": {
+    "sigma_mm": 0.25,
+    "depth_mm": 0.05,
+    "max": 0.3
+  },
+  "pattern": {
+    "direction": "weave",
+    "weave_repeat_mm": 0.977,
+    "weave_repeat_range_mm": [
+      0.8,
+      1.5
+    ],
+    "weave_note": "Snapped to 8 px (0.977 mm at 8192 px/m): 256 repeats per 0.25 m tile, so it tiles exactly and mipmaps average whole repeats (no moire)."
+  },
+  "checks": {
+    "tilt_p99_max_deg": 60
+  },
+  "identity": "undyed medium-heavy plain weave; never metallic mesh, carpet, plastic or checkerboard",
+  "conditions": {
+    "clean": {
+      "roughness": [
+        0.75,
+        0.9
+      ]
+    },
+    "weathered": {
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "weathering": 1.0
+    }
+  },
+  "separate": "Folds and edge wear are separate (mesh)."
+}

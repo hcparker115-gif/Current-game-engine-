@@ -129,6 +129,11 @@ func checks(readings: Dictionary) -> Array:
 	if r.is_empty():
 		return []
 	var on = r.get("Clean", {}).get("aspect_v_over_h")
+	if not has_node("Columns/CleanNoAniso"):
+		# an isotropic material: the highlight on the sphere is round, not stretched
+		if on == null:
+			return [{"check": "studio: highlight measured on the clean sphere", "pass": false}]
+		return [{"check": "studio: isotropic highlight is round (v/h %.2f within 0.67..1.5)" % on, "pass": on > 0.67 and on < 1.5}]
 	var off = r.get("CleanNoAniso", {}).get("aspect_v_over_h")
 	if on == null or off == null:
 		return [{"check": "studio: brushed highlight measured on the spheres", "pass": false}]

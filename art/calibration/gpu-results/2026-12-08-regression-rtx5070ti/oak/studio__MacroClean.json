@@ -1,0 +1,213 @@
+{
+  "preset": "studio",
+  "camera": {
+    "name": "MacroClean",
+    "transform": {
+      "origin": [
+        -1.10000002384186,
+        0.319999992847443,
+        0.550000011920929
+      ],
+      "basis_x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "basis_y": [
+        0.0,
+        0.738028824329376,
+        -0.674769163131714
+      ],
+      "basis_z": [
+        0.0,
+        0.674769163131714,
+        0.738028824329376
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 25.0,
+    "ortho_size": 1.0,
+    "near": 0.0199999995529652,
+    "far": 4000.0
+  },
+  "lighting": {
+    "preset_node": "Studio",
+    "lights": [
+      {
+        "name": "Key",
+        "type": "SpotLight3D",
+        "transform": {
+          "origin": [
+            -3.5,
+            3.5,
+            4.5
+          ],
+          "basis_x": [
+            0.789352238178253,
+            0.0,
+            0.613940596580505
+          ],
+          "basis_y": [
+            0.246564462780952,
+            0.915810942649841,
+            -0.317011475563049
+          ],
+          "basis_z": [
+            -0.562253534793854,
+            0.401609659194946,
+            0.722897410392761
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 9.0,
+        "shadow": true,
+        "range": 14.0,
+        "angle_deg": 40.0
+      },
+      {
+        "name": "Fill",
+        "type": "SpotLight3D",
+        "transform": {
+          "origin": [
+            4.5,
+            2.0,
+            4.5
+          ],
+          "basis_x": [
+            0.707106828689575,
+            0.0,
+            -0.707106828689575
+          ],
+          "basis_y": [
+            -0.109764270484447,
+            0.987878382205963,
+            -0.109764270484447
+          ],
+          "basis_z": [
+            0.69853550195694,
+            0.155230119824409,
+            0.69853550195694
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 2.25,
+        "shadow": false,
+        "range": 14.0,
+        "angle_deg": 40.0
+      },
+      {
+        "name": "Rim",
+        "type": "SpotLight3D",
+        "transform": {
+          "origin": [
+            1.5,
+            3.5,
+            -4.5
+          ],
+          "basis_x": [
+            -0.948683321475983,
+            0.0,
+            -0.316227793693542
+          ],
+          "basis_y": [
+            -0.147441953420639,
+            0.884651780128479,
+            0.442325860261917
+          ],
+          "basis_z": [
+            0.279751479625702,
+            0.466252386569977,
+            -0.839254319667816
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 6.0,
+        "shadow": false,
+        "range": 14.0,
+        "angle_deg": 40.0
+      }
+    ],
+    "environment": {
+      "background": "color",
+      "background_color": [
+        0.0999,
+        0.0999,
+        0.0999
+      ],
+      "sky_material": null,
+      "ambient_source": "color",
+      "ambient_color": [
+        0.7354,
+        0.7354,
+        0.7354
+      ],
+      "ambient_energy": 0.150000005960464,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "5442b9243e979465a9f1f2651e71d67446a864c50b012d603f00f9f3f3c6eaff",
+  "preset_sha256": "f27958a117e3ea8170339a48a4f06077c3a375bd36149e72bdfa8db79564cf59",
+  "image": "studio__MacroClean.png",
+  "image_sha256": "4dfdb38fa3f6158d05ea067642242eadda90a5866db7de47735fe4c3f3d6a181",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.089,
+      "p50": 0.088,
+      "p95": 0.107,
+      "p99": 0.108
+    },
+    "gpu": {
+      "mean": 1.406,
+      "p50": 1.401,
+      "p95": 1.487,
+      "p99": 1.495
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T22:39:38"
+}

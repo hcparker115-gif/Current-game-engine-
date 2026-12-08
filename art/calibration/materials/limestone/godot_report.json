@@ -1,0 +1,456 @@
+{
+  "material": "limestone",
+  "godot": "4.7.1-stable (official)",
+  "checks": [
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/base_color.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/base_color.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/base_color.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/base_color.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/base_color.png loads",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/base_color.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/normal.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/normal.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/normal.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/normal.png is imported as a normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/normal.png loads",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/normal.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/roughness.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/roughness.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/roughness.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/metallic.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/metallic.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/metallic.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/height.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/height.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/height.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png limits roughness from its normal map (specular anti-aliasing)",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png loads",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/clean/orm.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/base_color.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/base_color.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/base_color.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/base_color.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/base_color.png loads",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/base_color.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/normal.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/normal.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/normal.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/normal.png is imported as a normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/normal.png loads",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/normal.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/roughness.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/roughness.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/roughness.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/metallic.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/metallic.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/metallic.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/height.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/height.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/height.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png limits roughness from its normal map (specular anti-aliasing)",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png loads",
+      "pass": true
+    },
+    {
+      "check": "limestone: res://materials/limestone/maps/weathered/orm.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "limestone: board.tscn exists",
+      "pass": true
+    },
+    {
+      "check": "limestone: board presets",
+      "pass": true
+    },
+    {
+      "check": "limestone: board has 5 cameras",
+      "pass": true
+    },
+    {
+      "check": "limestone: neutral_daylight has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "limestone: grazing has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "limestone: grazing sun is 8.0 degrees up",
+      "pass": true
+    },
+    {
+      "check": "limestone: studio has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "limestone: outdoor has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "limestone: board has 2 columns (clean, weathered)",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel uses the clean base colour",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel uses the clean ORM",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel uses the clean normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel texture scale (2.0, 2.0) is physical ((2.0, 2.0))",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel AO on (cavity AO in ORM red)",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Panel filters anisotropically",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere uses the clean base colour",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere uses the clean ORM",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere uses the clean normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere texture scale (1.570796, 0.785398) is physical ((1.570796, 0.785398))",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere AO on (cavity AO in ORM red)",
+      "pass": true
+    },
+    {
+      "check": "limestone: Clean/Sphere filters anisotropically",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel uses the weathered base colour",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel uses the weathered ORM",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel uses the weathered normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel texture scale (2.0, 2.0) is physical ((2.0, 2.0))",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel AO on (cavity AO in ORM red)",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Panel filters anisotropically",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere uses the weathered base colour",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere uses the weathered ORM",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere uses the weathered normal map",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere texture scale (1.570796, 0.785398) is physical ((1.570796, 0.785398))",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere AO on (cavity AO in ORM red)",
+      "pass": true
+    },
+    {
+      "check": "limestone: Weathered/Sphere filters anisotropically",
+      "pass": true
+    }
+  ],
+  "textures": {
+    "res://materials/limestone/maps/clean/base_color.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 3577890
+    },
+    "res://materials/limestone/maps/clean/normal.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 21,
+      "mipmaps": true,
+      "resident_bytes": 5592432,
+      "png_bytes": 5537189
+    },
+    "res://materials/limestone/maps/clean/orm.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 3827442
+    },
+    "res://materials/limestone/maps/weathered/base_color.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 3433748
+    },
+    "res://materials/limestone/maps/weathered/normal.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 21,
+      "mipmaps": true,
+      "resident_bytes": 5592432,
+      "png_bytes": 5537189
+    },
+    "res://materials/limestone/maps/weathered/orm.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 3586064
+    }
+  }
+}

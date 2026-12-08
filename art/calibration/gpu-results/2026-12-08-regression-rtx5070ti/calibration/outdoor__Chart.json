@@ -1,0 +1,422 @@
+{
+  "preset": "outdoor",
+  "camera": {
+    "name": "Chart",
+    "transform": {
+      "origin": [
+        2.5,
+        1.25,
+        1.29999995231628
+      ],
+      "basis_x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "basis_y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "basis_z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 30.0,
+    "ortho_size": 1.0,
+    "near": 0.0500000007450581,
+    "far": 200.0
+  },
+  "lighting": {
+    "preset_node": "Outdoor",
+    "lights": [
+      {
+        "name": "Sun",
+        "type": "DirectionalLight3D",
+        "transform": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis_x": [
+            0.642787635326386,
+            0.0,
+            -0.766044437885284
+          ],
+          "basis_y": [
+            -0.383022218942642,
+            0.866025447845459,
+            -0.321393817663193
+          ],
+          "basis_z": [
+            0.663413941860199,
+            0.5,
+            0.556670427322388
+          ]
+        },
+        "color": [
+          1.0,
+          0.95,
+          0.88
+        ],
+        "energy": 1.60000002384186,
+        "shadow": true,
+        "angular_distance_deg": 0.5
+      }
+    ],
+    "environment": {
+      "background": "sky",
+      "background_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sky_material": "PhysicalSkyMaterial",
+      "ambient_source": "sky",
+      "ambient_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ambient_energy": 1.0,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "5cebfb0e0d252d5b44bcdb9f149f38c6ad42ee68eb48d12a8768d11622ed0e0c",
+  "preset_sha256": "df85e6bfab0742de85b6485cbef56a1a9848197771abcea63b0d156aaa1c0de4",
+  "image": "outdoor__Chart.png",
+  "image_sha256": "30e0d91974fc9372c9e3d14138e5548437cef59442c45aa78c53af0b3d5c9582",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.143,
+      "p50": 0.138,
+      "p95": 0.187,
+      "p99": 0.199
+    },
+    "gpu": {
+      "mean": 2.425,
+      "p50": 2.397,
+      "p95": 2.733,
+      "p99": 4.741
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T22:38:17",
+  "chart": {
+    "patches": [
+      {
+        "px": [
+          429,
+          227
+        ],
+        "srgb": [
+          120.0,
+          84.0,
+          67.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          227
+        ],
+        "srgb": [
+          180.0,
+          147.0,
+          127.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          227
+        ],
+        "srgb": [
+          107.0,
+          126.0,
+          146.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          227
+        ],
+        "srgb": [
+          96.0,
+          107.0,
+          67.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          227
+        ],
+        "srgb": [
+          137.0,
+          133.0,
+          160.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          227
+        ],
+        "srgb": [
+          125.0,
+          171.0,
+          155.0
+        ]
+      },
+      {
+        "px": [
+          429,
+          376
+        ],
+        "srgb": [
+          195.0,
+          129.0,
+          61.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          376
+        ],
+        "srgb": [
+          87.0,
+          102.0,
+          154.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          376
+        ],
+        "srgb": [
+          184.0,
+          101.5,
+          99.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          376
+        ],
+        "srgb": [
+          99.0,
+          70.0,
+          104.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          376
+        ],
+        "srgb": [
+          159.0,
+          167.0,
+          81.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          376
+        ],
+        "srgb": [
+          197.0,
+          154.0,
+          75.0
+        ]
+      },
+      {
+        "px": [
+          429,
+          524
+        ],
+        "srgb": [
+          62.0,
+          77.0,
+          142.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          524
+        ],
+        "srgb": [
+          87.0,
+          141.0,
+          74.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          524
+        ],
+        "srgb": [
+          174.0,
+          67.0,
+          61.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          524
+        ],
+        "srgb": [
+          199.0,
+          174.0,
+          83.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          524
+        ],
+        "srgb": [
+          179.0,
+          103.0,
+          140.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          524
+        ],
+        "srgb": [
+          48.0,
+          135.0,
+          150.0
+        ]
+      },
+      {
+        "px": [
+          429,
+          673
+        ],
+        "srgb": [
+          200.0,
+          197.0,
+          192.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          673
+        ],
+        "srgb": [
+          182.0,
+          178.0,
+          173.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          673
+        ],
+        "srgb": [
+          158.0,
+          153.0,
+          148.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          673
+        ],
+        "srgb": [
+          128.0,
+          123.0,
+          116.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          673
+        ],
+        "srgb": [
+          92.0,
+          88.0,
+          83.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          673
+        ],
+        "srgb": [
+          60.0,
+          57.0,
+          54.0
+        ]
+      }
+    ],
+    "summary": {
+      "neutral_row_max_chroma": 12.0,
+      "neutral_row_levels": [
+        196.3,
+        177.7,
+        153.0,
+        122.3,
+        87.7,
+        57.0
+      ],
+      "neutral_row_ordered": true
+    }
+  }
+}

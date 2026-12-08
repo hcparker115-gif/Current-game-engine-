@@ -5,8 +5,8 @@ The neutral scene that every material, model and lighting change is judged in
 isolated Godot project: stock Godot 4.5+ only, nothing from the rest of the repository, no engine changes.
 
 **Status: proposed.** You approved the visual concept on 2026-12-07. This implementation is waiting for your
-review. Nothing here has been tested on a GPU: the captures below come from a software renderer and show only
-that the scene is correct, not how fast it runs.
+review. The captures below come from a software renderer and show that the scene is correct; the GPU runs on
+the owner's desktop are recorded under "Not done yet".
 
 ## What is in it
 
@@ -101,7 +101,37 @@ measurement does notice colour. Whether the images *look* right is for a person 
     at edges.
   - GPU time per frame: median p50 1.6 ms, slowest p50 2.5 ms (low_light), worst p99 7.8 ms (outdoor/References).
     CPU p99 is under 0.5 ms. The run held the 30 fps cap throughout.
+  A second full run on the same desktop
+  ([gpu-results/2026-12-08-capture-rtx5070ti-run2/](gpu-results/2026-12-08-capture-rtx5070ti-run2/)) agrees:
+  - all 8 colour checks pass again;
+  - GPU time per frame: median p50 1.4 ms, slowest p50 2.8 ms, worst p99 6.7 ms (outdoor/Chart); CPU p99 under
+    0.5 ms.
+  The art director has not reproduced these runs independently.
   Still pending: shader-compile stutter measured on purpose, and any optional effects (each is A/B tested later).
 - **The approved AD-001 concept image** is not in the repository yet, so this scene has not been compared
   with it.
-- **Materials:** the five pilot materials (AD-008) come next, after the conventions are approved.
+- **Materials:** brushed steel is approved (0.1.0). Limestone, oak, woven canvas and dry soil are baked from the
+  RESPONSE-001 table and are `proposed`. Their boards have passed on the owner's GPU (two runs) and await owner
+  review (see [art/tools/README.md](../tools/README.md)).
+- **Kit (AD-009):** five pieces and the weathered-blend shader are `proposed`. They pass on the owner's GPU (the
+  regression run below) and await owner review.
+
+## Regression build (AD-010)
+
+One build captures everything this project holds: the calibration scene, all five material boards (approved
+steel included) and the kit board. Use export preset `Regression (Windows)`, feature tag `regression`. Each
+scene gets its own folder, and everything is packed into `AD-010-regression.zip` beside the exe. Its Linux twin,
+`Regression (Linux test)`, runs the same scenes here on the software renderer (176 images, every check passes,
+17.5 minutes).
+
+**First regression run (RTX 5070 Ti, 2026-12-08)**, JSON records in
+[gpu-results/2026-12-08-regression-rtx5070ti/](gpu-results/2026-12-08-regression-rtx5070ti/):
+- All 176 images were captured and every check passes: 8 calibration colour checks, steel's anisotropy check,
+  the four pilots' round highlights, and the kit's weathering check (1.2% darker).
+- No regressions against earlier GPU runs:
+  - Limestone, oak, soil and canvas are pixel-identical to the previous run.
+  - The calibration scene and the approved steel board match their earlier GPU images, except for 2 studio
+    images each. Those differ by 1 level out of 255 in a few pixels.
+- GPU time per frame, median p50 1.5–1.8 ms per scene. Slowest p50 3.7 ms (kit); worst p99 6.6 ms (kit).
+- Kit against the software render: 0.67 levels mean difference. The wireframe views differ by up to 3.5
+  levels, because GPU and CPU draw lines differently.

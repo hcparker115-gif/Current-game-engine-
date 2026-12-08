@@ -1,0 +1,183 @@
+{
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "scene": "res://calibration.tscn",
+  "scene_sha256": "5cebfb0e0d252d5b44bcdb9f149f38c6ad42ee68eb48d12a8768d11622ed0e0c",
+  "builder_sha256": "6a552d6bfced82a2b7e85c4309c132997b34398386b17885c1b97def0467391c",
+  "captures": [
+    "neutral_daylight__Overview",
+    "neutral_daylight__Hero",
+    "neutral_daylight__References",
+    "neutral_daylight__Chart",
+    "neutral_daylight__Mannequin",
+    "neutral_daylight__Primitives",
+    "neutral_daylight__Grazing",
+    "neutral_daylight__TopOrtho",
+    "studio__Overview",
+    "studio__Hero",
+    "studio__References",
+    "studio__Chart",
+    "studio__Mannequin",
+    "studio__Primitives",
+    "studio__Grazing",
+    "studio__TopOrtho",
+    "low_light__Overview",
+    "low_light__Hero",
+    "low_light__References",
+    "low_light__Chart",
+    "low_light__Mannequin",
+    "low_light__Primitives",
+    "low_light__Grazing",
+    "low_light__TopOrtho",
+    "outdoor__Overview",
+    "outdoor__Hero",
+    "outdoor__References",
+    "outdoor__Chart",
+    "outdoor__Mannequin",
+    "outdoor__Primitives",
+    "outdoor__Grazing",
+    "outdoor__TopOrtho"
+  ],
+  "readings": {
+    "neutral_daylight/gray_card": {
+      "px": [
+        800,
+        762
+      ],
+      "srgb": [
+        137.0,
+        137.0,
+        137.0
+      ]
+    },
+    "neutral_daylight/chart": {
+      "neutral_row_max_chroma": 1.0,
+      "neutral_row_levels": [
+        209.0,
+        193.0,
+        170.0,
+        140.7,
+        104.0,
+        69.0
+      ],
+      "neutral_row_ordered": true
+    },
+    "studio/gray_card": {
+      "px": [
+        800,
+        762
+      ],
+      "srgb": [
+        129.9,
+        129.9,
+        129.9
+      ]
+    },
+    "studio/chart": {
+      "neutral_row_max_chroma": 1.0,
+      "neutral_row_levels": [
+        199.0,
+        180.0,
+        155.0,
+        122.7,
+        86.0,
+        54.0
+      ],
+      "neutral_row_ordered": true
+    },
+    "low_light/gray_card": {
+      "px": [
+        800,
+        762
+      ],
+      "srgb": [
+        36.7,
+        27.0,
+        25.0
+      ]
+    },
+    "low_light/chart": {
+      "neutral_row_max_chroma": 9.0,
+      "neutral_row_levels": [
+        57.7,
+        43.0,
+        30.0,
+        18.7,
+        9.0,
+        3.3
+      ],
+      "neutral_row_ordered": true
+    },
+    "outdoor/gray_card": {
+      "px": [
+        800,
+        762
+      ],
+      "srgb": [
+        123.0,
+        118.0,
+        113.0
+      ]
+    },
+    "outdoor/chart": {
+      "neutral_row_max_chroma": 12.0,
+      "neutral_row_levels": [
+        196.3,
+        177.7,
+        153.0,
+        122.3,
+        87.7,
+        57.0
+      ],
+      "neutral_row_ordered": true
+    }
+  },
+  "checks": [
+    {
+      "check": "neutral_daylight: 18% card is neutral (chroma 0.0 <= 3.0)",
+      "pass": true
+    },
+    {
+      "check": "neutral_daylight: chart neutral row steps down white to black",
+      "pass": true
+    },
+    {
+      "check": "neutral_daylight: chart neutral row is neutral (max chroma 1.0 <= 3.0)",
+      "pass": true
+    },
+    {
+      "check": "studio: 18% card is neutral (chroma 0.0 <= 3.0)",
+      "pass": true
+    },
+    {
+      "check": "studio: chart neutral row steps down white to black",
+      "pass": true
+    },
+    {
+      "check": "studio: chart neutral row is neutral (max chroma 1.0 <= 3.0)",
+      "pass": true
+    },
+    {
+      "check": "low_light: chart neutral row steps down white to black",
+      "pass": true
+    },
+    {
+      "check": "outdoor: chart neutral row steps down white to black",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "recipe": "recipe.json",
+  "blender": "4.0.2",
+  "pieces": {
+    "wall_2m": {
+      "triangles": 672,
+      "vertices": 368,
+      "aabb_godot": [
+        [
+          0.0,
+          0.0,
+          -0.125
+        ],
+        [
+          2.0,
+          3.0,
+          0.125
+        ]
+      ],
+      "uv2_coverage": 0.546,
+      "materials": [
+        "limestone"
+      ],
+      "wear_mask_sha256": "621b0b987bbeeac3bfa67740bdc31042b66145c199bd6555e03dea1fa9a6c3f6",
+      "collision_boxes": 1
+    },
+    "doorway_2m": {
+      "triangles": 828,
+      "vertices": 448,
+      "aabb_godot": [
+        [
+          0.0,
+          0.0,
+          -0.135
+        ],
+        [
+          2.0,
+          3.0,
+          0.135
+        ]
+      ],
+      "uv2_coverage": 0.426,
+      "materials": [
+        "limestone",
+        "oak"
+      ],
+      "wear_mask_sha256": "8eb81a81fe46856732fc53c8e4a0b6c95bd7dfba38986f3066b6dc54059ae553",
+      "collision_boxes": 3
+    },
+    "floor_2m": {
+      "triangles": 188,
+      "vertices": 104,
+      "aabb_godot": [
+        [
+          0.0,
+          -0.1,
+          -0.0
+        ],
+        [
+          2.0,
+          0.0,
+          2.0
+        ]
+      ],
+      "uv2_coverage": 0.697,
+      "materials": [
+        "limestone"
+      ],
+      "wear_mask_sha256": "c9e0b8761342cbb2506483814118ee534e444679788a8c6681de489d4c76a29c",
+      "collision_boxes": 1
+    },
+    "crate_0_6m": {
+      "triangles": 1112,
+      "vertices": 604,
+      "aabb_godot": [
+        [
+          -0.3,
+          0.0,
+          -0.3
+        ],
+        [
+          0.3,
+          0.6,
+          0.3
+        ]
+      ],
+      "uv2_coverage": 0.384,
+      "materials": [
+        "oak"
+      ],
+      "wear_mask_sha256": "65aa99e0d62c29fde12f2f242f8b121b454b24cd73d981efcbfa1f48c0205985",
+      "collision_boxes": 1
+    },
+    "pipe_2m": {
+      "triangles": 628,
+      "vertices": 320,
+      "aabb_godot": [
+        [
+          0.0,
+          -0.11,
+          -0.11
+        ],
+        [
+          2.0,
+          0.11,
+          0.11
+        ]
+      ],
+      "uv2_coverage": 0.268,
+      "materials": [
+        "brushed_steel"
+      ],
+      "wear_mask_sha256": "26273a4edb85a9fb15f87c42fe395036b92eda7dcf9197548b5290e6f66dca1a",
+      "collision_boxes": 1
+    }
+  },
+  "checks": [
+    {
+      "check": "wall_2m: vertices are finite",
+      "pass": true,
+      "detail": "368 vertices"
+    },
+    {
+      "check": "wall_2m: no degenerate faces",
+      "pass": true,
+      "detail": "smallest face 8.66e-05 m2, 672 triangles"
+    },
+    {
+      "check": "wall_2m: normals face outward",
+      "pass": true,
+      "detail": "0 flipped, signed volume 2.8175 m3"
+    },
+    {
+      "check": "wall_2m: surfaces use the recipe's materials",
+      "pass": true,
+      "detail": "limestone, recipe limestone"
+    },
+    {
+      "check": "wall_2m: size is the recipe's (Godot axes)",
+      "pass": true,
+      "detail": "[2.0, 3.0, 0.25] m, recipe [2.0, 3.0, 0.25]"
+    },
+    {
+      "check": "wall_2m: modular extents sit on the 0.5 m grid",
+      "pass": true,
+      "detail": "extents [2.0, 3.0, 0.25]"
+    },
+    {
+      "check": "wall_2m: UV1 is physical (1 unit = 1 m)",
+      "pass": true,
+      "detail": "UV area / surface area 0.989"
+    },
+    {
+      "check": "wall_2m: UV2 inside the unit square",
+      "pass": true,
+      "detail": "range 0.0113..0.9887"
+    },
+    {
+      "check": "wall_2m: UV2 does not overlap (mask texels are unique)",
+      "pass": true,
+      "detail": "0 of 143020 covered texels shared, at 512 px"
+    },
+    {
+      "check": "doorway_2m: vertices are finite",
+      "pass": true,
+      "detail": "448 vertices"
+    },
+    {
+      "check": "doorway_2m: no degenerate faces",
+      "pass": true,
+      "detail": "smallest face 1.39e-05 m2, 828 triangles"
+    },
+    {
+      "check": "doorway_2m: normals face outward",
+      "pass": true,
+      "detail": "0 flipped, signed volume 1.7353 m3"
+    },
+    {
+      "check": "doorway_2m: surfaces use the recipe's materials",
+      "pass": true,
+      "detail": "limestone, oak, recipe limestone, oak"
+    },
+    {
+      "check": "doorway_2m: size is the recipe's (Godot axes)",
+      "pass": true,
+      "detail": "[2.0, 3.0, 0.27] m, recipe [2.0, 3.0, 0.27]"
+    },
+    {
+      "check": "doorway_2m: modular extents sit on the 0.5 m grid",
+      "pass": true,
+      "detail": "extents [2.0, 3.0, 0.27]"
+    },
+    {
+      "check": "doorway_2m: UV1 is physical (1 unit = 1 m)",
+      "pass": true,
+      "detail": "UV area / surface area 0.988"
+    },
+    {
+      "check": "doorway_2m: UV2 inside the unit square",
+      "pass": true,
+      "detail": "range 0.0124..0.9876"
+    },
+    {
+      "check": "doorway_2m: UV2 does not overlap (mask texels are unique)",
+      "pass": true,
+      "detail": "0 of 111762 covered texels shared, at 512 px"
+    },
+    {
+      "check": "floor_2m: vertices are finite",
+      "pass": true,
+      "detail": "104 vertices"
+    },
+    {
+      "check": "floor_2m: no degenerate faces",
+      "pass": true,
+      "detail": "smallest face 3.12e-05 m2, 188 triangles"
+    },
+    {
+      "check": "floor_2m: normals face outward",
+      "pass": true,
+      "detail": "0 flipped, signed volume 0.7626 m3"
+    },
+    {
+      "check": "floor_2m: surfaces use the recipe's materials",
+      "pass": true,
+      "detail": "limestone, recipe limestone"
+    },
+    {
+      "check": "floor_2m: size is the recipe's (Godot axes)",
+      "pass": true,
+      "detail": "[2.0, 0.1, 2.0] m, recipe [2.0, 0.1, 2.0]"
+    },
+    {
+      "check": "floor_2m: modular extents sit on the 0.5 m grid",
+      "pass": true,
+      "detail": "extents [2.0, 0.1, 2.0]"
+    },
+    {
+      "check": "floor_2m: UV1 is physical (1 unit = 1 m)",
+      "pass": true,
+      "detail": "UV area / surface area 0.995"
+    },
+    {
+      "check": "floor_2m: UV2 inside the unit square",
+      "pass": true,
+      "detail": "range 0.0068..0.9932"
+    },
+    {
+      "check": "floor_2m: UV2 does not overlap (mask texels are unique)",
+      "pass": true,
+      "detail": "0 of 182683 covered texels shared, at 512 px"
+    },
+    {
+      "check": "crate_0_6m: vertices are finite",
+      "pass": true,
+      "detail": "604 vertices"
+    },
+    {
+      "check": "crate_0_6m: no degenerate faces",
+      "pass": true,
+      "detail": "smallest face 7.79e-06 m2, 1112 triangles"
+    },
+    {
+      "check": "crate_0_6m: normals face outward",
+      "pass": true,
+      "detail": "0 flipped, signed volume 0.2169 m3"
+    },
+    {
+      "check": "crate_0_6m: surfaces use the recipe's materials",
+      "pass": true,
+      "detail": "oak, recipe oak"
+    },
+    {
+      "check": "crate_0_6m: size is the recipe's (Godot axes)",
+      "pass": true,
+      "detail": "[0.6, 0.6, 0.6] m, recipe [0.6, 0.6, 0.6]"
+    },
+    {
+      "check": "crate_0_6m: UV1 is physical (1 unit = 1 m)",
+      "pass": true,
+      "detail": "UV area / surface area 0.987"
+    },
+    {
+      "check": "crate_0_6m: UV2 inside the unit square",
+      "pass": true,
+      "detail": "range 0.0116..0.9884"
+    },
+    {
+      "check": "crate_0_6m: UV2 does not overlap (mask texels are unique)",
+      "pass": true,
+      "detail": "0 of 100576 covered texels shared, at 512 px"
+    },
+    {
+      "check": "pipe_2m: vertices are finite",
+      "pass": true,
+      "detail": "320 vertices"
+    },
+    {
+      "check": "pipe_2m: no degenerate faces",
+      "pass": true,
+      "detail": "smallest face 1.20e-04 m2, 628 triangles"
+    },
+    {
+      "check": "pipe_2m: normals face outward",
+      "pass": true,
+      "detail": "0 flipped, signed volume 0.0368 m3"
+    },
+    {
+      "check": "pipe_2m: surfaces use the recipe's materials",
+      "pass": true,
+      "detail": "brushed_steel, recipe brushed_steel"
+    },
+    {
+      "check": "pipe_2m: size is the recipe's (Godot axes)",
+      "pass": true,
+      "detail": "[2.0, 0.22, 0.22] m, recipe [2.0, 0.22, 0.22]"
+    },
+    {
+      "check": "pipe_2m: UV1 is physical (1 unit = 1 m)",
+      "pass": true,
+      "detail": "UV area / surface area 0.997"
+    },
+    {
+      "check": "pipe_2m: UV2 inside the unit square",
+      "pass": true,
+      "detail": "range 0.0035..0.9965"
+    },
+    {
+      "check": "pipe_2m: UV2 does not overlap (mask texels are unique)",
+      "pass": true,
+      "detail": "0 of 70124 covered texels shared, at 512 px"
+    },
+    {
+      "check": "seam: wall_2m right edge matches its left edge (walls chain)",
+      "pass": true,
+      "detail": "4 edge vertices"
+    },
+    {
+      "check": "seam: doorway_2m edges match wall_2m's (a doorway replaces a wall)",
+      "pass": true,
+      "detail": "left 4, right 4 edge vertices"
+    },
+    {
+      "check": "seam: floor_2m matches itself along X and Z (floors tile)",
+      "pass": true,
+      "detail": "4 / 4 edge vertices"
+    },
+    {
+      "check": "wall_2m: wear mask has all three terms",
+      "pass": true,
+      "detail": "mean R 0.019 G 0.474 B 0.063, max [0.51, 1.0, 1.0]"
+    },
+    {
+      "check": "doorway_2m: wear mask has all three terms",
+      "pass": true,
+      "detail": "mean R 0.018 G 0.484 B 0.049, max [0.69, 1.0, 1.0]"
+    },
+    {
+      "check": "floor_2m: wear mask has all three terms",
+      "pass": true,
+      "detail": "mean R 0.022 G 0.304 B 0.487, max [0.92, 1.0, 1.0]"
+    },
+    {
+      "check": "crate_0_6m: wear mask has all three terms",
+      "pass": true,
+      "detail": "mean R 0.056 G 0.394 B 0.272, max [0.81, 1.0, 1.0]"
+    },
+    {
+      "check": "pipe_2m: wear mask has all three terms",
+      "pass": true,
+      "detail": "mean R 0.005 G 0.162 B 0.180, max [0.68, 1.0, 0.94]"
+    },
+    {
+      "check": "wall_2m: exported glTF uses the recipe's materials",
+      "pass": true,
+      "detail": "limestone, recipe limestone"
+    },
+    {
+      "check": "wall_2m: collision proxy covers the piece (within 1 cm)",
+      "pass": true,
+      "detail": "1 box(es), [0.0, 0.0, -0.125]..[2.0, 3.0, 0.125]"
+    },
+    {
+      "check": "doorway_2m: exported glTF uses the recipe's materials",
+      "pass": true,
+      "detail": "limestone, oak, recipe limestone, oak"
+    },
+    {
+      "check": "doorway_2m: collision proxy covers the piece (within 1 cm)",
+      "pass": true,
+      "detail": "3 box(es), [0.0, 0.0, -0.125]..[2.0, 3.0, 0.125]"
+    },
+    {
+      "check": "floor_2m: exported glTF uses the recipe's materials",
+      "pass": true,
+      "detail": "limestone, recipe limestone"
+    },
+    {
+      "check": "floor_2m: collision proxy covers the piece (within 1 cm)",
+      "pass": true,
+      "detail": "1 box(es), [0.0, -0.1, -0.0]..[2.0, 0.0, 2.0]"
+    },
+    {
+      "check": "crate_0_6m: exported glTF uses the recipe's materials",
+      "pass": true,
+      "detail": "oak, recipe oak"
+    },
+    {
+      "check": "crate_0_6m: collision proxy covers the piece (within 1 cm)",
+      "pass": true,
+      "detail": "1 box(es), [-0.3, 0.0, -0.3]..[0.3, 0.6, 0.3]"
+    },
+    {
+      "check": "pipe_2m: exported glTF uses the recipe's materials",
+      "pass": true,
+      "detail": "brushed_steel, recipe brushed_steel"
+    },
+    {
+      "check": "pipe_2m: collision proxy covers the piece (within 1 cm)",
+      "pass": true,
+      "detail": "1 box(es), [0.0, -0.11, -0.11]..[2.0, 0.11, 0.11]"
+    }
+  ],
+  "failed": []
+}

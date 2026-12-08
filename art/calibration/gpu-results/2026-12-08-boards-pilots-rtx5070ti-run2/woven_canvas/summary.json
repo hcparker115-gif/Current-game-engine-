@@ -1,0 +1,99 @@
+{
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "scene": "res://materials/woven_canvas/board.tscn",
+  "scene_sha256": "a571e088e33bda0b8ef6ea1b25a87ea3dc14edd638ddefb7071b12de672874db",
+  "builder_sha256": "6a552d6bfced82a2b7e85c4309c132997b34398386b17885c1b97def0467391c",
+  "captures": [
+    "neutral_daylight__Board",
+    "neutral_daylight__Spheres",
+    "neutral_daylight__Grazing",
+    "neutral_daylight__MacroClean",
+    "neutral_daylight__MacroWeathered",
+    "grazing__Board",
+    "grazing__Spheres",
+    "grazing__Grazing",
+    "grazing__MacroClean",
+    "grazing__MacroWeathered",
+    "studio__Board",
+    "studio__Spheres",
+    "studio__Grazing",
+    "studio__MacroClean",
+    "studio__MacroWeathered",
+    "outdoor__Board",
+    "outdoor__Spheres",
+    "outdoor__Grazing",
+    "outdoor__MacroClean",
+    "outdoor__MacroWeathered"
+  ],
+  "readings": {
+    "neutral_daylight/Spheres": {
+      "Clean": {
+        "highlight_px": 4185,
+        "peak_luma": 0.794,
+        "aspect_v_over_h": 0.84
+      },
+      "Weathered": {
+        "highlight_px": 5276,
+        "peak_luma": 0.795,
+        "aspect_v_over_h": 0.74
+      }
+    },
+    "grazing/Spheres": {
+      "Clean": {
+        "highlight_px": 6533,
+        "peak_luma": 0.79,
+        "aspect_v_over_h": 1.2
+      },
+      "Weathered": {
+        "highlight_px": 8371,
+        "peak_luma": 0.788,
+        "aspect_v_over_h": 0.97
+      }
+    },
+    "studio/Spheres": {
+      "Clean": {
+        "highlight_px": 5558,
+        "peak_luma": 0.729,
+        "aspect_v_over_h": 0.84
+      },
+      "Weathered": {
+        "highlight_px": 4862,
+        "peak_luma": 0.73,
+        "aspect_v_over_h": 0.91
+      }
+    },
+    "outdoor/Spheres": {
+      "Clean": {
+        "highlight_px": 4791,
+        "peak_luma": 0.758,
+        "aspect_v_over_h": 1.01
+      },
+      "Weathered": {
+        "highlight_px": 2854,
+        "peak_luma": 0.76,
+        "aspect_v_over_h": 1.31
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "studio: isotropic highlight is round (v/h 0.84 within 0.67..1.5)",
+      "pass": true
+    }
+  ]
+}

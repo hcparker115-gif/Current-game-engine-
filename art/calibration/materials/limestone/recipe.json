@@ -1,0 +1,82 @@
+{
+  "recipe_format": "current-material-recipe/0.2",
+  "id": "TC-MAT-000002",
+  "slug": "limestone",
+  "version": "0.1.0",
+  "status": "proposed",
+  "kind": "limestone",
+  "size_px": 2048,
+  "normal_convention": "OpenGL",
+  "metallic": 0.0,
+  "source_of_numbers": "concept-art/proposals/RESPONSE-001-art-direction.md section 2 (art director, proposed). sRGB endpoints are approximate art-directed texture values, not measured reflectance.",
+  "unknown": {
+    "measured_reflectance": null,
+    "ior": null,
+    "scattering": null,
+    "distributions": null
+  },
+  "maps": [
+    "base_color",
+    "normal",
+    "roughness",
+    "metallic",
+    "height"
+  ],
+  "derived": {
+    "orm": "R = cavity AO from the height map (material_kinds.cavity_ao), G = roughness, B = metallic"
+  },
+  "weathering_note": "Decision B: the weathered tile carries intrinsic surface ageing only. Wear that follows a mesh's edges, contact or exposure is applied per mesh later (masks or decals), not baked into the tile.",
+  "tile_m": [
+    1.0,
+    1.0
+  ],
+  "base_color_srgb": [
+    [
+      155,
+      148,
+      132
+    ],
+    [
+      210,
+      202,
+      183
+    ]
+  ],
+  "height_pv_mm": 1.5,
+  "ao": {
+    "sigma_mm": 3.0,
+    "depth_mm": 0.4,
+    "max": 0.35
+  },
+  "pattern": {
+    "direction": "isotropic",
+    "fine_mm": [
+      0.5,
+      3.0
+    ],
+    "mineral_variation_mm": [
+      30,
+      150
+    ]
+  },
+  "checks": {
+    "tilt_p99_max_deg": 25
+  },
+  "identity": "matte warm neutral limestone; never polished marble, concrete, wet clay or exaggerated cracks",
+  "conditions": {
+    "clean": {
+      "roughness": [
+        0.65,
+        0.82
+      ]
+    },
+    "weathered": {
+      "roughness": [
+        0.75,
+        0.92
+      ],
+      "weathering": 1.0
+    }
+  },
+  "separate": "Structural cracks are separate (mesh or decal), not in the tile."
+}

@@ -1,0 +1,99 @@
+{
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "scene": "res://kit/board.tscn",
+  "scene_sha256": "4f9a0a4db6e8f7e2f29bdb33f7fb705683f02b8cdfdb06de190b716f50942b29",
+  "builder_sha256": "6a552d6bfced82a2b7e85c4309c132997b34398386b17885c1b97def0467391c",
+  "captures": [
+    "neutral_daylight__CleanHero",
+    "neutral_daylight__WeatheredHero",
+    "neutral_daylight__MacroWear",
+    "neutral_daylight__Front",
+    "neutral_daylight__Side",
+    "neutral_daylight__Back",
+    "neutral_daylight__Exploded",
+    "neutral_daylight__SilhouetteNear",
+    "neutral_daylight__SilhouetteMid",
+    "neutral_daylight__SilhouetteFar",
+    "neutral_daylight__Wireframe",
+    "grazing__CleanHero",
+    "grazing__WeatheredHero",
+    "grazing__MacroWear",
+    "grazing__Front",
+    "grazing__Side",
+    "grazing__Back",
+    "grazing__Exploded",
+    "grazing__SilhouetteNear",
+    "grazing__SilhouetteMid",
+    "grazing__SilhouetteFar",
+    "grazing__Wireframe",
+    "studio__CleanHero",
+    "studio__WeatheredHero",
+    "studio__MacroWear",
+    "studio__Front",
+    "studio__Side",
+    "studio__Back",
+    "studio__Exploded",
+    "studio__SilhouetteNear",
+    "studio__SilhouetteMid",
+    "studio__SilhouetteFar",
+    "studio__Wireframe",
+    "outdoor__CleanHero",
+    "outdoor__WeatheredHero",
+    "outdoor__MacroWear",
+    "outdoor__Front",
+    "outdoor__Side",
+    "outdoor__Back",
+    "outdoor__Exploded",
+    "outdoor__SilhouetteNear",
+    "outdoor__SilhouetteMid",
+    "outdoor__SilhouetteFar",
+    "outdoor__Wireframe"
+  ],
+  "readings": {
+    "neutral_daylight/CleanHero": {
+      "mean_luma": 0.6835
+    },
+    "neutral_daylight/WeatheredHero": {
+      "mean_luma": 0.675
+    },
+    "grazing/CleanHero": {
+      "mean_luma": 0.6708
+    },
+    "grazing/WeatheredHero": {
+      "mean_luma": 0.6617
+    },
+    "studio/CleanHero": {
+      "mean_luma": 0.348
+    },
+    "studio/WeatheredHero": {
+      "mean_luma": 0.3987
+    },
+    "outdoor/CleanHero": {
+      "mean_luma": 0.589
+    },
+    "outdoor/WeatheredHero": {
+      "mean_luma": 0.594
+    }
+  },
+  "checks": [
+    {
+      "check": "neutral_daylight: weathering shows, restrained (weathered 1.2% darker than clean, want 1..25%)",
+      "pass": true
+    }
+  ]
+}

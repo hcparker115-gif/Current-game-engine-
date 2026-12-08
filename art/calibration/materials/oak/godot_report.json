@@ -1,0 +1,456 @@
+{
+  "material": "oak",
+  "godot": "4.7.1-stable (official)",
+  "checks": [
+    {
+      "check": "oak: res://materials/oak/maps/clean/base_color.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/base_color.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/base_color.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/base_color.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/base_color.png loads",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/base_color.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/normal.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/normal.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/normal.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/normal.png is imported as a normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/normal.png loads",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/normal.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/roughness.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/roughness.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/roughness.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/metallic.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/metallic.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/metallic.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/height.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/height.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/height.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png limits roughness from its normal map (specular anti-aliasing)",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png loads",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/clean/orm.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/base_color.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/base_color.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/base_color.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/base_color.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/base_color.png loads",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/base_color.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/normal.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/normal.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/normal.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/normal.png is imported as a normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/normal.png loads",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/normal.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/roughness.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/roughness.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/roughness.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/metallic.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/metallic.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/metallic.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/height.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/height.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/height.png (master, not read at runtime) is kept, not imported",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png matches its manifest hash",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png has import settings",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png is imported VRAM-compressed with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png is imported as colour or data, not a normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png limits roughness from its normal map (specular anti-aliasing)",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png loads",
+      "pass": true
+    },
+    {
+      "check": "oak: res://materials/oak/maps/weathered/orm.png is compressed in memory, with mipmaps",
+      "pass": true
+    },
+    {
+      "check": "oak: board.tscn exists",
+      "pass": true
+    },
+    {
+      "check": "oak: board presets",
+      "pass": true
+    },
+    {
+      "check": "oak: board has 5 cameras",
+      "pass": true
+    },
+    {
+      "check": "oak: neutral_daylight has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "oak: grazing has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "oak: grazing sun is 8.0 degrees up",
+      "pass": true
+    },
+    {
+      "check": "oak: studio has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "oak: outdoor has fixed exposure",
+      "pass": true
+    },
+    {
+      "check": "oak: board has 2 columns (clean, weathered)",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel uses the clean base colour",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel uses the clean ORM",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel uses the clean normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel texture scale (2.0, 2.0) is physical ((2.0, 2.0))",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel AO off (no AO derived)",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Panel filters anisotropically",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere uses the clean base colour",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere uses the clean ORM",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere uses the clean normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere texture scale (1.570796, 0.785398) is physical ((1.570796, 0.785398))",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere AO off (no AO derived)",
+      "pass": true
+    },
+    {
+      "check": "oak: Clean/Sphere filters anisotropically",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel uses the weathered base colour",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel uses the weathered ORM",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel uses the weathered normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel texture scale (2.0, 2.0) is physical ((2.0, 2.0))",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel AO off (no AO derived)",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Panel filters anisotropically",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere has an ORM material",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere uses the weathered base colour",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere uses the weathered ORM",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere uses the weathered normal map",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere texture scale (1.570796, 0.785398) is physical ((1.570796, 0.785398))",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere anisotropy off",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere AO off (no AO derived)",
+      "pass": true
+    },
+    {
+      "check": "oak: Weathered/Sphere filters anisotropically",
+      "pass": true
+    }
+  ],
+  "textures": {
+    "res://materials/oak/maps/clean/base_color.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 1460444
+    },
+    "res://materials/oak/maps/clean/normal.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 21,
+      "mipmaps": true,
+      "resident_bytes": 5592432,
+      "png_bytes": 1068785
+    },
+    "res://materials/oak/maps/clean/orm.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 728894
+    },
+    "res://materials/oak/maps/weathered/base_color.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 1519494
+    },
+    "res://materials/oak/maps/weathered/normal.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 21,
+      "mipmaps": true,
+      "resident_bytes": 5592432,
+      "png_bytes": 973909
+    },
+    "res://materials/oak/maps/weathered/orm.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "format": 17,
+      "mipmaps": true,
+      "resident_bytes": 2796216,
+      "png_bytes": 658520
+    }
+  }
+}

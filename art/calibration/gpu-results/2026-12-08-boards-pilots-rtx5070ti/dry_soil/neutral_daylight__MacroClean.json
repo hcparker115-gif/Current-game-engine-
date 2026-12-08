@@ -1,0 +1,142 @@
+{
+  "preset": "neutral_daylight",
+  "camera": {
+    "name": "MacroClean",
+    "transform": {
+      "origin": [
+        -1.10000002384186,
+        0.319999992847443,
+        0.550000011920929
+      ],
+      "basis_x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "basis_y": [
+        0.0,
+        0.738028824329376,
+        -0.674769163131714
+      ],
+      "basis_z": [
+        0.0,
+        0.674769163131714,
+        0.738028824329376
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 25.0,
+    "ortho_size": 1.0,
+    "near": 0.0199999995529652,
+    "far": 4000.0
+  },
+  "lighting": {
+    "preset_node": "NeutralDaylight",
+    "lights": [
+      {
+        "name": "Sun",
+        "type": "DirectionalLight3D",
+        "transform": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis_x": [
+            0.819151997566223,
+            0.0,
+            0.5735764503479
+          ],
+          "basis_y": [
+            0.405579775571823,
+            0.707106828689575,
+            -0.579227924346924
+          ],
+          "basis_z": [
+            -0.405579805374146,
+            0.70710676908493,
+            0.579227983951569
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1.60000002384186,
+        "shadow": true,
+        "angular_distance_deg": 0.5
+      }
+    ],
+    "environment": {
+      "background": "sky",
+      "background_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sky_material": "ProceduralSkyMaterial",
+      "ambient_source": "sky",
+      "ambient_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ambient_energy": 1.0,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "b14d31908ac1bd8780a16253a2b9ae02dc2945367e72f31ed58a4a13ab08603d",
+  "preset_sha256": "d922ced486c48ac75bdd2e64b7a82ac84c09f7dfc0ef1da789a4057359aaef9c",
+  "image": "neutral_daylight__MacroClean.png",
+  "image_sha256": "382c0393a93c2ea681ee09169737889d8ccfa568d235e70ec0fa37e7b7326cee",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.086,
+      "p50": 0.086,
+      "p95": 0.107,
+      "p99": 0.119
+    },
+    "gpu": {
+      "mean": 1.884,
+      "p50": 1.878,
+      "p95": 1.951,
+      "p99": 2.008
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T12:59:32"
+}

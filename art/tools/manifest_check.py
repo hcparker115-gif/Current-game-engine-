@@ -31,6 +31,13 @@ import hashlib, json, os, struct, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SCHEMA = os.path.join(ROOT, "art", "schema", "asset-manifest.v0.3.schema.json")
 SRGB_ROLES = {"base_color", "emissive"}
+# tests every record of a category must list (state pass, pending, fail, or not_applicable with a reason)
+REQUIRED_TESTS = {
+    "material": ["bake-checks", "godot-import", "board-render-gpu", "owner-review"],
+    "technical": ["owner-review"],
+    "mesh": ["geometry-checks", "godot-import", "board-render-gpu", "owner-review"],
+    "shader": ["godot-compile", "board-render-gpu", "owner-review"],
+}
 
 
 def load_json(path):
@@ -96,6 +103,28 @@ def find_manifests(root):
     return sorted(out)
 
 
+def safe_path(root, uri):
+    """The file a repo-relative URI names, or None if it escapes the repository (absolute,
+    drive-qualified, or with a '..' segment)."""
+    if not isinstance(uri, str) or uri.startswith("/") or ":" in uri or "\\" in uri or ".." in uri.split("/"):
+        return None
+    path = os.path.normpath(os.path.join(root, *uri.split("/")))
+    return path if path.startswith(os.path.normpath(root) + os.sep) else None
+
+
+def profile_path(root, style):
+    """The style profile file for {id, version}: art/styles/<id>/<version>.json, or
+    art/styles/<id>.json (which must then declare that version)."""
+    sid = str(style.get("id", ""))
+    if not sid or "/" in sid or ".." in sid:
+        return None
+    for cand in (os.path.join(root, "art", "styles", sid, "%s.json" % style.get("version")),
+                 os.path.join(root, "art", "styles", sid + ".json")):
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
 def check(paths, root=ROOT, schema_path=SCHEMA):
     rep = Report()
     records = {}
@@ -126,6 +155,8 @@ def check(paths, root=ROOT, schema_path=SCHEMA):
         _check_maps(rep, where, m, root)
         _check_tests(rep, where, m)
         _check_deps(rep, where, m, records)
+        _check_style(rep, where, m, root)
+        _check_history(rep, where, m, root, paths)
         ap = m.get("approval")
         if m.get("status") == "approved" and isinstance(ap, dict) and ap.get("output_sha256") != output_digest(m):
             rep.fail(where, "approval.output_sha256 does not match the current output digest %s: the outputs "
@@ -148,7 +179,10 @@ def _check_files(rep, where, m, root):
     for what, uri, sha in _uri_targets(m):
         if uri is None:
             continue
-        path = os.path.join(root, *uri.split("/"))
+        path = safe_path(root, uri)
+        if path is None:
+            rep.fail(where, "%s: %s escapes the repository" % (what, uri))
+            continue
         if not os.path.isfile(path):
             rep.fail(where, "%s: %s does not exist" % (what, uri))
             continue
@@ -160,7 +194,12 @@ def _check_files(rep, where, m, root):
     reports = [("validation report", (m.get("validation") or {}).get("report_uri"))]
     reports += [("test %s report" % t.get("id"), t.get("report_uri")) for t in m.get("tests") or []]
     for what, uri in reports:
-        if uri and not os.path.isfile(os.path.join(root, *uri.split("/"))):
+        if not uri:
+            continue
+        path = safe_path(root, uri)
+        if path is None:
+            rep.fail(where, "%s: %s escapes the repository" % (what, uri))
+        elif not os.path.isfile(path):
             rep.fail(where, "%s: %s does not exist" % (what, uri))
 
 
@@ -180,8 +219,8 @@ def _check_maps(rep, where, m, root):
             rep.fail(where, "map %s is %s; the convention is %s" % (role, mp.get("color_space"), want))
         if role == "orm" and mp.get("derived") is not True:
             rep.fail(where, "the ORM map must be marked derived (R=AO, G=roughness, B=metallic): it is never a master")
-        path = os.path.join(root, *str(mp.get("uri")).split("/"))
-        info = png_info(path) if os.path.isfile(path) else None
+        path = safe_path(root, mp.get("uri"))
+        info = png_info(path) if path and os.path.isfile(path) else None
         if info:
             if "size_px" in mp and list(mp["size_px"]) != [info[0], info[1]]:
                 rep.fail(where, "map %s is %dx%d, the record says %s" % (role, info[0], info[1], mp["size_px"]))
@@ -204,7 +243,7 @@ def _check_maps(rep, where, m, root):
             have = {r for r, c in seen if c == cond}
             for role in ("base_color", "roughness", "normal"):
                 if role not in have and not (role == "roughness" and "orm" in have):
-                    rep.warn(where, "material%s has no %s map" % (" (%s)" % cond if cond else "", role))
+                    rep.fail(where, "material%s has no %s map" % (" (%s)" % cond if cond else "", role))
 
 
 def _check_tests(rep, where, m):
@@ -215,10 +254,74 @@ def _check_tests(rep, where, m):
             rep.fail(where, "test %s is listed twice" % t.get("id"))
         if t.get("state") == "not_applicable" and not t.get("reason"):
             rep.fail(where, "test %s is not_applicable without a reason" % t.get("id"))
+    for req in REQUIRED_TESTS.get(m.get("category"), []):
+        if req not in ids:
+            rep.fail(where, "required test %s is not listed (use not_applicable with a reason if it does not apply)" % req)
     if (m.get("validation") or {}).get("state") == "pass":
         open_ = [t.get("id") for t in tests if t.get("state") in ("pending", "fail")]
         if open_:
             rep.fail(where, "validation is pass but tests are pending or failed: %s" % ", ".join(open_))
+
+
+def _check_style(rep, where, m, root):
+    style = m.get("style") or {}
+    path = profile_path(root, style)
+    ap = m.get("approval") if isinstance(m.get("approval"), dict) else None
+    if path is None:
+        (rep.fail if m.get("status") == "approved" else rep.warn)(
+            where, "style profile %s %s has no file under art/styles/" % (style.get("id"), style.get("version")))
+        return
+    try:
+        declared = load_json(path).get("version")
+    except (OSError, ValueError):
+        declared = None
+    if declared != style.get("version"):
+        rep.fail(where, "style profile %s is version %s, the record says %s" % (os.path.relpath(path, root), declared, style.get("version")))
+    actual = sha256_file(path)
+    if style.get("sha256") is not None and style["sha256"] != actual:
+        rep.fail(where, "style profile %s changed: pinned %s, now %s (profiles are versioned, never edited)"
+                 % (os.path.relpath(path, root), style["sha256"][:12], actual[:12]))
+    if ap and ap.get("profile_sha256") != style.get("sha256"):
+        rep.fail(where, "approval.profile_sha256 does not match style.sha256")
+
+
+def _check_history(rep, where, m, root, paths):
+    """Approved versions are immutable. approve.py keeps a snapshot of each approved record in
+    history/<version>.json beside it: the snapshot's files must still exist and match (outputs of
+    an approved version are never overwritten), the record may not go back to an older version,
+    and while it is at an approved version it must stay approved with the same outputs."""
+    rec_path = next((p for p in paths if os.path.relpath(p, root) == where), None)
+    hdir = os.path.join(os.path.dirname(rec_path), "history") if rec_path else None
+    if not hdir or not os.path.isdir(hdir):
+        if m.get("status") == "approved":
+            rep.fail(where, "approved, but there is no history/%s.json snapshot (approve with art/tools/approve.py)" % m.get("version"))
+        return
+    def vkey(v):
+        return tuple(int(x) for x in str(v).split(".")) if str(v).replace(".", "").isdigit() else (0,)
+    seen_current = False
+    for f in sorted(os.listdir(hdir)):
+        if not f.endswith(".json"):
+            continue
+        snap = load_json(os.path.join(hdir, f))
+        tag = "history/%s" % f
+        if f != "%s.json" % snap.get("version") or snap.get("id") != m.get("id"):
+            rep.fail(where, "%s does not hold %s %s" % (tag, m.get("id"), f[:-5]))
+            continue
+        ap = snap.get("approval") or {}
+        if snap.get("status") != "approved" or ap.get("output_sha256") != output_digest(snap):
+            rep.fail(where, "%s is not an intact approved record" % tag)
+        for what, uri, sha in _uri_targets(snap):
+            path = safe_path(root, uri) if uri else None
+            if uri and (path is None or not os.path.isfile(path) or (sha and sha256_file(path) != sha)):
+                rep.fail(where, "%s: %s %s was changed or removed; approved outputs are immutable" % (tag, what, uri))
+        if vkey(m.get("version")) < vkey(snap.get("version")):
+            rep.fail(where, "version %s is older than approved %s" % (m.get("version"), snap.get("version")))
+        if snap.get("version") == m.get("version"):
+            seen_current = True
+            if m.get("status") != "approved" or output_digest(m) != ap.get("output_sha256"):
+                rep.fail(where, "version %s was approved; change the version instead of the approved record" % m.get("version"))
+    if m.get("status") == "approved" and not seen_current:
+        rep.fail(where, "approved, but there is no history/%s.json snapshot" % m.get("version"))
 
 
 def _check_deps(rep, where, m, records):

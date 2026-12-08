@@ -161,8 +161,21 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "name",
-              "version"
+              "name"
+            ],
+            "description": "A tool that produced the outputs: a version (programs), or a repository path and SHA-256 (scripts), or both.",
+            "anyOf": [
+              {
+                "required": [
+                  "version"
+                ]
+              },
+              {
+                "required": [
+                  "uri",
+                  "sha256"
+                ]
+              }
             ],
             "properties": {
               "name": {
@@ -172,6 +185,14 @@
               "version": {
                 "type": "string",
                 "minLength": 1
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
             }
           }
@@ -320,7 +341,8 @@
                   "emissive",
                   "opacity",
                   "subsurface",
-                  "orm"
+                  "orm",
+                  "weathering_mask"
                 ]
               },
               "condition": {

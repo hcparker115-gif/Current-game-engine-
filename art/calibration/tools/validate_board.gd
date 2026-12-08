@@ -8,8 +8,11 @@
 # physical texture scale (1 m of tile on 1 m of panel and of sphere); anisotropy is on, with the
 # sign that stretches highlights across the grain, except in the A/B column; the board has its
 # presets and cameras. It records each runtime texture's resident size (format and bytes with
-# mipmaps, not the PNG's size), writes materials/<slug>/godot_report.json and sets the
-# manifest's "godot-import" test to pass or fail. Prints "BOARD VALIDATE OK N checks".
+# mipmaps, not the PNG's size) and writes materials/<slug>/godot_report.json; then
+# art/tools/record_board_tests.py copies the result into the manifest's "godot-import" test
+# (Godot's JSON would turn the record's integers into floats, so Godot never writes a manifest).
+# An approved material is checked but none of its files are written. Prints
+# "BOARD VALIDATE OK N checks".
 extends SceneTree
 
 const Builder := preload("res://tools/build_board.gd")
@@ -36,10 +39,15 @@ func _initialize() -> void:
 		report = {"material": slug, "godot": Engine.get_version_info().string, "checks": [], "textures": {}}
 		_validate(slug)
 		var dir := "res://materials/%s/" % slug
-		var f := FileAccess.open(dir + "godot_report.json", FileAccess.WRITE)
-		f.store_string(JSON.stringify(report, "  ", false) + "\n")
-		f.close()
-		_set_test(dir, failures == 0)
+		var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "manifest.json"))
+		if m.get("status") == "approved":
+			# an approved material's files are never rewritten: it is checked, and a failure fails
+			# the run, but its report and record stay as they were approved
+			print("  %s is approved: checked (%d checks, %d failed), files left unchanged" % [slug, checks, failures])
+		else:
+			var f := FileAccess.open(dir + "godot_report.json", FileAccess.WRITE)
+			f.store_string(JSON.stringify(report, "  ", false) + "\n")
+			f.close()
 		total_fail += failures
 		total += checks
 	if total_fail:
@@ -73,6 +81,11 @@ func _validate(slug: String) -> void:
 				"%s: %s is imported VRAM-compressed with mipmaps" % [slug, path])
 			_ok((int(cfg.get_value("params", "compress/normal_map", -1)) == 1) == (mp.role == "normal"),
 				"%s: %s is imported %s" % [slug, path, "as a normal map" if mp.role == "normal" else "as colour or data, not a normal map"])
+			if mp.role == "orm":
+				var want_src: String = by_normal_src(m, mp) if not Builder.is_anisotropic(m) else ""
+				_ok(int(cfg.get_value("params", "roughness/mode", 0)) == (2 if want_src != "" else 0)
+					and String(cfg.get_value("params", "roughness/src_normal", "")) == want_src,
+					"%s: %s %s" % [slug, path, "limits roughness from its normal map (specular anti-aliasing)" if want_src != "" else "has no roughness limiter (as approved)"])
 			var tex: Texture2D = load(path)
 			_ok(tex != null, "%s: %s loads" % [slug, path])
 			if tex:
@@ -100,11 +113,15 @@ func _validate(slug: String) -> void:
 			var sun: DirectionalLight3D = node.get_node("Sun")
 			_ok(absf(rad_to_deg(asin(sun.transform.basis.z.y)) - board.GRAZING_ELEVATION_DEG) < 0.01,
 				"%s: grazing sun is %.1f degrees up" % [slug, board.GRAZING_ELEVATION_DEG])
-	var want := {"Clean": ["clean", true], "CleanNoAniso": ["clean", false], "Weathered": ["weathered", true]}
-	for col_name: String in want:
+	var cols: Array = Builder.columns_for(m)
+	_ok(board.get_node("Columns").get_child_count() == cols.size(), "%s: board has %d columns (%s)" % [slug, cols.size(),
+		"clean, clean without anisotropy, weathered" if Builder.is_anisotropic(m) else "clean, weathered"])
+	var ao: bool = Builder.has_ao(m)
+	for spec: Array in cols:
+		var col_name: String = spec[0]
 		var col := board.get_node("Columns/" + col_name)
-		var cond: String = want[col_name][0]
-		var aniso: bool = want[col_name][1]
+		var cond: String = spec[1]
+		var aniso: bool = spec[2]
 		var panel: MeshInstance3D = col.get_node("Panel")
 		var sphere: MeshInstance3D = col.get_node("Sphere")
 		var psize: Vector2 = (panel.mesh as PlaneMesh).size
@@ -123,17 +140,13 @@ func _validate(slug: String) -> void:
 			_ok(uv.distance_to(expect[mi]) < 1e-4, where + " texture scale %s is physical (%s)" % [uv, expect[mi]])
 			_ok(mat.anisotropy_enabled == aniso and (not aniso or mat.anisotropy < 0.0),
 				where + (" anisotropy on, negative (across the grain)" if aniso else " anisotropy off"))
+			_ok(mat.ao_enabled == ao, where + (" AO on (cavity AO in ORM red)" if ao else " AO off (no AO derived)"))
 			_ok(mat.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC, where + " filters anisotropically")
 	board.queue_free()
 
 
-func _set_test(dir: String, passed: bool) -> void:
-	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "manifest.json"))
-	for t: Dictionary in m.tests:
-		if t.id == "godot-import":
-			t.state = "pass" if passed else "fail"
-			t.report_uri = "art/calibration/" + (dir + "godot_report.json").trim_prefix("res://")
-			t.reason = "tools/validate_board.gd: %d checks" % checks
-	var f := FileAccess.open(dir + "manifest.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify(m, "  ", false) + "\n")
-	f.close()
+func by_normal_src(m: Dictionary, orm: Dictionary) -> String:
+	for mp: Dictionary in m.physical.maps:
+		if mp.role == "normal" and mp.get("condition", "") == orm.get("condition", ""):
+			return _res(mp.uri)
+	return ""

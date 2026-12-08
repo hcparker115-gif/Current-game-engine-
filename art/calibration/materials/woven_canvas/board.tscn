@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://board.gd" id="1_5eu1x"]
+[ext_resource type="Texture2D" path="res://materials/woven_canvas/maps/clean/base_color.png" id="2_221cf"]
+[ext_resource type="Texture2D" path="res://materials/woven_canvas/maps/clean/normal.png" id="3_nyrol"]
+[ext_resource type="Texture2D" path="res://materials/woven_canvas/maps/clean/orm.png" id="4_unhsb"]
+[ext_resource type="Texture2D" path="res://materials/woven_canvas/maps/weathered/base_color.png" id="5_n62sb"]
+[ext_resource type="Texture2D" path="res://materials/woven_canvas/maps/weathered/normal.png" id="6_qefdx"]
+[ext_resource type="Texture2D" path="res://materials/woven_canvas/maps/weathered/orm.png" id="7_w1rq5"]
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+size = Vector2(14, 10)
+
+[sub_resource type="ORMMaterial3D" id="clean_panel"]
+albedo_texture = ExtResource("2_221cf")
+orm_texture = ExtResource("4_unhsb")
+normal_enabled = true
+normal_texture = ExtResource("3_nyrol")
+ao_enabled = true
+uv1_scale = Vector3(8, 8, 1)
+texture_filter = 5
+
+[sub_resource type="PlaneMesh" id="panel_mesh"]
+
+[sub_resource type="ORMMaterial3D" id="clean_sphere"]
+albedo_texture = ExtResource("2_221cf")
+orm_texture = ExtResource("4_unhsb")
+normal_enabled = true
+normal_texture = ExtResource("3_nyrol")
+ao_enabled = true
+uv1_scale = Vector3(6.2831855, 3.1415927, 1)
+texture_filter = 5
+
+[sub_resource type="SphereMesh" id="sphere_mesh"]
+radius = 0.25
+height = 0.5
+radial_segments = 96
+rings = 48
+
+[sub_resource type="ORMMaterial3D" id="weathered_panel"]
+albedo_texture = ExtResource("5_n62sb")
+orm_texture = ExtResource("7_w1rq5")
+normal_enabled = true
+normal_texture = ExtResource("6_qefdx")
+ao_enabled = true
+uv1_scale = Vector3(8, 8, 1)
+texture_filter = 5
+
+[sub_resource type="ORMMaterial3D" id="weathered_sphere"]
+albedo_texture = ExtResource("5_n62sb")
+orm_texture = ExtResource("7_w1rq5")
+normal_enabled = true
+normal_texture = ExtResource("6_qefdx")
+ao_enabled = true
+uv1_scale = Vector3(6.2831855, 3.1415927, 1)
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="gray_18"]
+albedo_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+
+[sub_resource type="SphereMesh" id="ref_ball"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="chrome"]
+metallic = 1.0
+roughness = 0.0
+
+[node name="MaterialBoard" type="Node3D" unique_id=162244679]
+script = ExtResource("1_5eu1x")
+
+[node name="Lighting" type="Node3D" parent="." unique_id=1712712654]
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=258588394]
+material_override = SubResource("floor")
+mesh = SubResource("floor_mesh")
+
+[node name="Columns" type="Node3D" parent="." unique_id=605374294]
+
+[node name="Clean" type="Node3D" parent="Columns" unique_id=1092498541]
+
+[node name="Panel" type="MeshInstance3D" parent="Columns/Clean" unique_id=74868991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.002, 0.2)
+material_override = SubResource("clean_panel")
+mesh = SubResource("panel_mesh")
+
+[node name="Sphere" type="MeshInstance3D" parent="Columns/Clean" unique_id=787198789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.25, -1.3)
+material_override = SubResource("clean_sphere")
+mesh = SubResource("sphere_mesh")
+
+[node name="Label" type="Label3D" parent="Columns/Clean" unique_id=2006839539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.65, -1.3)
+pixel_size = 0.0025
+modulate = Color(0.85, 0.85, 0.85, 1)
+text = "clean"
+font_size = 48
+
+[node name="Weathered" type="Node3D" parent="Columns" unique_id=1548952876]
+
+[node name="Panel" type="MeshInstance3D" parent="Columns/Weathered" unique_id=1545243801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.002, 0.2)
+material_override = SubResource("weathered_panel")
+mesh = SubResource("panel_mesh")
+
+[node name="Sphere" type="MeshInstance3D" parent="Columns/Weathered" unique_id=61717717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.25, -1.3)
+material_override = SubResource("weathered_sphere")
+mesh = SubResource("sphere_mesh")
+
+[node name="Label" type="Label3D" parent="Columns/Weathered" unique_id=149920961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.65, -1.3)
+pixel_size = 0.0025
+modulate = Color(0.85, 0.85, 0.85, 1)
+text = "weathered"
+font_size = 48
+
+[node name="References" type="Node3D" parent="." unique_id=1214967536]
+
+[node name="Gray18" type="MeshInstance3D" parent="References" unique_id=805129033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.15, -1.3)
+material_override = SubResource("gray_18")
+mesh = SubResource("ref_ball")
+
+[node name="Chrome" type="MeshInstance3D" parent="References" unique_id=650682073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.15, -0.85)
+material_override = SubResource("chrome")
+mesh = SubResource("ref_ball")
+
+[node name="Cameras" type="Node3D" parent="." unique_id=1175874924]
+
+[node name="Board" type="Camera3D" parent="Cameras" unique_id=69894436]
+transform = Transform3D(1, 0, 0, 0, 0.9119215, 0.4103647, 0, -0.4103647, 0.9119215, 0, 2.7, 5.6)
+fov = 45.0
+near = 0.02
+
+[node name="Spheres" type="Camera3D" parent="Cameras" unique_id=1692592271]
+transform = Transform3D(1, 0, 0, 0, 0.99796903, 0.063700154, 0, -0.063700154, 0.99796903, 0, 0.6, 3.4)
+fov = 45.0
+near = 0.02
+
+[node name="Grazing" type="Camera3D" parent="Cameras" unique_id=548172377]
+transform = Transform3D(0.8035572, 0.05293381, -0.59286916, 0, 0.99603784, 0.088930376, 0.59522754, -0.07146064, 0.8003734, -1.5, 0.3, 2.4)
+fov = 40.0
+near = 0.02
+
+[node name="MacroClean" type="Camera3D" parent="Cameras" unique_id=190893104]
+transform = Transform3D(1, 0, 0, 0, 0.7380288, 0.67476916, 0, -0.67476916, 0.7380288, -1.1, 0.32, 0.55)
+fov = 25.0
+near = 0.02
+
+[node name="MacroWeathered" type="Camera3D" parent="Cameras" unique_id=1575174345]
+transform = Transform3D(1, 0, 0, 0, 0.7380288, 0.67476916, 0, -0.67476916, 0.7380288, 1.1, 0.32, 0.55)
+fov = 25.0
+near = 0.02

@@ -1,0 +1,250 @@
+{
+  "recipe": "recipe.json",
+  "blender": "4.0.2",
+  "size_px": 2048,
+  "maps": {
+    "clean": {
+      "base_color": {
+        "sha256": "66f14073231927789c6b53310e339d85d7194c9c73bf19e3c157c7c67e0912a8",
+        "bit_depth": 8
+      },
+      "normal": {
+        "sha256": "b071e0e056138a1d4ac023252413a239802bb2a3b7a58f4d6f073964bc1ae734",
+        "bit_depth": 8
+      },
+      "roughness": {
+        "sha256": "d558eaf8e50ef30ec683ec5ac1f076c3875bff1adf95f3e0fff65ff3ec7ca977",
+        "bit_depth": 8
+      },
+      "metallic": {
+        "sha256": "bc1ccaedb8aad8de3e64ef7b2d4fa2099f917e9995488e376bc94899c40c6fa8",
+        "bit_depth": 8
+      },
+      "height": {
+        "sha256": "34deb3afdea930d1e352c7aa47926333f97d46cfb6b1342914fef08bb1509ba0",
+        "bit_depth": 16
+      },
+      "orm": {
+        "sha256": "62282a7d9b17f02b5bcd2781decf8f7a9976d28668a184d30114094b940b8601",
+        "bit_depth": 8
+      }
+    },
+    "weathered": {
+      "base_color": {
+        "sha256": "bf3ab66ae37d7d6765f13ca638fb2d4cccf1bdaf4eab3ccd98604298f177c862",
+        "bit_depth": 8
+      },
+      "normal": {
+        "sha256": "b071e0e056138a1d4ac023252413a239802bb2a3b7a58f4d6f073964bc1ae734",
+        "bit_depth": 8
+      },
+      "roughness": {
+        "sha256": "547f52e0ac4bfb30730527c31f3cb0f6ae9b0eef9152d26286f84dc0de9b9725",
+        "bit_depth": 8
+      },
+      "metallic": {
+        "sha256": "bc1ccaedb8aad8de3e64ef7b2d4fa2099f917e9995488e376bc94899c40c6fa8",
+        "bit_depth": 8
+      },
+      "height": {
+        "sha256": "34deb3afdea930d1e352c7aa47926333f97d46cfb6b1342914fef08bb1509ba0",
+        "bit_depth": 16
+      },
+      "orm": {
+        "sha256": "9d7e789f8de4b0ae05446e7b9eb2b5e7a8980030789c8fb0ef7d0edc164eb984",
+        "bit_depth": 8
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "no noise finer than 4 px (sub-texel detail is filtered, not drawn)",
+      "pass": true,
+      "detail": "highest field frequency 400 per tile, limit 512"
+    },
+    {
+      "check": "clean: roughness in recipe range",
+      "pass": true,
+      "detail": "p1 0.654 p50 0.702 p99 0.810, range [0.65, 0.82]"
+    },
+    {
+      "check": "clean: roughness uses its range",
+      "pass": true,
+      "detail": "p1..p99 spans 0.156 of 0.170"
+    },
+    {
+      "check": "clean: base colour inside the art-directed sRGB range",
+      "pass": true,
+      "detail": "sRGB min [155, 148, 132] max [210, 202, 183], range [155, 148, 132]..[210, 202, 183]"
+    },
+    {
+      "check": "clean: base colour uses its range (not flat)",
+      "pass": true,
+      "detail": "p1..p99 covers 0.89 of the range"
+    },
+    {
+      "check": "clean: normals are unit length",
+      "pass": true,
+      "detail": "length mean 1.0000"
+    },
+    {
+      "check": "clean: normals average straight up (no tilt baked in)",
+      "pass": true,
+      "detail": "mean [0.0, 0.0, 0.9969]"
+    },
+    {
+      "check": "clean: normal map carries relief after 8-bit encoding",
+      "pass": true,
+      "detail": "tilt p50 2.09 deg (one 8-bit step is about 0.45 deg)"
+    },
+    {
+      "check": "clean: relief within the recipe's limit",
+      "pass": true,
+      "detail": "tilt p99 18.3 deg, limit 25"
+    },
+    {
+      "check": "clean: height peak-to-valley is the recipe's",
+      "pass": true,
+      "detail": "1.5000 mm (recipe 1.5000 mm)"
+    },
+    {
+      "check": "clean: pattern is isotropic",
+      "pass": true,
+      "detail": "step ratio across/along 1.001"
+    },
+    {
+      "check": "clean: base_color tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 15.9 of interior steps"
+    },
+    {
+      "check": "clean: roughness tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 10.8 of interior steps"
+    },
+    {
+      "check": "clean: height tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 15.5 of interior steps"
+    },
+    {
+      "check": "clean: normal tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 24.7 of interior steps"
+    },
+    {
+      "check": "clean: ao tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 27.1 of interior steps"
+    },
+    {
+      "check": "clean: AO stays a subtle cavity term",
+      "pass": true,
+      "detail": "AO p1 0.791 mean 0.983"
+    },
+    {
+      "check": "weathered: roughness in recipe range",
+      "pass": true,
+      "detail": "p1 0.753 p50 0.792 p99 0.908, range [0.75, 0.92]"
+    },
+    {
+      "check": "weathered: roughness uses its range",
+      "pass": true,
+      "detail": "p1..p99 spans 0.155 of 0.170"
+    },
+    {
+      "check": "weathered: base colour inside the art-directed sRGB range",
+      "pass": true,
+      "detail": "sRGB min [155, 148, 132] max [210, 202, 183], range [155, 148, 132]..[210, 202, 183]"
+    },
+    {
+      "check": "weathered: base colour uses its range (not flat)",
+      "pass": true,
+      "detail": "p1..p99 covers 0.90 of the range"
+    },
+    {
+      "check": "weathered: normals are unit length",
+      "pass": true,
+      "detail": "length mean 1.0000"
+    },
+    {
+      "check": "weathered: normals average straight up (no tilt baked in)",
+      "pass": true,
+      "detail": "mean [0.0, 0.0, 0.9969]"
+    },
+    {
+      "check": "weathered: normal map carries relief after 8-bit encoding",
+      "pass": true,
+      "detail": "tilt p50 2.09 deg (one 8-bit step is about 0.45 deg)"
+    },
+    {
+      "check": "weathered: relief within the recipe's limit",
+      "pass": true,
+      "detail": "tilt p99 18.3 deg, limit 25"
+    },
+    {
+      "check": "weathered: height peak-to-valley is the recipe's",
+      "pass": true,
+      "detail": "1.5000 mm (recipe 1.5000 mm)"
+    },
+    {
+      "check": "weathered: pattern is isotropic",
+      "pass": true,
+      "detail": "step ratio across/along 1.001"
+    },
+    {
+      "check": "weathered: base_color tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 17.2 of interior steps"
+    },
+    {
+      "check": "weathered: roughness tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 14.0 of interior steps"
+    },
+    {
+      "check": "weathered: height tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 15.5 of interior steps"
+    },
+    {
+      "check": "weathered: normal tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 24.7 of interior steps"
+    },
+    {
+      "check": "weathered: ao tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 27.1 of interior steps"
+    },
+    {
+      "check": "weathered: AO stays a subtle cavity term",
+      "pass": true,
+      "detail": "AO p1 0.791 mean 0.983"
+    },
+    {
+      "check": "seam test flags a map that does not tile",
+      "pass": true,
+      "detail": "ramp wrap at percentile 100.0"
+    },
+    {
+      "check": "normal convention: OpenGL (+Y up in the image, +X right)",
+      "pass": true,
+      "detail": "dome: green top 0.62 bottom 0.38, red right 0.62"
+    }
+  ],
+  "derived": {},
+  "base_color_srgb_mean": {
+    "clean": [
+      190.5,
+      182.9,
+      165.0
+    ],
+    "weathered": [
+      194.5,
+      186.8,
+      168.8
+    ]
+  },
+  "failed": []
+}

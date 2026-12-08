@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.3",
+  "id": "TC-SHD-000001",
+  "version": "0.1.0",
+  "status": "approved",
+  "category": "shader",
+  "tags": [
+    "pilot",
+    "ad-009",
+    "decision-b",
+    "weathering"
+  ],
+  "style": {
+    "id": "neutral-calibration",
+    "version": "0.2.0",
+    "sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0"
+  },
+  "source": {
+    "uri": "art/calibration/shaders/weathered_blend/weathered_blend.gdshader",
+    "sha256": "ec5dd2f0060541fd0c8d0e66a48bd29a2e26513744ac7fd048f3d66dd3d9ec6e",
+    "recipe_uri": "art/calibration/kit/recipe.json",
+    "recipe_sha256": "ce979a3331a000323d23fbeaa82a812f69767d75a8629d0585a8ecc3049924ed",
+    "license": "MIT",
+    "provenance": "Hand-written Godot spatial shader (decision B): mixes a material's clean and weathered map sets by a per-mesh wear mask on UV2, plus grime toward the dry soil material's means.",
+    "tools": [
+      {
+        "name": "Godot",
+        "version": "4.7.1"
+      }
+    ]
+  },
+  "dependencies": [],
+  "variants": [
+    {
+      "name": "Godot spatial shader (Forward+, Mobile)",
+      "tier": "high",
+      "platform": "any",
+      "uri": "art/calibration/shaders/weathered_blend/weathered_blend.gdshader",
+      "sha256": "ec5dd2f0060541fd0c8d0e66a48bd29a2e26513744ac7fd048f3d66dd3d9ec6e",
+      "bytes": 3263,
+      "resident_bytes": null
+    }
+  ],
+  "physical": null,
+  "tests": [
+    {
+      "id": "godot-compile",
+      "state": "pass",
+      "reason": "tools/validate_kit.gd: 3 checks on llvmpipe (LLVM 20.1.2, 256 bits)",
+      "report_uri": "art/calibration/kit/godot_report.json"
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pass",
+      "reason": "RTX 5070 Ti, Vulkan (regression run AD-010): 44 kit-board images, weathering check passes (weathered 1.2% darker than clean under neutral daylight); GPU median p50 1.5 ms, worst p99 6.6 ms; 0.67 levels mean from the software render (wireframe line rasterisation differs by up to 3.5)",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-regression-rtx5070ti/kit/summary.json"
+    },
+    {
+      "id": "owner-review",
+      "state": "pass",
+      "reason": "Owner approval in the implementation session, 2026-12-08: kit approved after the AD-010 regression run on the RTX 5070 Ti (identity, modular fit, silhouettes). Weathering strength is set per use and environment, not fixed in the asset."
+    }
+  ],
+  "validation": {
+    "state": "pass",
+    "report_uri": "art/calibration/shaders/weathered_blend/validation.json"
+  },
+  "approval": {
+    "owner": "Elf",
+    "reference": "Owner approval in the implementation session, 2026-12-08: AD-009 kit approved after the AD-010 regression run (RTX 5070 Ti); weathering strength set per use and environment; IDs per RESERVATION-002",
+    "date": "2026-12-08",
+    "output_sha256": "31031c5b11d0fc6b204b3a3cc1e82828e50ada923b9746f9cae1ffc3b16193ea",
+    "profile_sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0"
+  }
+}

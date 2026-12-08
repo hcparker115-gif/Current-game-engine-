@@ -1,0 +1,213 @@
+{
+  "preset": "studio",
+  "camera": {
+    "name": "Grazing",
+    "transform": {
+      "origin": [
+        -1.5,
+        0.300000011920929,
+        2.40000009536743
+      ],
+      "basis_x": [
+        0.803557217121124,
+        0.0,
+        0.595227539539337
+      ],
+      "basis_y": [
+        0.0529338084161282,
+        0.996037840843201,
+        -0.0714606419205666
+      ],
+      "basis_z": [
+        -0.592869162559509,
+        0.0889303684234619,
+        0.800373375415802
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 40.0,
+    "ortho_size": 1.0,
+    "near": 0.0199999995529652,
+    "far": 4000.0
+  },
+  "lighting": {
+    "preset_node": "Studio",
+    "lights": [
+      {
+        "name": "Key",
+        "type": "SpotLight3D",
+        "transform": {
+          "origin": [
+            -3.5,
+            3.5,
+            4.5
+          ],
+          "basis_x": [
+            0.789352238178253,
+            0.0,
+            0.613940596580505
+          ],
+          "basis_y": [
+            0.246564462780952,
+            0.915810942649841,
+            -0.317011475563049
+          ],
+          "basis_z": [
+            -0.562253534793854,
+            0.401609659194946,
+            0.722897410392761
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 9.0,
+        "shadow": true,
+        "range": 14.0,
+        "angle_deg": 40.0
+      },
+      {
+        "name": "Fill",
+        "type": "SpotLight3D",
+        "transform": {
+          "origin": [
+            4.5,
+            2.0,
+            4.5
+          ],
+          "basis_x": [
+            0.707106828689575,
+            0.0,
+            -0.707106828689575
+          ],
+          "basis_y": [
+            -0.109764270484447,
+            0.987878382205963,
+            -0.109764270484447
+          ],
+          "basis_z": [
+            0.69853550195694,
+            0.155230119824409,
+            0.69853550195694
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 2.25,
+        "shadow": false,
+        "range": 14.0,
+        "angle_deg": 40.0
+      },
+      {
+        "name": "Rim",
+        "type": "SpotLight3D",
+        "transform": {
+          "origin": [
+            1.5,
+            3.5,
+            -4.5
+          ],
+          "basis_x": [
+            -0.948683321475983,
+            0.0,
+            -0.316227793693542
+          ],
+          "basis_y": [
+            -0.147441953420639,
+            0.884651780128479,
+            0.442325860261917
+          ],
+          "basis_z": [
+            0.279751479625702,
+            0.466252386569977,
+            -0.839254319667816
+          ]
+        },
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 6.0,
+        "shadow": false,
+        "range": 14.0,
+        "angle_deg": 40.0
+      }
+    ],
+    "environment": {
+      "background": "color",
+      "background_color": [
+        0.0999,
+        0.0999,
+        0.0999
+      ],
+      "sky_material": null,
+      "ambient_source": "color",
+      "ambient_color": [
+        0.7354,
+        0.7354,
+        0.7354
+      ],
+      "ambient_energy": 0.150000005960464,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "02a3cf8a7b259b54590fc2f076ea9959ef75914f3bff79ca186c1b2764ae356b",
+  "preset_sha256": "f27958a117e3ea8170339a48a4f06077c3a375bd36149e72bdfa8db79564cf59",
+  "image": "studio__Grazing.png",
+  "image_sha256": "e80baf2f2866faa22670b75d538b9c33e8fc2461ff2faf2b9a034344c59897ec",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.091,
+      "p50": 0.093,
+      "p95": 0.113,
+      "p99": 0.12
+    },
+    "gpu": {
+      "mean": 0.987,
+      "p50": 0.964,
+      "p95": 1.247,
+      "p99": 1.297
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T13:07:56"
+}

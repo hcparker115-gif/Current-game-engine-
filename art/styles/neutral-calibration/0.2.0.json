@@ -1,0 +1,53 @@
+{
+  "id": "neutral-calibration",
+  "version": "0.2.0",
+  "status": "approved",
+  "supersedes": "0.1.0 (kept unchanged: records pinned to it, such as TC-MAT-000001 brushed steel, stay on it)",
+  "approval": {
+    "owner": "Elf",
+    "reference": "Proposal A, approved by the owner in the implementation session, 2026-12-08",
+    "date": "2026-12-08"
+  },
+  "purpose": "A technical reference for test, pilot and kit assets, not a game style. Values are physically plausible and judged under the AD-001 calibration conditions. Game styles (STYLE-INHERITANCE.md) inherit from it and say what they change.",
+  "judged_in": {
+    "environment": "TC-TEC-000001 (art/calibration)",
+    "presets": [
+      "neutral_daylight",
+      "studio",
+      "low_light",
+      "outdoor"
+    ],
+    "material_board_presets": [
+      "neutral_daylight",
+      "grazing",
+      "studio",
+      "outdoor"
+    ],
+    "tone_mapping": "AgX, exposure 1",
+    "exposure": "fixed: auto exposure off, multiplier 1, ISO 100",
+    "effects": "glow, SSAO, SSIL, SSR, SDFGI, fog, volumetric fog and colour adjustment off"
+  },
+  "conventions": {
+    "units": "metres, Y up, Godot forward -Z",
+    "colour_spaces": "base colour and emissive sRGB; normal, roughness, metallic, AO and height linear",
+    "normal_maps": "tangent space, OpenGL (+Y)",
+    "orm": "R = AO, G = roughness, B = metallic; derived, never a master",
+    "texture_scale": "physical: a map covers its recorded tile size on every surface",
+    "masters": "lossless PNG, height 16-bit, 2K for the pilot"
+  },
+  "rules": [
+    "No baked directional light or shadow in base colour.",
+    "Metals take their base colour from measured reflectance (F0). Dielectrics take theirs from measured albedo, or from a labelled art-directed range where measured data is not used (see colour_sources).",
+    "Roughness, not colour, carries most of a surface's identity; no universal gloss.",
+    "Wear follows contact and exposure, applied per mesh; a tile carries only surface ageing.",
+    "How much a mesh is weathered depends on how it is used and the environment it is placed in: wear and grime strength are set per use, not fixed in the asset."
+  ],
+  "colour_sources": {
+    "measured": "values from measured reflectance or albedo; the record cites the source",
+    "art_directed": "approximate texture values chosen by art direction (RESPONSE-001 pilots). The recipe labels them as art-directed and not measured reflectance, and they must stay inside physically plausible albedo."
+  },
+  "changes_from_0_1_0": [
+    "allows labelled art-directed colour ranges (Proposal A)",
+    "states that weathering strength is set per use and environment"
+  ]
+}

@@ -31,6 +31,10 @@ class ManifestCheck(unittest.TestCase):
         with open(os.path.join(self.root, d, "recipe.json"), "w") as f:
             f.write("{}")
         recipe_sha = hashlib.sha256(b"{}").hexdigest()
+        os.makedirs(os.path.join(self.root, "art", "styles"))
+        with open(os.path.join(self.root, "art", "styles", "neutral-calibration.json"), "w") as f:
+            json.dump({"id": "neutral-calibration", "version": "0.1.0"}, f)
+        self.profile_sha = mc.sha256_file(os.path.join(self.root, "art", "styles", "neutral-calibration.json"))
         maps = []
         for role, cs, depth in (("base_color", "srgb", 8), ("normal", "linear", 8), ("roughness", "linear", 8), ("height", "linear", 16)):
             sha = png(os.path.join(self.root, d, role + ".png"), 64, 64, depth)
@@ -44,14 +48,14 @@ class ManifestCheck(unittest.TestCase):
             "dependencies": [], "variants": [],
             "physical": {"dimensions_m": [0.5, 0.5], "texels_per_meter": 128, "height_amplitude_mm": 0.1,
                          "normal_convention": "OpenGL", "maps": maps},
-            "tests": [{"id": "review", "state": "pending"}],
+            "tests": [{"id": i, "state": "pending"} for i in mc.REQUIRED_TESTS["material"]],
             "validation": {"state": "pending", "report_uri": None}, "approval": None,
         }
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_check(self, *records):
+    def run_check(self, *records, history=None):
         paths = []
         for i, r in enumerate(records):
             p = os.path.join(self.root, "art", "rec%d" % i, "manifest.json")
@@ -59,6 +63,12 @@ class ManifestCheck(unittest.TestCase):
             with open(p, "w") as f:
                 json.dump(r, f)
             paths.append(p)
+            snaps = history if history is not None else ([r] if r.get("status") == "approved" else [])
+            if i == 0 and snaps:
+                os.makedirs(os.path.join(os.path.dirname(p), "history"), exist_ok=True)
+                for s in snaps:
+                    with open(os.path.join(os.path.dirname(p), "history", "%s.json" % s["version"]), "w") as f:
+                        json.dump(s, f)
         rep, _ = mc.check(paths, root=self.root)
         return [msg for level, _, msg in rep.items if level == "FAIL"]
 
@@ -98,9 +108,10 @@ class ManifestCheck(unittest.TestCase):
         self.assertFails(self.m, "appears twice")
 
     def test_role_per_condition(self):
-        weathered = copy.deepcopy(self.m["physical"]["maps"][0])
-        weathered["condition"] = "weathered"
-        self.m["physical"]["maps"].append(weathered)
+        for mp in copy.deepcopy(self.m["physical"]["maps"]):
+            mp["condition"] = "weathered"
+            self.m["physical"]["maps"].append(mp)
+        weathered = self.m["physical"]["maps"][-1]
         self.assertEqual(self.run_check(self.m), [])
         self.m["physical"]["maps"].append(copy.deepcopy(weathered))
         self.assertFails(self.m, "appears twice")
@@ -130,7 +141,7 @@ class ManifestCheck(unittest.TestCase):
         self.assertFails(self.m, "must be marked derived")
 
     def test_not_applicable_needs_reason(self):
-        self.m["tests"] = [{"id": "gpu", "state": "not_applicable"}]
+        self.m["tests"][2] = {"id": "board-render-gpu", "state": "not_applicable"}
         self.assertFails(self.m, "without a reason")
 
     def test_pass_with_pending_tests(self):
@@ -158,11 +169,11 @@ class ManifestCheck(unittest.TestCase):
 
     def _approve(self):
         self.m["status"] = "approved"
-        self.m["style"]["sha256"] = "a" * 64
-        self.m["tests"] = [{"id": "review", "state": "pass"}]
+        self.m["style"]["sha256"] = self.profile_sha
+        self.m["tests"] = [{"id": i, "state": "pass"} for i in mc.REQUIRED_TESTS["material"]]
         self.m["validation"] = {"state": "pass", "report_uri": "art/mat/recipe.json"}
         self.m["approval"] = {"owner": "Elf", "reference": "test", "date": "2026-12-08",
-                              "output_sha256": mc.output_digest(self.m), "profile_sha256": "a" * 64}
+                              "output_sha256": mc.output_digest(self.m), "profile_sha256": self.profile_sha}
 
     def test_approved_binds_output_digest(self):
         self._approve()
@@ -187,6 +198,48 @@ class ManifestCheck(unittest.TestCase):
         self.m["dependencies"] = [{"id": "TC-MAT-000002", "version": "0.1.0", "sha256": mc.output_digest(dep)}]
         self._approve()
         self.assertFails([self.m, dep], "which is proposed")
+
+
+    def test_path_escape(self):
+        self.m["physical"]["maps"][0]["uri"] = "art/../../etc/passwd"
+        self.assertFails(self.m, "escapes the repository")
+        self.m["physical"]["maps"][0]["uri"] = "/etc/passwd"
+        self.assertFails(self.m, "escapes the repository")
+
+    def test_required_tests(self):
+        self.m["tests"] = [t for t in self.m["tests"] if t["id"] != "owner-review"]
+        self.assertFails(self.m, "required test owner-review")
+
+    def test_required_map_roles_per_condition(self):
+        self.m["physical"]["maps"] = [mp for mp in self.m["physical"]["maps"] if mp["role"] != "normal"]
+        self.assertFails(self.m, "has no normal map")
+
+    def test_profile_pinned(self):
+        self.m["style"]["sha256"] = "b" * 64
+        self.assertFails(self.m, "style profile")
+        self.m["style"] = {"id": "neutral-calibration", "version": "0.2.0", "sha256": None}
+        self.assertFails(self.m, "is version 0.1.0")
+
+    def test_approved_needs_snapshot(self):
+        self._approve()
+        fails = self.run_check(self.m, history=[])
+        self.assertTrue(any("history/0.1.0.json" in f for f in fails), fails)
+
+    def test_history_is_immutable(self):
+        self._approve()
+        approved = copy.deepcopy(self.m)
+        # a new version may move on...
+        nxt = copy.deepcopy(self.m)
+        nxt.update(version="0.2.0", status="proposed", approval=None, validation={"state": "pending", "report_uri": None})
+        self.assertEqual(self.run_check(nxt, history=[approved]), [])
+        # ...but may not go back, and the approved version's files may not change
+        old = copy.deepcopy(nxt)
+        old["version"] = "0.0.9"
+        self.assertTrue(any("older than approved" in f for f in self.run_check(old, history=[approved])))
+        png(os.path.join(self.root, "art/mat/base_color.png"), 32, 64)
+        self.assertTrue(any("approved outputs are immutable" in f for f in self.run_check(nxt, history=[approved])))
+        # and an approved version cannot be edited in place
+        self.assertTrue(any("change the version" in f for f in self.run_check(nxt | {"version": "0.1.0"}, history=[approved])))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,188 @@
+{
+  "preset": "low_light",
+  "camera": {
+    "name": "References",
+    "transform": {
+      "origin": [
+        0.400000005960464,
+        1.20000004768372,
+        2.20000004768372
+      ],
+      "basis_x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "basis_y": [
+        0.0,
+        0.995893239974976,
+        -0.0905357748270035
+      ],
+      "basis_z": [
+        0.0,
+        0.0905357748270035,
+        0.995893239974976
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 35.0,
+    "ortho_size": 1.0,
+    "near": 0.0500000007450581,
+    "far": 200.0
+  },
+  "lighting": {
+    "preset_node": "LowLight",
+    "lights": [
+      {
+        "name": "Moon",
+        "type": "DirectionalLight3D",
+        "transform": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis_x": [
+            0.766044437885284,
+            0.0,
+            -0.64278769493103
+          ],
+          "basis_y": [
+            -0.368687868118286,
+            0.819152057170868,
+            -0.439385056495667
+          ],
+          "basis_z": [
+            0.526540815830231,
+            0.5735764503479,
+            0.627506852149963
+          ]
+        },
+        "color": [
+          0.75,
+          0.82,
+          1.0
+        ],
+        "energy": 0.0799999982118607,
+        "shadow": true,
+        "angular_distance_deg": 0.5
+      },
+      {
+        "name": "Practical",
+        "type": "OmniLight3D",
+        "transform": {
+          "origin": [
+            -1.0,
+            1.79999995231628,
+            0.800000011920929
+          ],
+          "basis_x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "basis_y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "basis_z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "color": [
+          1.0,
+          0.72,
+          0.45
+        ],
+        "energy": 1.20000004768372,
+        "shadow": true,
+        "range": 6.0,
+        "attenuation": 2.0
+      }
+    ],
+    "environment": {
+      "background": "sky",
+      "background_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sky_material": "ProceduralSkyMaterial",
+      "ambient_source": "sky",
+      "ambient_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ambient_energy": 1.0,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "5cebfb0e0d252d5b44bcdb9f149f38c6ad42ee68eb48d12a8768d11622ed0e0c",
+  "preset_sha256": "2c1c8387338494a6daf1e79b18a599c90512661548d2f782aaf81273ed7d9626",
+  "image": "low_light__References.png",
+  "image_sha256": "dd47b04899bbab7eabafe3fee0af8bdd5a1b26d58f4e208fa281f68ec2278f0a",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.146,
+      "p50": 0.147,
+      "p95": 0.163,
+      "p99": 0.184
+    },
+    "gpu": {
+      "mean": 2.098,
+      "p50": 2.093,
+      "p95": 2.179,
+      "p99": 2.193
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T22:38:05",
+  "gray_card": {
+    "px": [
+      800,
+      762
+    ],
+    "srgb": [
+      36.7,
+      27.0,
+      25.0
+    ]
+  }
+}

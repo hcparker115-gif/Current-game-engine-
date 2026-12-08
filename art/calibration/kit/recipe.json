@@ -1,0 +1,146 @@
+{
+  "recipe_format": "current-kit-recipe/0.1",
+  "status": "proposed",
+  "note": "AD-009 pilot modular kit, built from this recipe by art/tools/forge_kit.py. All sizes in metres on a 0.5 m snap grid. IDs TC-GEO-000001..000005 are a PROPOSED reservation (see concept-art/proposals/RESERVATION-002-kit-ids.md); D8 reserved only TC-TEC-000001 and TC-MAT-000001..000005.",
+  "version": "0.1.0",
+  "units": "1 Blender unit = 1 m; Godot +Y up, camera forward -Z",
+  "asset_forward": "each piece's front faces Godot +Z (Blender -Y); glTF export converts Z-up to Y-up",
+  "snap_m": 0.5,
+  "uv": {
+    "uv1": "physical: 1 UV unit = 1 m of surface (materials scale by 1 / tile_m); each block, flagstone or plank gets its own seeded offset so neighbouring parts do not repeat the same patch of texture",
+    "uv2": "unique, non-overlapping unwrap for the baked weathering mask"
+  },
+  "weathering_mask": {
+    "size_px": 512,
+    "channels": {
+      "r": "edge wear: where the bevelled normal departs from the true normal, on exposed (unoccluded) edges",
+      "g": "cavity: ambient occlusion within 0.15 m",
+      "b": "ground grime: within 0.6 m of the piece's base"
+    },
+    "breakup": "a low-frequency noise in object space modulates all three, so wear is patchy rather than uniform",
+    "samples": 64,
+    "note": "Decision B: per-mesh weathering from baked masks; the tile materials carry only intrinsic ageing.",
+    "grime": {
+      "material": "dry_soil",
+      "material_id": "TC-MAT-000005",
+      "weights": {
+        "cavity": 0.5,
+        "ground": 0.8
+      },
+      "strength": 0.35,
+      "note": "dust in cavities and near the ground tints toward the dry soil material's mean clean albedo (averaged in linear light) and mean roughness; uniforms only, no texture reads"
+    },
+    "strength_policy": "Owner decision, 2026-12-08: how strongly a piece is weathered depends on how it is used and the environment it is placed in. The masks are fixed per mesh; wear_amount, grime_strength and the weights are set per use. The values here (wear 0 and 1, grime 0.35) are only the review board's demonstration."
+  },
+  "materials": {
+    "limestone": {
+      "id": "TC-MAT-000002",
+      "version": "0.1.0"
+    },
+    "oak": {
+      "id": "TC-MAT-000003",
+      "version": "0.1.0"
+    },
+    "brushed_steel": {
+      "id": "TC-MAT-000001",
+      "version": "0.1.0"
+    }
+  },
+  "pieces": {
+    "wall_2m": {
+      "id": "TC-GEO-000001",
+      "dimensions_m": [
+        2.0,
+        3.0,
+        0.25
+      ],
+      "pivot": "bottom-left corner on the wall's centre plane; the wall spans +X 0..2 m, +Y 0..3 m, Z -0.125..0.125 m; walls chain every 2 m",
+      "courses_m": 0.5,
+      "block_m": 1.0,
+      "joint_m": 0.012,
+      "bevel_m": 0.01,
+      "materials": [
+        "limestone"
+      ]
+    },
+    "doorway_2m": {
+      "id": "TC-GEO-000002",
+      "dimensions_m": [
+        2.0,
+        3.0,
+        0.27
+      ],
+      "pivot": "as wall_2m, so a doorway replaces any wall segment; the oak frame stands 1 cm proud of each face, so it is 0.27 m deep (its sides match the wall exactly)",
+      "opening_m": [
+        1.0,
+        2.1
+      ],
+      "frame_m": [
+        0.08,
+        0.27
+      ],
+      "courses_m": 0.5,
+      "block_m": 1.0,
+      "joint_m": 0.012,
+      "bevel_m": 0.01,
+      "thickness_m": 0.25,
+      "materials": [
+        "limestone",
+        "oak"
+      ]
+    },
+    "floor_2m": {
+      "id": "TC-GEO-000003",
+      "dimensions_m": [
+        2.0,
+        0.1,
+        2.0
+      ],
+      "pivot": "top surface corner; the floor spans +X 0..2 m, +Z 0..2 m, Y -0.1..0 m",
+      "flag_m": 1.0,
+      "joint_m": 0.006,
+      "bevel_m": 0.006,
+      "materials": [
+        "limestone"
+      ]
+    },
+    "crate_0_6m": {
+      "id": "TC-GEO-000004",
+      "dimensions_m": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "pivot": "bottom centre",
+      "plank_m": 0.15,
+      "plank_gap_m": 0.004,
+      "frame_m": [
+        0.05,
+        0.02
+      ],
+      "bevel_m": 0.003,
+      "modular": false,
+      "materials": [
+        "oak"
+      ]
+    },
+    "pipe_2m": {
+      "id": "TC-GEO-000005",
+      "dimensions_m": [
+        2.0,
+        0.22,
+        0.22
+      ],
+      "pivot": "on the pipe's axis at its start; the pipe runs +X 0..2 m",
+      "radius_m": 0.075,
+      "flange_radius_m": 0.11,
+      "flange_m": 0.03,
+      "segments": 32,
+      "bevel_m": 0.004,
+      "modular": false,
+      "materials": [
+        "brushed_steel"
+      ]
+    }
+  }
+}

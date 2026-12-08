@@ -224,6 +224,97 @@ def seam_rank(a):
     return max(ranks)
 
 
+def torus_cells(g, f, offset):
+    """Seamless 4D Voronoi (F1 distance), about f cells per tile on each axis."""
+    a1 = g.mul(g.u, TAU)
+    a2 = g.mul(g.v, TAU)
+    r = f / TAU
+    vec = g.node("ShaderNodeCombineXYZ")
+    g.link(g.mul(g.math("COSINE", a1), r), vec.inputs[0])
+    g.link(g.mul(g.math("SINE", a1), r), vec.inputs[1])
+    g.link(g.mul(g.math("COSINE", a2), r), vec.inputs[2])
+    n = g.node("ShaderNodeTexVoronoi", voronoi_dimensions="4D", feature="F1", distance="EUCLIDEAN")
+    g.link(vec.outputs[0], n.inputs["Vector"])
+    g.link(g.add(g.mul(g.math("SINE", a2), r), offset), n.inputs["W"])
+    n.inputs["Scale"].default_value = 1.0
+    n.inputs["Randomness"].default_value = 1.0
+    if "Detail" in n.inputs:
+        n.inputs["Detail"].default_value = 0.0
+    return n.outputs["Distance"]
+
+
+def bake_kind():
+    """Recipe format 0.2 (material_kinds.py): Blender bakes the seamless noise fields, three to
+    a bake; material_kinds composes the maps and measures them."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import material_kinds as mk
+    ok, worst = mk.nyquist_ok(R, N)
+    check("no noise finer than 4 px (sub-texel detail is filtered, not drawn)", ok,
+          "highest field frequency %.0f per tile, limit %d" % (worst, N // 4))
+    specs = mk.fields(R)
+    mat = bpy.data.materials.new("%s_fields" % R["slug"])
+    mat.use_nodes = True
+    g = Graph(mat)
+    sockets = []
+    for name, typ, along, across, fa, fc, off, detail in specs:
+        if typ == "cells":
+            sockets.append(torus_cells(g, fa, off))
+        else:
+            sockets.append(g.torus_noise(along, across, fa, fc, off, detail=max(detail, 0.0), rough=0.5))
+    emit = g.node("ShaderNodeEmission")
+    out = g.node("ShaderNodeOutputMaterial")
+    img_node = g.node("ShaderNodeTexImage")
+    g.nt.nodes.active = img_node
+    plane.data.materials.clear()
+    plane.data.materials.append(mat)
+    bpy.context.view_layer.objects.active = plane
+    plane.select_set(True)
+    F = {}
+    for i in range(0, len(specs), 3):
+        grp = specs[i:i + 3]
+        col = g.node("ShaderNodeCombineColor")
+        for j in range(3):
+            g.link(sockets[i + j] if j < len(grp) else 0.0, col.inputs[j])
+        print("baking %s fields %s" % (R["slug"], ", ".join(s[0] for s in grp)))
+        arr = bake_to_array("fields", mat, g, col.outputs[0], None, emit, out, img_node)
+        for j, s in enumerate(grp):
+            F[s[0]] = arr[:, :, j]
+    report["derived"] = {k: v for k, v in mk.prepare(R).items()}
+    for cond_name in R["conditions"]:
+        o = mk.compose(R, F, cond_name)
+        d = os.path.join(OUT, "maps", cond_name)
+        files = {}
+        files["base_color"] = (mk.write_png(os.path.join(d, "base_color.png"), mk.linear_to_srgb(o["base_linear"]), 8), 8)
+        files["normal"] = (mk.write_png(os.path.join(d, "normal.png"), o["normal"], 8), 8)
+        files["roughness"] = (mk.write_png(os.path.join(d, "roughness.png"), o["roughness"], 8), 8)
+        files["metallic"] = (mk.write_png(os.path.join(d, "metallic.png"), np.full((N, N), R["metallic"]), 8), 8)
+        files["height"] = (mk.write_png(os.path.join(d, "height.png"), o["height"], 16), 16)
+        orm = np.stack([o["ao"], o["roughness"], np.full((N, N), R["metallic"])], axis=2)
+        files["orm"] = (mk.write_png(os.path.join(d, "orm.png"), orm, 8), 8)
+        report["maps"][cond_name] = {k: {"sha256": v[0], "bit_depth": v[1]} for k, v in files.items()}
+        report.setdefault("base_color_srgb_mean", {})[cond_name] = \
+            (mk.linear_to_srgb(o["base_linear"]).mean(axis=(0, 1)) * 255).round(1).tolist()
+        for name, ok, detail in mk.checks(R, cond_name, o):
+            check(name, ok, detail)
+    ramp = np.tile(np.linspace(0.0, 1.0, N)[:, None], (1, N)) + 0.01 * np.sin(np.arange(N) * 1.7)[None, :]
+    check("seam test flags a map that does not tile", mk.seam_rank(ramp) > 99.9, "ramp wrap at percentile %.1f" % mk.seam_rank(ramp))
+    sw = mk.dome_swatch(256)
+    top, bottom, right = sw[128 - 40, 128, 1], sw[128 + 40, 128, 1], sw[128, 128 + 40, 0]
+    check("normal convention: OpenGL (+Y up in the image, +X right)", top > 0.6 and bottom < 0.4 and right > 0.6,
+          "dome: green top %.2f bottom %.2f, red right %.2f" % (top, bottom, right))
+    mk.write_png(os.path.join(OUT, "maps", "normal_swatch.png"), sw, 8)
+    os.makedirs(os.path.join(OUT, "source"), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "source", R["slug"] + ".blend"), compress=True)
+    report["failed"] = [c["check"] for c in report["checks"] if not c["pass"]]
+    with open(os.path.join(OUT, "bake_report.json"), "w") as f:
+        json.dump(report, f, indent=2)
+    print("BAKE %s: %d checks, %d failed" % ("OK" if not report["failed"] else "FAIL", len(report["checks"]), len(report["failed"])))
+
+
+if R.get("kind", "brushed_metal") != "brushed_metal":
+    bake_kind()
+    sys.exit(0)
+
 for cond_name, cond in R["conditions"].items():
     print("baking %s / %s at %d px" % (R["slug"], cond_name, N))
     mat, g, sockets, bsdf, emit, out, img_node = build(cond_name, cond)

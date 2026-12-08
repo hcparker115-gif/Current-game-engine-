@@ -1,0 +1,142 @@
+{
+  "preset": "outdoor",
+  "camera": {
+    "name": "Board",
+    "transform": {
+      "origin": [
+        0.0,
+        2.70000004768372,
+        5.59999990463257
+      ],
+      "basis_x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "basis_y": [
+        0.0,
+        0.911921501159668,
+        -0.41036468744278
+      ],
+      "basis_z": [
+        0.0,
+        0.41036468744278,
+        0.911921501159668
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 45.0,
+    "ortho_size": 1.0,
+    "near": 0.0199999995529652,
+    "far": 4000.0
+  },
+  "lighting": {
+    "preset_node": "Outdoor",
+    "lights": [
+      {
+        "name": "Sun",
+        "type": "DirectionalLight3D",
+        "transform": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis_x": [
+            0.642787635326386,
+            0.0,
+            -0.766044437885284
+          ],
+          "basis_y": [
+            -0.383022218942642,
+            0.866025447845459,
+            -0.321393817663193
+          ],
+          "basis_z": [
+            0.663413941860199,
+            0.5,
+            0.556670427322388
+          ]
+        },
+        "color": [
+          1.0,
+          0.95,
+          0.88
+        ],
+        "energy": 1.60000002384186,
+        "shadow": true,
+        "angular_distance_deg": 0.5
+      }
+    ],
+    "environment": {
+      "background": "sky",
+      "background_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sky_material": "PhysicalSkyMaterial",
+      "ambient_source": "sky",
+      "ambient_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ambient_energy": 1.0,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "d47ad2a150165568aaf5791e5f26855c16f3eca58a5e8c8f1975d10d305f5e2b",
+  "preset_sha256": "df85e6bfab0742de85b6485cbef56a1a9848197771abcea63b0d156aaa1c0de4",
+  "image": "outdoor__Board.png",
+  "image_sha256": "37f0f131559dc3c2c499d0300f7f98eb7b5d967787d98d156728f4005f73c4f6",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.132,
+      "p50": 0.132,
+      "p95": 0.144,
+      "p99": 0.159
+    },
+    "gpu": {
+      "mean": 1.549,
+      "p50": 1.518,
+      "p95": 1.661,
+      "p99": 2.111
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T22:38:44"
+}

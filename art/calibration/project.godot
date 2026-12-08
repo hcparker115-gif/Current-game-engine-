@@ -20,6 +20,10 @@ capture/scene="res://calibration.tscn"
 capture/scene.board="res://materials/brushed_steel/board.tscn"
 capture/zip="AD-001-captures.zip"
 capture/zip.board="AD-008-board-captures.zip"
+capture/scene.pilots="res://materials/limestone/board.tscn,res://materials/oak/board.tscn,res://materials/woven_canvas/board.tscn,res://materials/dry_soil/board.tscn"
+capture/zip.pilots="AD-008-pilot-boards.zip"
+capture/scene.regression="res://calibration.tscn,res://materials/brushed_steel/board.tscn,res://materials/limestone/board.tscn,res://materials/oak/board.tscn,res://materials/woven_canvas/board.tscn,res://materials/dry_soil/board.tscn,res://kit/board.tscn"
+capture/zip.regression="AD-010-regression.zip"
 
 [display]
 

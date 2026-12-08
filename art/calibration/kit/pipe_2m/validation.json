@@ -1,0 +1,33 @@
+{
+  "id": "TC-GEO-000005",
+  "version": "0.1.0",
+  "output_sha256": "89243e28649a95a8c03695282d6b3ad7be0f408e72838f6501decd51447ee6ba",
+  "profile": "art/styles/neutral-calibration/0.2.0.json",
+  "profile_sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0",
+  "tests": [
+    {
+      "id": "geometry-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/kit/geometry_report.json",
+      "reason": "11 checks: finite, no degenerates, outward normals, size, grid, physical UV1, non-overlapping UV2, collision, wear mask; 628 triangles"
+    },
+    {
+      "id": "godot-import",
+      "state": "pass",
+      "reason": "tools/validate_kit.gd: 11 checks on llvmpipe (LLVM 20.1.2, 256 bits)",
+      "report_uri": "art/calibration/kit/godot_report.json"
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pass",
+      "reason": "RTX 5070 Ti, Vulkan (regression run AD-010): 44 kit-board images, weathering check passes (weathered 1.2% darker than clean under neutral daylight); GPU median p50 1.5 ms, worst p99 6.6 ms; 0.67 levels mean from the software render (wireframe line rasterisation differs by up to 3.5)",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-regression-rtx5070ti/kit/summary.json"
+    },
+    {
+      "id": "owner-review",
+      "state": "pass",
+      "reason": "Owner approval in the implementation session, 2026-12-08: kit approved after the AD-010 regression run on the RTX 5070 Ti (identity, modular fit, silhouettes). Weathering strength is set per use and environment, not fixed in the asset."
+    }
+  ],
+  "checked_by": "art/tools/manifest_check.py"
+}

@@ -1,0 +1,457 @@
+{
+  "preset": "low_light",
+  "camera": {
+    "name": "Chart",
+    "transform": {
+      "origin": [
+        2.5,
+        1.25,
+        1.29999995231628
+      ],
+      "basis_x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "basis_y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "basis_z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "projection": "perspective",
+    "fov_v_deg": 30.0,
+    "ortho_size": 1.0,
+    "near": 0.0500000007450581,
+    "far": 200.0
+  },
+  "lighting": {
+    "preset_node": "LowLight",
+    "lights": [
+      {
+        "name": "Moon",
+        "type": "DirectionalLight3D",
+        "transform": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis_x": [
+            0.766044437885284,
+            0.0,
+            -0.64278769493103
+          ],
+          "basis_y": [
+            -0.368687868118286,
+            0.819152057170868,
+            -0.439385056495667
+          ],
+          "basis_z": [
+            0.526540815830231,
+            0.5735764503479,
+            0.627506852149963
+          ]
+        },
+        "color": [
+          0.75,
+          0.82,
+          1.0
+        ],
+        "energy": 0.0799999982118607,
+        "shadow": true,
+        "angular_distance_deg": 0.5
+      },
+      {
+        "name": "Practical",
+        "type": "OmniLight3D",
+        "transform": {
+          "origin": [
+            -1.0,
+            1.79999995231628,
+            0.800000011920929
+          ],
+          "basis_x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "basis_y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "basis_z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "color": [
+          1.0,
+          0.72,
+          0.45
+        ],
+        "energy": 1.20000004768372,
+        "shadow": true,
+        "range": 6.0,
+        "attenuation": 2.0
+      }
+    ],
+    "environment": {
+      "background": "sky",
+      "background_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sky_material": "ProceduralSkyMaterial",
+      "ambient_source": "sky",
+      "ambient_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ambient_energy": 1.0,
+      "tonemap": "agx",
+      "tonemap_exposure": 1.0,
+      "glow": false,
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "sdfgi": false,
+      "fog": false,
+      "volumetric_fog": false,
+      "adjustment": false
+    },
+    "exposure": {
+      "auto_exposure": false,
+      "multiplier": 1.0,
+      "sensitivity_iso": 100.0
+    }
+  },
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "msaa_3d": "2x",
+  "scene_sha256": "5cebfb0e0d252d5b44bcdb9f149f38c6ad42ee68eb48d12a8768d11622ed0e0c",
+  "preset_sha256": "2c1c8387338494a6daf1e79b18a599c90512661548d2f782aaf81273ed7d9626",
+  "image": "low_light__Chart.png",
+  "image_sha256": "19834b3b38af54e5dba237bb72297ef11edf248e32b81fef4f9b46dd3efefe7f",
+  "render_ms": {
+    "cpu": {
+      "mean": 0.152,
+      "p50": 0.149,
+      "p95": 0.176,
+      "p99": 0.196
+    },
+    "gpu": {
+      "mean": 1.685,
+      "p50": 1.679,
+      "p95": 1.781,
+      "p99": 1.788
+    },
+    "frames": 30,
+    "max_fps": 30,
+    "note": "measured on the adapter named in renderer"
+  },
+  "captured_utc": "2026-12-08T22:38:06",
+  "chart": {
+    "patches": [
+      {
+        "px": [
+          429,
+          227
+        ],
+        "srgb": [
+          17.0,
+          8.0,
+          7.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          227
+        ],
+        "srgb": [
+          39.0,
+          25.0,
+          25.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          227
+        ],
+        "srgb": [
+          12.0,
+          19.0,
+          33.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          227
+        ],
+        "srgb": [
+          9.0,
+          13.0,
+          7.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          227
+        ],
+        "srgb": [
+          19.0,
+          21.0,
+          39.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          227
+        ],
+        "srgb": [
+          12.0,
+          34.0,
+          37.0
+        ]
+      },
+      {
+        "px": [
+          429,
+          376
+        ],
+        "srgb": [
+          45.3,
+          18.0,
+          1.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          376
+        ],
+        "srgb": [
+          7.0,
+          13.0,
+          36.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          376
+        ],
+        "srgb": [
+          36.0,
+          10.0,
+          15.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          376
+        ],
+        "srgb": [
+          10.0,
+          5.0,
+          18.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          376
+        ],
+        "srgb": [
+          27.0,
+          32.0,
+          5.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          376
+        ],
+        "srgb": [
+          43.0,
+          26.0,
+          1.0
+        ]
+      },
+      {
+        "px": [
+          429,
+          524
+        ],
+        "srgb": [
+          3.0,
+          7.0,
+          31.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          524
+        ],
+        "srgb": [
+          7.0,
+          23.0,
+          8.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          524
+        ],
+        "srgb": [
+          31.0,
+          3.0,
+          5.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          524
+        ],
+        "srgb": [
+          48.0,
+          36.0,
+          0.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          524
+        ],
+        "srgb": [
+          33.0,
+          11.0,
+          30.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          524
+        ],
+        "srgb": [
+          0.0,
+          20.0,
+          34.0
+        ]
+      },
+      {
+        "px": [
+          429,
+          673
+        ],
+        "srgb": [
+          56.0,
+          54.0,
+          63.0
+        ]
+      },
+      {
+        "px": [
+          577,
+          673
+        ],
+        "srgb": [
+          41.0,
+          40.0,
+          48.0
+        ]
+      },
+      {
+        "px": [
+          726,
+          673
+        ],
+        "srgb": [
+          28.0,
+          28.0,
+          34.0
+        ]
+      },
+      {
+        "px": [
+          874,
+          673
+        ],
+        "srgb": [
+          17.0,
+          17.0,
+          22.0
+        ]
+      },
+      {
+        "px": [
+          1023,
+          673
+        ],
+        "srgb": [
+          8.0,
+          8.0,
+          11.0
+        ]
+      },
+      {
+        "px": [
+          1171,
+          673
+        ],
+        "srgb": [
+          3.0,
+          3.0,
+          4.0
+        ]
+      }
+    ],
+    "summary": {
+      "neutral_row_max_chroma": 9.0,
+      "neutral_row_levels": [
+        57.7,
+        43.0,
+        30.0,
+        18.7,
+        9.0,
+        3.3
+      ],
+      "neutral_row_ordered": true
+    }
+  }
+}

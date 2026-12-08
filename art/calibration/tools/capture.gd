@@ -6,7 +6,9 @@
 #         [--presets=a,b] [--cameras=a,b] [--frames=N] [--check] [--max-fps=N]
 #
 # The scene defaults to the project setting calibration/capture/scene, so an exported build can
-# default to a material board through a feature tag (see project.godot).
+# default to a material board through a feature tag (see project.godot). The setting (or
+# --scene) may list several scenes, comma-separated: each is captured in turn into its own
+# folder (named after the scene's folder, e.g. materials/oak/board.tscn -> oak/).
 #
 # --max-fps (default 30) caps how fast frames are rendered, so a capture run uses a share of
 # the GPU and the machine stays usable (0 = uncapped, for a dedicated benchmark run). Render
@@ -30,6 +32,7 @@ var zip_name: String = ProjectSettings.get_setting_with_override("calibration/ca
 var out_dir := ""
 var size := Vector2i(1600, 900)
 var presets: PackedStringArray = []
+var fatal := false        # a usage error (unknown preset): fails the run even without --check
 var cams: PackedStringArray = []
 var settle_frames := 8
 var timing_frames := 30
@@ -40,6 +43,9 @@ const MAX_NEUTRAL_CHROMA := 3.0
 
 
 func _initialize() -> void:
+	# cameras tagged "wireframe" (the kit board's) render the mesh wireframe; Godot builds
+	# wireframes only for meshes loaded after this is set
+	RenderingServer.set_debug_generate_wireframes(true)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--scene="):
 			scene_path = a.substr(8)
@@ -90,22 +96,66 @@ func _run() -> void:
 	label.position = Vector2(12, 8)
 	label.add_theme_color_override("font_color", Color.YELLOW)
 	root.add_child(label)
-	var scene: Node3D = load(scene_path).instantiate()
-	vp.add_child(scene)
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
+	var paths := scene_path.split(",", false)
+	var all_failed: PackedStringArray = []
+	var images := 0
+	var base_dir := out_dir
+	var base_presets := presets
+	for i in paths.size():
+		var path := paths[i].strip_edges()
+		var dir := base_dir if paths.size() == 1 else base_dir.path_join(_scene_label(path))
+		presets = base_presets
+		var res: Array = await _capture_scene(vp, label, path, dir, "%d of %d: " % [i + 1, paths.size()] if paths.size() > 1 else "")
+		images += res[0]
+		for f: String in res[1]:
+			all_failed.append(_scene_label(path) + ": " + f)
+	out_dir = base_dir
+	if (check or fatal) and not all_failed.is_empty():
+		for f in all_failed:
+			printerr("  FAIL: " + f)
+		_zip_results()
+		print("CAPTURE FAIL: %d checks failed (%d images in %s)" % [all_failed.size(), images, out_dir])
+		quit(1)
+		return
+	_zip_results()
+	print("CAPTURE OK: %d images in %s" % [images, out_dir])
+	quit(0)
+
+
+## A scene's subfolder in a multi-scene run: its folder (materials/oak/board.tscn -> oak), or
+## its file name for a scene at the project root (calibration.tscn -> calibration).
+func _scene_label(path: String) -> String:
+	var d := path.get_base_dir().get_file()
+	return d if d != "" else path.get_file().get_basename()
+
+
+## Captures one scene into dir; returns [image count, failed checks].
+func _capture_scene(vp: SubViewport, label: Label, scene_file: String, dir: String, prefix: String) -> Array:
+	out_dir = dir
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var scene: Node3D = load(scene_file).instantiate()
+	vp.add_child(scene)
 	if presets.is_empty():
 		presets = PackedStringArray(scene.PRESETS)
+	for p in presets:
+		if not p in scene.PRESETS:
+			var msg := "unknown preset '%s' (this scene has %s)" % [p, ", ".join(scene.PRESETS)]
+			fatal = true
+			scene.free()
+			return [0, [msg]]
 	var renderer := _renderer()
-	var summary := {"renderer": renderer, "size": [size.x, size.y], "scene": scene_path, "scene_sha256": _sha(scene_path),
+	var summary := {"renderer": renderer, "size": [size.x, size.y], "scene": scene_file, "scene_sha256": _sha(scene_file),
 		"builder_sha256": _sha("res://tools/build_scene.gd"), "captures": [], "readings": {}}
-	print("capturing %s: %d presets at %dx%d on %s (%s)" % [scene_path, presets.size(), size.x, size.y, renderer.adapter, renderer.driver])
+	print("capturing %s: %d presets at %dx%d on %s (%s)" % [scene_file, presets.size(), size.x, size.y, renderer.adapter, renderer.driver])
 	for p in presets:
 		var preset_node: Node3D = scene.apply_preset(p)
 		for cam: Camera3D in scene.cameras():
 			if not cams.is_empty() and not cam.name in cams:
 				continue
 			cam.current = true
-			label.text = "AD-001 capture %d of %d: %s / %s (capped at %d fps)" % [summary.captures.size() + 1,
+			vp.debug_draw = Viewport.DEBUG_DRAW_WIREFRAME if cam.has_meta("wireframe") else Viewport.DEBUG_DRAW_DISABLED
+			label.text = "%s%s capture %d of %d: %s / %s (capped at %d fps)" % [prefix, scene_file.get_base_dir().get_file() if prefix != "" else "AD-001", summary.captures.size() + 1,
 				presets.size() * (scene.cameras().size() if cams.is_empty() else cams.size()), p, cam.name, max_fps]
 			for i in settle_frames:
 				await process_frame
@@ -149,16 +199,9 @@ func _run() -> void:
 			if not r.pass:
 				failed.append(r.check)
 	_write_json(out_dir.path_join("summary.json"), summary)
-	if check and not failed.is_empty():
-		for f in failed:
-			printerr("  FAIL: " + f)
-		_zip_results()
-		print("CAPTURE FAIL: %d checks failed (%d images in %s)" % [failed.size(), summary.captures.size(), out_dir])
-		quit(1)
-		return
-	_zip_results()
-	print("CAPTURE OK: %d images in %s" % [summary.captures.size(), out_dir])
-	quit(0)
+	scene.queue_free()
+	await process_frame
+	return [summary.captures.size(), failed]
 
 
 func _checks(summary: Dictionary) -> PackedStringArray:
@@ -316,9 +359,15 @@ func _zip_results() -> void:
 	if z.open(path) != OK:
 		printerr("could not write " + path)
 		return
-	for f in DirAccess.get_files_at(out_dir):
-		z.start_file(f)
-		z.write_file(FileAccess.get_file_as_bytes(out_dir.path_join(f)))
-		z.close_file()
+	_zip_dir(z, out_dir, "")
 	z.close()
 	print("results packed into " + path)
+
+
+func _zip_dir(z: ZIPPacker, dir: String, prefix: String) -> void:
+	for f in DirAccess.get_files_at(dir):
+		z.start_file(prefix + f)
+		z.write_file(FileAccess.get_file_as_bytes(dir.path_join(f)))
+		z.close_file()
+	for sub in DirAccess.get_directories_at(dir):
+		_zip_dir(z, dir.path_join(sub), prefix + sub + "/")

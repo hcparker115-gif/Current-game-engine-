@@ -15,9 +15,10 @@
 # texture scales are physical (the 1 m tile covers 1 m on the panel and on the sphere).
 extends SceneTree
 
-const MATERIALS := ["brushed_steel"]
+const MATERIALS := ["brushed_steel", "limestone", "oak", "woven_canvas", "dry_soil"]
 const RUNTIME_ROLES := ["base_color", "normal", "orm"]
-const COLUMN_X := [-2.2, 0.0, 2.2]
+const COLUMN_X := [-2.2, 0.0, 2.2]  # brushed metal: clean, clean without anisotropy (A/B), weathered
+const COLUMN_X_2 := [-1.1, 1.1]     # isotropic materials: clean, weathered
 const PANEL := 2.0                  # m: the 1 m tile repeats 2 x 2
 const PANEL_Z := 0.2
 const SPHERE_R := 0.25
@@ -39,6 +40,9 @@ func _initialize() -> void:
 		_import_settings(m)
 		if settings_only:
 			continue
+		if m.get("status") == "approved" and FileAccess.file_exists(dir + "board.tscn") and not "--force" in OS.get_cmdline_user_args():
+			print("  %sboard.tscn kept (approved material; --force rebuilds it)" % dir)
+			continue
 		if not _imported(m):
 			printerr("BOARD FAIL: %s maps are not imported; run godot --headless --path art/calibration --import" % slug)
 			quit(1)
@@ -54,9 +58,19 @@ func _res(uri: String) -> String:
 
 func _import_settings(m: Dictionary) -> void:
 	var files := []
+	# Specular anti-aliasing (stock Godot import): the ORM's roughness mips absorb the normal
+	# map's variance, so fine relief seen from far or at grazing angles turns into roughness
+	# instead of shimmering or moire. Format 0.2 materials only: the approved steel 0.1.0 keeps
+	# the import it was approved with.
+	var limiter := not is_anisotropic(m)
+	var normal_for := {}
 	for mp: Dictionary in m.physical.maps:
-		files.append([_res(mp.uri), mp.role in RUNTIME_ROLES, mp.role == "normal"])
-	files.append([dir + "maps/normal_swatch.png", false, false])
+		if mp.role == "normal":
+			normal_for[mp.get("condition", "")] = _res(mp.uri)
+	for mp: Dictionary in m.physical.maps:
+		files.append([_res(mp.uri), mp.role in RUNTIME_ROLES, mp.role == "normal",
+			normal_for.get(mp.get("condition", ""), "") if limiter and mp.role == "orm" else ""])
+	files.append([dir + "maps/normal_swatch.png", false, false, ""])
 	for f in files:
 		var path: String = f[0] + ".import"
 		var cfg := ConfigFile.new()
@@ -69,7 +83,8 @@ func _import_settings(m: Dictionary) -> void:
 			cfg.set_value("params", "compress/high_quality", false)
 			cfg.set_value("params", "compress/normal_map", 1 if f[2] else 2)
 			cfg.set_value("params", "mipmaps/generate", true)
-			cfg.set_value("params", "roughness/mode", 0)
+			cfg.set_value("params", "roughness/mode", 2 if f[3] != "" else 0)    # 2: roughness in green
+			cfg.set_value("params", "roughness/src_normal", f[3])
 			cfg.set_value("params", "detect_3d/compress_to", 0)
 		else:
 			for section in cfg.get_sections():
@@ -95,6 +110,27 @@ func _map(m: Dictionary, cond: String, role: String) -> Texture2D:
 	return null
 
 
+# brushed metal gets anisotropy and its A/B column; the recipe's kind says which (format 0.1
+# recipes have no kind and are brushed metal). AO is on when the recipe derives one.
+static func recipe_of(m: Dictionary) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://" + String(m.source.recipe_uri).trim_prefix("art/calibration/")))
+
+
+static func is_anisotropic(m: Dictionary) -> bool:
+	return recipe_of(m).get("kind", "brushed_metal") == "brushed_metal"
+
+
+static func has_ao(m: Dictionary) -> bool:
+	return recipe_of(m).get("ao") != null
+
+
+static func columns_for(m: Dictionary) -> Array:
+	if is_anisotropic(m):
+		return [["Clean", "clean", true, "clean", COLUMN_X[0]], ["CleanNoAniso", "clean", false, "clean, anisotropy off (A/B)", COLUMN_X[1]],
+			["Weathered", "weathered", true, "weathered", COLUMN_X[2]]]
+	return [["Clean", "clean", false, "clean", COLUMN_X_2[0]], ["Weathered", "weathered", false, "weathered", COLUMN_X_2[1]]]
+
+
 func _material(id: String, m: Dictionary, cond: String, aniso: bool, uv: Vector2) -> ORMMaterial3D:
 	var mat := ORMMaterial3D.new()
 	mat.resource_scene_unique_id = id
@@ -106,6 +142,8 @@ func _material(id: String, m: Dictionary, cond: String, aniso: bool, uv: Vector2
 	mat.normal_texture = _map(m, cond, "normal")
 	mat.anisotropy_enabled = aniso
 	mat.anisotropy = ANISOTROPY if aniso else 0.0
+	if has_ao(m):
+		mat.ao_enabled = true          # R of the ORM texture: cavity AO derived from the height map
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.uv1_scale = Vector3(uv.x, uv.y, 1.0)
 	return mat
@@ -167,12 +205,11 @@ func _build(slug: String, m: Dictionary) -> void:
 	var tile: float = m.physical.dimensions_m[0]
 	var panel_uv := Vector2(PANEL / tile, PANEL / tile)
 	var sphere_uv := Vector2(TAU * SPHERE_R / tile, PI * SPHERE_R / tile)
-	var columns := [["Clean", "clean", true, "clean"], ["CleanNoAniso", "clean", false, "clean, anisotropy off (A/B)"],
-		["Weathered", "weathered", true, "weathered"]]
+	var columns := columns_for(m)
 	var boards := _add(top, Node3D.new(), "Columns")
 	for i in columns.size():
 		var col: Array = columns[i]
-		var x: float = COLUMN_X[i]
+		var x: float = col[4]
 		var c := _add(boards, Node3D.new(), col[0])
 		var id_base: String = String(col[0]).to_snake_case()
 		_mesh(c, "Panel", panel_mesh, Vector3(x, 0.002, PANEL_Z), _material(id_base + "_panel", m, col[1], col[2], panel_uv))
@@ -196,8 +233,10 @@ func _build(slug: String, m: Dictionary) -> void:
 	_cam("Board", Vector3(0, 2.7, 5.6), Vector3(0, 0.0, -0.4), 45.0)
 	_cam("Spheres", Vector3(0, 0.6, 3.4), Vector3(0, 0.3, SPHERE_Z), 45.0)
 	_cam("Grazing", Vector3(-1.5, 0.3, 2.4), Vector3(0.5, 0.0, -0.3), 40.0)
-	_cam("MacroClean", Vector3(COLUMN_X[0], 0.32, PANEL_Z + 0.35), Vector3(COLUMN_X[0], 0.0, PANEL_Z), 25.0)
-	_cam("MacroWeathered", Vector3(COLUMN_X[2], 0.32, PANEL_Z + 0.35), Vector3(COLUMN_X[2], 0.0, PANEL_Z), 25.0)
+	var xc: float = columns[0][4]
+	var xw: float = columns[-1][4]
+	_cam("MacroClean", Vector3(xc, 0.32, PANEL_Z + 0.35), Vector3(xc, 0.0, PANEL_Z), 25.0)
+	_cam("MacroWeathered", Vector3(xw, 0.32, PANEL_Z + 0.35), Vector3(xw, 0.0, PANEL_Z), 25.0)
 
 	var ps := PackedScene.new()
 	var err := ps.pack(top)
