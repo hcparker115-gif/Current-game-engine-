@@ -86,6 +86,9 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
 - **Current AI:** `scene_create` with `overwrite` on a scene that is open now shows the new file, not the old
   copy still in memory.
 
+- **CI:** a newer push to a branch cancels that branch's run in progress (not on `main`), and commits that only
+  touch `concept-art/` run nothing. The macOS and iOS builds that showed as cancelled never got a runner: four
+  quick pushes queued twelve macOS jobs, and the ones that waited longest were dropped without running a step.
 - **Current AI:** rewriting a script that declares a `class_name` no longer fails its compile check with "hides
   a global script class" (in `script_write`, `script_edit`, `script_check` and `edit`'s `attach_script`).
 - **Current AI:** `logs` and every other tool reply are valid JSON when the game prints ANSI colour codes or

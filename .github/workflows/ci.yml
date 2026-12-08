@@ -3,8 +3,18 @@ name: CI
 # end-to-end tests on each supported Godot version and on Windows and macOS.
 on:
   push:
+    # Art direction documents and concept sheets build nothing.
+    paths-ignore: ["concept-art/**"]
   pull_request:
+    paths-ignore: ["concept-art/**"]
   workflow_dispatch:
+
+# A newer push to the same branch replaces the run in progress (except on main, where every
+# commit is tested). macOS runners are few: four quick pushes once queued twelve macOS jobs,
+# and jobs that waited 16-30 minutes for a runner were cancelled without running a step.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   EMSDK_VERSION: 4.0.11
