@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialQuery" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Near, nearest, swept-shot, overlap and separation questions about many spheres, answered in C++.
+	</brief_description>
+	<description>
+		Game code asks the same few questions of many bodies every frame: who is near this point, which enemy is nearest, what does this shot hit first, who overlaps whom, how hard do crowded bodies push apart. Asked from a script loop over every body, each costs O(n) or O(n²) in GDScript. [SpatialQuery] keeps the bodies as spheres in a hashed grid over the ground plane (x and z) and answers in C++.
+		[codeblock]
+		var q := SpatialQuery.new()
+		q.cell_size = 2.0                                  # about the typical query radius
+		for e in enemies:
+		    q.set_item(e.get_instance_id(), e.global_position, e.radius, 1)
+
+		func _physics_process(delta):
+		    q.move_items(handles, positions)               # everything moved: one call
+		    var push := q.get_separation(handles)          # one Vector3 per handle, in order
+		    var target := q.nearest(turret.global_position, 30.0)
+		    var hit := q.raycast(muzzle, muzzle + aim * 50.0, 0.05)
+		[/codeblock]
+		Each item is a handle (any int except 0: an instance id, an entity id, an array index plus one), a centre, a radius and 32 layer bits. Queries take a [code]layers[/code] mask and only see items that share a bit with it.
+		Answers never depend on the order items were added or on [member cell_size]: lists come back sorted (by distance, along the segment or by handle, as each method says), ties broken by handle, so the same scene gives the same answers on every run. The grid is rebuilt lazily on the first query after a change, with one counting sort, so moving every item each frame costs O(items).
+		Positions and radii are stored as 32-bit floats. Up to 16,777,216 items.
+		On a 2.1 GHz Xeon, separation for 400 bodies takes about 0.2 ms a frame from GDScript (the all-pairs GDScript loop takes 40 ms), and the nearest of 4000 bodies for 400 shooters about 0.14 ms (189 ms in GDScript). [code]native/tests/godot/bench_gameplay.gd[/code] measures it on your machine.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear">
+			<return type="void" />
+			<description>
+			Removes every item.
+		</description>
+		</method>
+		<method name="get_handles" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+			Returns every handle, sorted.
+		</description>
+		</method>
+		<method name="get_item_count" qualifiers="const">
+			<return type="int" />
+			<description>
+			Returns the number of items.
+		</description>
+		</method>
+		<method name="get_item_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="handle" type="int" />
+			<description>
+			Returns the item's centre (an error and [code]Vector3.ZERO[/code] if there is none).
+		</description>
+		</method>
+		<method name="get_item_radius" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="handle" type="int" />
+			<description>
+			Returns the item's radius (an error and 0 if there is none).
+		</description>
+		</method>
+		<method name="get_pairs" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<param index="0" name="margin" type="float" default="0.0" />
+			<param index="1" name="layers" type="int" default="4294967295" />
+			<description>
+			Returns every pair of items in [param layers] whose spheres overlap or come within [param margin], flattened: [code][a0, b0, a1, b1, ...][/code], the lower handle first in each pair, pairs sorted.
+		</description>
+		</method>
+		<method name="get_separation" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="handles" type="PackedInt64Array" />
+			<param index="1" name="layers" type="int" default="4294967295" />
+			<param index="2" name="planar" type="bool" default="true" />
+			<description>
+			For each of [param handles], in order, the push that keeps it apart from the items in [param layers] that overlap it: the sum, over those items, of the direction away from each scaled by how deep the overlap is (0 just touching, 1 at the same centre). Two items at exactly the same centre push apart along x, the lower handle towards -x. With [param planar] only x and z are used (bodies on the ground). Unknown handles get [code]Vector3.ZERO[/code]. Multiply by a strength and add it to the velocity.
+		</description>
+		</method>
+		<method name="has_item" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="handle" type="int" />
+			<description>
+			Returns [code]true[/code] if there is an item with this handle.
+		</description>
+		</method>
+		<method name="move_item">
+			<return type="bool" />
+			<param index="0" name="handle" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<description>
+			Moves an existing item. Returns [code]false[/code] if there is no such item or the position is not finite.
+		</description>
+		</method>
+		<method name="move_items">
+			<return type="int" />
+			<param index="0" name="handles" type="PackedInt64Array" />
+			<param index="1" name="positions" type="PackedVector3Array" />
+			<description>
+			Moves many items in one call: [param handles] and [param positions] are matched by index and must be the same size. Unknown handles and non-finite positions are skipped. Returns how many items moved.
+		</description>
+		</method>
+		<method name="nearest" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="max_distance" type="float" default="inf" />
+			<param index="2" name="layers" type="int" default="4294967295" />
+			<param index="3" name="ignore" type="int" default="0" />
+			<description>
+			Returns the handle of the item whose surface is nearest [param center], within [param max_distance] of it, or 0 if there is none. [param ignore] is left out (an asker that is itself an item passes its own handle).
+		</description>
+		</method>
+		<method name="nearest_k" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="count" type="int" />
+			<param index="2" name="max_distance" type="float" default="inf" />
+			<param index="3" name="layers" type="int" default="4294967295" />
+			<param index="4" name="ignore" type="int" default="0" />
+			<description>
+			Returns up to [param count] handles, nearest surface first, within [param max_distance]. [param ignore] is left out.
+		</description>
+		</method>
+		<method name="query_box" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<param index="0" name="box" type="AABB" />
+			<param index="1" name="layers" type="int" default="4294967295" />
+			<description>
+			Returns the items in [param layers] whose spheres touch [param box], sorted by handle.
+		</description>
+		</method>
+		<method name="query_sphere" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="layers" type="int" default="4294967295" />
+			<param index="3" name="max_results" type="int" default="0" />
+			<description>
+			Returns the items in [param layers] whose spheres touch the sphere at [param center] with [param radius], nearest surface first. [param max_results] 0 returns them all.
+		</description>
+		</method>
+		<method name="raycast" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="from" type="Vector3" />
+			<param index="1" name="to" type="Vector3" />
+			<param index="2" name="radius" type="float" default="0.0" />
+			<param index="3" name="layers" type="int" default="4294967295" />
+			<param index="4" name="ignore" type="PackedInt64Array" default="PackedInt64Array()" />
+			<description>
+			The first item a sweep from [param from] to [param to] touches, as [code]{handle, position, normal, fraction}[/code], or an empty Dictionary for none. With [param radius] 0 it is a ray. Like [method PhysicsDirectSpaceState3D.intersect_ray], but against these spheres only.
+		</description>
+		</method>
+		<method name="remove_item">
+			<return type="bool" />
+			<param index="0" name="handle" type="int" />
+			<description>
+			Removes the item. Returns [code]false[/code] if there was none.
+		</description>
+		</method>
+		<method name="set_item">
+			<return type="bool" />
+			<param index="0" name="handle" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<param index="2" name="radius" type="float" default="0.5" />
+			<param index="3" name="layers" type="int" default="1" />
+			<description>
+			Adds the item [param handle], or replaces it. Returns [code]false[/code] and changes nothing for handle 0, a non-finite position, a negative or non-finite radius, or a full index.
+		</description>
+		</method>
+		<method name="sweep" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="from" type="Vector3" />
+			<param index="1" name="to" type="Vector3" />
+			<param index="2" name="radius" type="float" default="0.0" />
+			<param index="3" name="layers" type="int" default="4294967295" />
+			<param index="4" name="ignore" type="PackedInt64Array" default="PackedInt64Array()" />
+			<param index="5" name="max_hits" type="int" default="0" />
+			<description>
+			Sweeps a sphere of [param radius] from [param from] to [param to] and returns every item it touches, in order along the segment (ties by handle). An item the sphere starts inside is hit at fraction 0. Handles in [param ignore] are skipped; [param max_hits] 0 returns them all. The result is a Dictionary of parallel arrays:
+			- [code]handles[/code] ([PackedInt64Array])
+			- [code]points[/code] ([PackedVector3Array]): where the swept sphere's centre is when it first touches
+			- [code]normals[/code] ([PackedVector3Array]): the item's surface normal there
+			- [code]fractions[/code] ([PackedFloat32Array]): 0 to 1 along the segment
+		</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cell_size" type="float" setter="set_cell_size" getter="get_cell_size" default="2.0">
+			The grid cell edge, in world units. About the radius of the typical query is a good value. Answers are the same for any value: only the speed changes. Must be more than 0.
+		</member>
+	</members>
+</class>

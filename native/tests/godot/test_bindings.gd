@@ -21,9 +21,120 @@ func _init() -> void:
 	_flow_field()
 	_crowd_civilians()
 	_crowd_big_field()
+	_spatial_query()
+	_projectile_sim()
+	_finish.call_deferred()
+
+
+# Tests that need a physics world that has stepped once.
+func _finish() -> void:
+	await _projectile_world()
 	print("%d checks, %d failed" % [checks, failed])
 	print("BINDINGS OK" if failed == 0 else "BINDINGS FAILED")
 	quit(1 if failed else 0)
+
+
+func _spatial_query() -> void:
+	var q := SpatialQuery.new()
+	q.cell_size = 1.5
+	check(q.cell_size == 1.5, "SpatialQuery cell_size")
+	check(q.set_item(11, Vector3(0, 0, 0), 0.5) and q.set_item(12, Vector3(2, 0, 0), 0.5, 2) and q.set_item(13, Vector3(5, 0, 0), 1.0), "set_item")
+	check(q.get_item_count() == 3 and q.has_item(12) and not q.has_item(14), "count and has_item")
+	check(q.query_sphere(Vector3(1.2, 0, 0), 0.75) == PackedInt64Array([12, 11]), "query_sphere: nearest surface first")
+	check(q.query_sphere(Vector3(1.2, 0, 0), 0.75, 1) == PackedInt64Array([11]), "query_sphere: layers")
+	check(q.query_sphere(Vector3(1.1, 0, 0), 10.0, 0xFFFFFFFF, 2).size() == 2, "query_sphere: max_results")
+	check(q.nearest(Vector3(4.5, 0, 0)) == 13 and q.nearest(Vector3(4.5, 0, 0), INF, 0xFFFFFFFF, 13) == 12, "nearest, and ignore")
+	check(q.nearest(Vector3(40, 0, 0), 1.0) == 0, "nearest: 0 when nothing is within max_distance")
+	check(q.nearest_k(Vector3(0, 0, 0), 2) == PackedInt64Array([11, 12]), "nearest_k")
+	check(q.query_box(AABB(Vector3(1.6, -1, -1), Vector3(4, 2, 2))) == PackedInt64Array([12, 13]), "query_box")
+	var hit := q.raycast(Vector3(-5, 0, 0), Vector3(10, 0, 0))
+	check(hit.get("handle") == 11 and hit.position.is_equal_approx(Vector3(-0.5, 0, 0)) and hit.normal.is_equal_approx(Vector3(-1, 0, 0)), "raycast: first hit, its point and normal")
+	check(q.raycast(Vector3(-5, 3, 0), Vector3(10, 3, 0)).is_empty(), "raycast: miss is empty")
+	var sw := q.sweep(Vector3(-5, 0, 0), Vector3(10, 0, 0), 0.0, 0xFFFFFFFF, PackedInt64Array([12]))
+	check(sw.handles == PackedInt64Array([11, 13]) and sw.fractions.size() == 2 and sw.fractions[0] < sw.fractions[1], "sweep: in order, ignore")
+	check(q.move_items(PackedInt64Array([12, 99]), PackedVector3Array([Vector3(0.6, 0, 0), Vector3.ZERO])) == 1, "move_items moves the known ones")
+	check(q.get_pairs() == PackedInt64Array([11, 12]), "get_pairs")
+	var sep := q.get_separation(PackedInt64Array([11, 12, 13]))
+	check(sep[0].x < 0.0 and sep[1].x > 0.0 and is_equal_approx(sep[0].x, -sep[1].x) and sep[2] == Vector3.ZERO, "get_separation pushes the pair apart")
+	check(q.get_handles() == PackedInt64Array([11, 12, 13]) and q.get_item_position(12) == Vector3(0.6, 0, 0) and q.get_item_radius(13) == 1.0, "item getters")
+	check(q.remove_item(11) and not q.remove_item(11) and q.get_item_count() == 2, "remove_item")
+	q.clear()
+	check(q.get_item_count() == 0, "clear")
+
+
+func _projectile_sim() -> void:
+	var t := SpatialQuery.new()
+	t.set_item(7, Vector3(10, 1, 0), 0.5)
+	t.set_item(8, Vector3(20, 1, 0), 0.5)
+	var p := ProjectileSim.new()
+	p.targets = t
+	p.gravity = Vector3.ZERO
+	var a := p.spawn(Vector3(0, 1, 0), Vector3(60, 0, 0), 12.0, 0.05, 3.0, 0xFFFFFFFF, 0, 1, 5)
+	check(a != 0 and p.is_alive(a) and p.get_count() == 1, "spawn")
+	var hits := []
+	for i in 30:
+		p.step(1.0 / 30.0)
+		var ev := p.get_events()
+		for k in ev.ids.size():
+			hits.append([ev.targets[k], ev.kinds[k], ev.stopped[k], ev.tags[k], ev.damage[k]])
+	check(hits == [[7, ProjectileSim.EVENT_HIT, 0, 5, 12.0], [8, ProjectileSim.EVENT_HIT, 1, 5, 12.0]], "pierces the first target, stops in the second: %s" % [hits])
+	check(not p.is_alive(a) and p.get_count() == 0, "gone after it stopped")
+	var b := p.spawn(Vector3.ZERO, Vector3(1, 0, 0), 0.0, 0.05, 0.1)
+	p.step(0.2)
+	check(p.get_events().kinds == PackedByteArray([ProjectileSim.EVENT_EXPIRED]), "expires")
+	check(p.spawn(Vector3.ZERO, Vector3(INF, 0, 0)) == 0, "a bad spawn returns 0")
+	var c := p.spawn(Vector3(0, 0, 50), Vector3(0, 0, 3))
+	check(p.get_position(c) == Vector3(0, 0, 50) and p.get_velocity(c) == Vector3(0, 0, 3) and p.get_ids() == PackedInt64Array([c]), "getters")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	p.update_multimesh(mm, 0.1)
+	check(mm.visible_instance_count == 1 and mm.instance_count >= 1, "update_multimesh sizes the MultiMesh")
+	# Read back from the buffer: a headless (dummy) renderer keeps no instance transforms.
+	var f := mm.buffer
+	var xf := Transform3D(Vector3(f[0], f[4], f[8]), Vector3(f[1], f[5], f[9]), Vector3(f[2], f[6], f[10]), Vector3(f[3], f[7], f[11]))
+	check(xf.origin == Vector3(0, 0, 50) and (-xf.basis.z).normalized().is_equal_approx(Vector3(0, 0, 1)) and is_equal_approx(xf.basis.z.length(), 0.3),
+		"instances face along the velocity, stretched by speed x stretch")
+	check(p.remove(c) and not p.remove(c), "remove")
+	check(b != c, "ids are not reused")
+
+
+func _projectile_world() -> void:
+	# A wall 0.2 m thick at x = 5 on the root world's physics.
+	var wall := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.2, 10, 10)
+	cs.shape = box
+	wall.add_child(cs)
+	wall.position = Vector3(5, 0, 0)
+	root.add_child(wall)
+	await physics_frame
+	await physics_frame
+	var t := SpatialQuery.new()
+	t.set_item(1, Vector3(3, 0, 0), 0.5)
+	t.set_item(2, Vector3(8, 0, 0), 0.5)
+	var p := ProjectileSim.new()
+	p.targets = t
+	p.world = root.world_3d
+	p.world_collision_mask = 1
+	p.spawn(Vector3(0, 0, 0), Vector3(60, 0, 0), 1.0, 0.05, 3.0, 0xFFFFFFFF, 0, 5)
+	var seen := []
+	var at := Vector3.ZERO
+	for i in 20:
+		p.step(1.0 / 60.0)
+		var ev := p.get_events()
+		for k in ev.ids.size():
+			seen.append(ev.kinds[k])
+			at = ev.points[k]
+	check(seen == [ProjectileSim.EVENT_HIT, ProjectileSim.EVENT_WORLD] and is_equal_approx(at.x, 4.9), "the wall stops a piercing shot after the target in front of it: %s %s" % [seen, at])
+	p.world_collision_mask = 0
+	p.spawn(Vector3(0, 0, 0), Vector3(60, 0, 0), 1.0, 0.05, 3.0, 0xFFFFFFFF, 0, 5)
+	seen.clear()
+	for i in 20:
+		p.step(1.0 / 60.0)
+		seen.append_array(Array(p.get_events().targets))
+	check(seen.has(2), "with world_collision_mask 0 the world is ignored")
+	wall.queue_free()
 
 
 func _deterministic_math() -> void:

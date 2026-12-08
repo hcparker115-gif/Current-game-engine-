@@ -33,6 +33,8 @@ test_env = Environment(CXX=env["CXX"], CXXFLAGS=["-std=c++17", "-O2", "-ffp-cont
 core_objs = [test_env.Object(f"build/obj/{os.path.splitext(os.path.basename(str(s)))[0]}", s) for s in core_sources]
 test_bin = test_env.Program("build/test_crowd", ["tests/test_crowd.cpp"] + core_objs)
 bench_bin = test_env.Program("build/bench_crowd", ["tests/bench_crowd.cpp"] + core_objs)
+spatial_bin = test_env.Program("build/test_spatial", ["tests/test_spatial.cpp"] + core_objs)
+run_spatial = test_env.Command("build/.spatial_passed", spatial_bin, "$SOURCE && touch $TARGET")
 det_bin = test_env.Program("build/determinism", ["tests/determinism.cpp"] + core_objs)
 # Built with the tests so it always compiles; run nightly (tests/stress.cpp).
 stress_bin = test_env.Program("build/stress", ["tests/stress.cpp"] + core_objs)
@@ -46,4 +48,4 @@ run_dmath = test_env.Command("build/.dmath_passed", [dmath_bin, "tests/dmath_exp
 run_tests = test_env.Command("build/.tests_passed", test_bin, "$SOURCE && touch $TARGET")
 run_det = test_env.Command("build/.determinism_passed", [det_bin, "tests/determinism_expected.txt"],
                            "${SOURCES[0]} --check ${SOURCES[1]} && touch $TARGET")
-Alias("tests", [run_tests, run_det, run_dmath, run_golden, run_perf, bench_bin, stress_bin])
+Alias("tests", [run_tests, run_spatial, run_det, run_dmath, run_golden, run_perf, bench_bin, stress_bin])

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectileSim" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Many shots as rows of arrays: moved, swept against targets and the physics world, and drawn with one MultiMesh.
+	</brief_description>
+	<description>
+		Bullets, spit globs, grenades and tracers live for a second or two and do the same thing each frame: move, check what they crossed, maybe hit it. As scene nodes, a thousand of them are a thousand nodes, a thousand script calls and a thousand ray queries. [ProjectileSim] keeps them as rows of arrays and steps them all in C++.
+		[codeblock]
+		var shots := ProjectileSim.new()
+		shots.targets = enemies_query                  # a SpatialQuery of what can be hit
+		shots.world = get_world_3d()
+		shots.world_collision_mask = 1                 # walls and floors stop shots
+		@onready var mm: MultiMesh = $Shots.multimesh  # TRANSFORM_3D
+
+		func fire(from: Vector3, dir: Vector3):
+		    shots.spawn(from, dir * 60.0, 12.0, 0.05, 2.0, 1, player_handle)
+
+		func _physics_process(delta):
+		    if shots.step(delta) &gt; 0:
+		        var ev := shots.get_events()
+		        for i in ev.ids.size():
+		            if ev.kinds[i] == ProjectileSim.EVENT_HIT:
+		                hurt(ev.targets[i], ev.damage[i])
+		            elif ev.kinds[i] == ProjectileSim.EVENT_WORLD:
+		                spark(ev.points[i], ev.normals[i])
+		    shots.update_multimesh(mm, 0.02)
+		[/codeblock]
+		Each step moves every projectile (velocity, then gravity and drag, semi-implicit), sweeps its sphere along the move against [member targets] and casts a ray against the physics world when [member world] and [member world_collision_mask] are set. A target hit before the world hit is reported; a shot with [code]pierce[/code] left flies on through it, and each target is hit at most once by the same shot. The shot stops at the world, at its last pierced target, or when its life runs out. A shot that goes non-finite or leaves ±10,000,000 units expires where it was.
+		Projectiles step in spawn order and [SpatialQuery] answers are sorted, so the same inputs give the same events in the same order. Ids are never 0 and never reused while a projectile is alive (a slot's id changes each time it is reused).
+		On a 2.1 GHz Xeon, 1000 shots with a world ray each step in about 0.22 ms a frame (0.83 ms as nodes stepped from GDScript), and in 0.13 ms against 400 target spheres without world rays. The world rays are most of the cost: each goes through Godot's physics query API.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear">
+			<return type="void" />
+			<description>
+			Removes every projectile without events.
+		</description>
+		</method>
+		<method name="get_count" qualifiers="const">
+			<return type="int" />
+			<description>
+			Returns the number of live projectiles.
+		</description>
+		</method>
+		<method name="get_events" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+			The events of the last [method step], as a Dictionary of parallel arrays in the order they happened:
+			- [code]ids[/code] ([PackedInt64Array]): the projectile
+			- [code]kinds[/code] ([PackedByteArray]): an [enum EventKind]
+			- [code]targets[/code] ([PackedInt64Array]): the target's handle for [constant EVENT_HIT], else 0
+			- [code]tags[/code] ([PackedInt32Array]) and [code]damage[/code] ([PackedFloat32Array]): as spawned
+			- [code]points[/code], [code]normals[/code] ([PackedVector3Array]): where it hit and the surface normal there (for an expiry, where it was and zero)
+			- [code]velocities[/code] ([PackedVector3Array]): its velocity at that moment
+			- [code]stopped[/code] ([PackedByteArray]): 1 if this ended the projectile, 0 if it pierced and flies on
+		</description>
+		</method>
+		<method name="get_ids" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+			Returns the ids of the live projectiles, in step order. [method get_positions] and [method get_velocities] use the same order.
+		</description>
+		</method>
+		<method name="get_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="id" type="int" />
+			<description>
+			Returns the projectile's position (an error and [code]Vector3.ZERO[/code] if it is not alive).
+		</description>
+		</method>
+		<method name="get_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+			Returns the positions of the live projectiles, in step order.
+		</description>
+		</method>
+		<method name="get_velocities" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+			Returns the velocities of the live projectiles, in step order.
+		</description>
+		</method>
+		<method name="get_velocity" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="id" type="int" />
+			<description>
+			Returns the projectile's velocity (an error and [code]Vector3.ZERO[/code] if it is not alive).
+		</description>
+		</method>
+		<method name="is_alive" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+			Returns [code]true[/code] while the projectile has not stopped or expired.
+		</description>
+		</method>
+		<method name="remove">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+			Removes the projectile without an event. Returns [code]false[/code] if it was not alive.
+		</description>
+		</method>
+		<method name="spawn">
+			<return type="int" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="velocity" type="Vector3" />
+			<param index="2" name="damage" type="float" default="0.0" />
+			<param index="3" name="radius" type="float" default="0.05" />
+			<param index="4" name="life" type="float" default="3.0" />
+			<param index="5" name="layers" type="int" default="4294967295" />
+			<param index="6" name="owner" type="int" default="0" />
+			<param index="7" name="pierce" type="int" default="0" />
+			<param index="8" name="tag" type="int" default="0" />
+			<param index="9" name="gravity_scale" type="float" default="0.0" />
+			<param index="10" name="drag" type="float" default="0.0" />
+			<description>
+			Adds a projectile and returns its id, or 0 (with an error) if a number is not finite, [param radius], [param life] or [param pierce] is negative, or the limit of 1,048,576 live projectiles is reached. [param velocity] is in units per second. [param damage] and [param tag] are only carried into events ([param tag] can name the weapon). It hits targets in [param layers], never the target [param owner], and passes through [param pierce] targets before it stops. [param gravity_scale] multiplies [member gravity]; [param drag] is the fraction of speed lost per second.
+		</description>
+		</method>
+		<method name="step">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+			Moves every projectile by [param delta] seconds and returns how many events happened. Read them with [method get_events] before the next step. Projectiles that stopped or expired are removed.
+		</description>
+		</method>
+		<method name="update_multimesh" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="multimesh" type="MultiMesh" />
+			<param index="1" name="stretch" type="float" default="0.0" />
+			<description>
+			Writes one instance per live projectile into [param multimesh], which must use [constant MultiMesh.TRANSFORM_3D]: placed at the projectile and facing along its velocity (-Z forward, as Godot looks). With [param stretch] above 0, the instance is scaled on Z to [param stretch] seconds of travel, for tracers and streaks; 0 keeps the mesh's own length. The instance count grows in powers of two and [member MultiMesh.visible_instance_count] is set to the live count. Instance colours and custom data, if the MultiMesh uses them, are left at white and zero.
+		</description>
+		</method>
+	</methods>
+	<members>
+		<member name="gravity" type="Vector3" setter="set_gravity" getter="get_gravity" default="Vector3(0, -9.8, 0)">
+			The acceleration applied to projectiles with a [code]gravity_scale[/code], times that scale.
+		</member>
+		<member name="targets" type="SpatialQuery" setter="set_targets" getter="get_targets">
+			The [SpatialQuery] of things projectiles can hit. A projectile hits items that share a bit with its [code]layers[/code]. [code]null[/code]: no targets.
+		</member>
+		<member name="world" type="World3D" setter="set_world" getter="get_world">
+			The physics world projectiles collide with, usually [method Node3D.get_world_3d]. Used only with a non-zero [member world_collision_mask].
+		</member>
+		<member name="world_collision_mask" type="int" setter="set_world_collision_mask" getter="get_world_collision_mask" default="0">
+			The physics layers that stop projectiles. 0 (the default) does not cast against the world at all.
+		</member>
+		<member name="world_exclude" type="RID[]" setter="set_world_exclude" getter="get_world_exclude" default="[]">
+			Physics bodies the world rays ignore, such as the shooter's own body ([method CollisionObject3D.get_rid]).
+		</member>
+	</members>
+	<constants>
+		<constant name="EVENT_HIT" value="0" enum="EventKind">
+			The projectile hit a target in [member targets].
+		</constant>
+		<constant name="EVENT_WORLD" value="1" enum="EventKind">
+			The projectile hit the physics world. It always stops.
+		</constant>
+		<constant name="EVENT_EXPIRED" value="2" enum="EventKind">
+			The projectile's life ran out (or it left the world's range).
+		</constant>
+	</constants>
+</class>

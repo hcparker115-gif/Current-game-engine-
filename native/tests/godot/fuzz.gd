@@ -8,7 +8,7 @@
 #   godot --headless --path native/tests/godot -s fuzz.gd [-- --rounds=N --seed=S]
 extends SceneTree
 
-const CLASSES := ["CrowdSim", "DeterministicMath", "GoldenTrace", "FlowField"]
+const CLASSES := ["CrowdSim", "DeterministicMath", "GoldenTrace", "FlowField", "SpatialQuery", "ProjectileSim"]
 # Methods that legitimately take a long time with a large state are still called,
 # just with bounded sizes; nothing is skipped.
 var rng := RandomNumberGenerator.new()
@@ -49,6 +49,9 @@ func _init() -> void:
 				for i in n:
 					var t: int = m.args[i].type if i < m.args.size() else TYPE_NIL
 					args.append(_value(t))
+				if m.name == "save" and not args.is_empty():
+					# A path the fuzz made up would be written wherever Godot was started from.
+					args[0] = ["", "user://no/such/dir/t", "user://fuzz_%s.trace" % str(args[0]).md5_text().left(1)][rng.randi() % 3]
 				obj.callv(m.name, args)
 				calls += 1
 			if obj is Node:
@@ -62,6 +65,19 @@ func _init() -> void:
 
 ## A plausible world first, so deep code paths are reached, not just input checks.
 func _setup(o: Object, life: int) -> void:
+	if o is SpatialQuery:
+		_fill_targets(o, 300 * (life + 1))
+		return
+	if o is ProjectileSim:
+		var t := SpatialQuery.new()
+		_fill_targets(t, 200)
+		o.targets = t
+		o.world = root.world_3d
+		o.world_collision_mask = 1 if life % 2 == 0 else 0
+		for i in 300:
+			o.spawn(Vector3(rng.randf_range(-40, 40), 1, rng.randf_range(-40, 40)), Vector3(rng.randf_range(-60, 60), rng.randf_range(-5, 5), rng.randf_range(-60, 60)),
+				1.0, 0.05, 2.0, 0xFFFFFFFF, i % 200 + 1, i % 3, i, float(i % 2))
+		return
 	if not o.has_method("configure"):
 		return
 	var w := 24 + life * 8
@@ -84,6 +100,11 @@ func _setup(o: Object, life: int) -> void:
 	o.rebuild_field()
 	for i in 200:
 		o.spawn(i % 2, Vector2(rng.randf() * w * 8, rng.randf() * h * 8), 10.0, 2.0, 0.5, i % 7 == 0)
+
+
+func _fill_targets(q: SpatialQuery, n: int) -> void:
+	for i in n:
+		q.set_item(i + 1, Vector3(rng.randf_range(-40, 40), rng.randf_range(0, 2), rng.randf_range(-40, 40)), rng.randf_range(0.1, 1.5), 1 << (i % 3))
 
 
 func _num() -> float:
@@ -129,6 +150,8 @@ func _value(t: int) -> Variant:
 		TYPE_FLOAT: return _num()
 		TYPE_STRING: return ["", "x", "\u0000", "🙂".repeat(50)][rng.randi() % 4]
 		TYPE_VECTOR2: return Vector2(_num(), _num())
+		TYPE_VECTOR3: return Vector3(_num(), _num(), _num()) if rng.randf() < 0.5 else Vector3(rng.randf_range(-50, 50), rng.randf_range(-2, 3), rng.randf_range(-50, 50))
+		TYPE_AABB: return AABB(Vector3(_num(), _num(), _num()), Vector3(_num(), _num(), _num()))
 		TYPE_VECTOR2I: return Vector2i(_int() if rng.randf() < 0.3 else rng.randi_range(-3, 80), _int() if rng.randf() < 0.3 else rng.randi_range(-3, 60))
 		TYPE_RECT2: return Rect2(_num(), _num(), _num(), _num())
 		TYPE_COLOR: return Color(_num(), _num(), _num(), _num())
@@ -145,7 +168,21 @@ func _value(t: int) -> Variant:
 			for i in rng.randi_range(0, 40):
 				cells.append(_value(TYPE_VECTOR2I) if rng.randf() < 0.9 else Vector2i(-1, 99999))
 			return cells
-		TYPE_OBJECT: return null if rng.randf() < 0.5 else root
+		TYPE_OBJECT:
+			match rng.randi() % 6:
+				0: return null
+				1: return root
+				2: return SpatialQuery.new()
+				3: return root.world_3d
+				4:
+					var mm := MultiMesh.new()
+					mm.transform_format = MultiMesh.TRANSFORM_3D
+					mm.use_colors = rng.randf() < 0.5
+					return mm
+				_:
+					var mm2 := MultiMesh.new()
+					mm2.transform_format = MultiMesh.TRANSFORM_2D
+					return mm2
 		TYPE_PACKED_BYTE_ARRAY:
 			var a := PackedByteArray()
 			a.resize(_array_len())
@@ -166,6 +203,11 @@ func _value(t: int) -> Variant:
 			var a := PackedFloat32Array()
 			for i in _array_len():
 				a.append(_num())
+			return a
+		TYPE_PACKED_VECTOR3_ARRAY:
+			var a := PackedVector3Array()
+			for i in _array_len():
+				a.append(Vector3(_num(), _num(), _num()))
 			return a
 		TYPE_PACKED_VECTOR2_ARRAY:
 			var a := PackedVector2Array()

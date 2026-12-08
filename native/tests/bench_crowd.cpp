@@ -3,6 +3,8 @@
 #include "crowd.h"
 #include "drandom.h"
 #include "perf.h"
+#include "projectiles.h"
+#include "spatial_index.h"
 
 #include <atomic>
 #include <functional>
@@ -142,6 +144,88 @@ void field_rebuild(perf::Run &r, int size) {
 	r.measure(size >= 256 ? 20 : 200, rebuild);
 }
 
+// Gameplay modules (SpatialQuery and ProjectileSim cores), at the density of a busy
+// Fracture Line wave: bodies 0.7 to 1.4 across, the arena growing with the horde.
+std::vector<Vec3> bodies(int n, Rng &rng, std::vector<float> *radii = nullptr) {
+	const float side = std::sqrt(float(n)) * 3.0f;
+	std::vector<Vec3> p(n);
+	for (int i = 0; i < n; i++) {
+		p[i] = Vec3(rng.next_float() * 2 * side - side, 0, rng.next_float() * 2 * side - side);
+		if (radii) radii->push_back((0.7f + rng.next_float() * 0.7f) * 0.45f);
+	}
+	return p;
+}
+
+// Every body moves, then every body's separation push: one frame of a horde.
+void separation(perf::Run &r, int n) {
+	Rng rng;
+	rng.seed(5);
+	std::vector<float> rad;
+	std::vector<Vec3> p = bodies(n, rng, &rad);
+	SpatialIndex idx;
+	idx.set_cell_size(2.0f);
+	std::vector<int64_t> h(n);
+	for (int i = 0; i < n; i++) idx.set(h[i] = i + 1, p[i], rad[i], 1);
+	std::vector<Vec3> out;
+	int f = 0;
+	r.items(n);
+	auto frame = [&] {
+		f++;
+		for (int i = 0; i < n; i++) idx.move(h[i], p[i] + Vec3(std::sin(f * 0.1f + i), 0, std::cos(f * 0.13f + i)) * 0.05f);
+		idx.separation(h.data(), h.size(), SpatialIndex::ALL_LAYERS, true, out);
+	};
+	r.warmup(10, frame);
+	r.measure(200, frame);
+}
+
+// n/10 shooters each find their nearest of n bodies.
+void nearest(perf::Run &r, int n) {
+	Rng rng;
+	rng.seed(6);
+	std::vector<Vec3> p = bodies(n, rng);
+	SpatialIndex idx;
+	idx.set_cell_size(4.0f);
+	for (int i = 0; i < n; i++) idx.set(i + 1, p[i], 0.0f, 1);
+	std::vector<Vec3> shooters(n / 10);
+	for (auto &s : shooters) s = Vec3(rng.next_float() * 40 - 20, 0, rng.next_float() * 40 - 20);
+	std::vector<int64_t> out;
+	r.items((long long)shooters.size());
+	auto frame = [&] {
+		for (const Vec3 &s : shooters) idx.nearest(s, 1, INFINITY, SpatialIndex::ALL_LAYERS, 0, out);
+	};
+	r.warmup(10, frame);
+	r.measure(200, frame);
+}
+
+// n shots against 400 target spheres, topped up as they hit or expire.
+void projectiles(perf::Run &r, int n) {
+	Rng rng;
+	rng.seed(7);
+	const float side = std::sqrt(float(n)) * 4.0f;
+	SpatialIndex targets;
+	for (int i = 0; i < 400; i++) targets.set(i + 1, Vec3(rng.next_float() * 2 * side - side, 1, rng.next_float() * 2 * side - side), 0.5f, 1);
+	Projectiles ps;
+	ps.set_gravity(Vec3(0, 0, 0));
+	auto top_up = [&] {
+		while (ps.size() < size_t(n)) {
+			ProjectileDesc d;
+			d.pos = Vec3(rng.next_float() * 2 * side - side, 0.5f + rng.next_float() * 2.5f, rng.next_float() * 2 * side - side);
+			d.vel = Vec3(rng.next_float() * 40 - 20, rng.next_float() * 4 - 2, rng.next_float() * 40 - 20);
+			d.radius = 0.05f;
+			d.life = 2.0f;
+			d.damage = 1.0f;
+			ps.spawn(d);
+		}
+	};
+	r.items(n);
+	auto frame = [&] {
+		top_up();
+		ps.step(1.0f / 60.0f, &targets);
+	};
+	r.warmup(30, frame);
+	r.measure(300, frame);
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -154,5 +238,9 @@ int main(int argc, char **argv) {
 	s.add("step/agents=20000/civilians=1in3", [](perf::Run &r) { crowd_step(r, 20000, 1, 3); });
 	for (int size : {64, 256})
 		s.add("field_rebuild/" + std::to_string(size) + "x" + std::to_string(size), [size](perf::Run &r) { field_rebuild(r, size); });
+	for (int n : {400, 4000})
+		s.add("separation/bodies=" + std::to_string(n), [n](perf::Run &r) { separation(r, n); });
+	s.add("nearest/bodies=4000/shooters=400", [](perf::Run &r) { nearest(r, 4000); });
+	s.add("projectiles/shots=1000/targets=400", [](perf::Run &r) { projectiles(r, 1000); });
 	return perf::run_cli(argc, argv, s);
 }

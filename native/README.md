@@ -6,13 +6,15 @@ Game rules stay in GDScript, where they're easy to change and where the AI tooli
 them. Hot loops that GDScript can't run fast enough move here, behind small, explicit interfaces.
 
 The first module is **CrowdSim**: thousands of hostile agents that path, target, attack and keep apart.
+**SpatialQuery** and **ProjectileSim** take the per-frame loops most action games write in script (who is near,
+who is nearest, what did this shot hit, how hard do crowded bodies push apart) and answer them in C++.
 
 ## Layout
 
 ```
 src/core/     engine-free C++17: no Godot headers, unit-tested and benchmarked on their own
 src/godot/    thin bindings: Godot types in, Godot types out, ERR_FAIL_* on bad input
-tests/        unit tests, the determinism battle, bench_crowd.cpp (benchmarks); tests/godot/ binding tests and fuzzer
+tests/        unit tests (test_spatial.cpp, ...), the determinism battle, bench_crowd.cpp; tests/godot/ binding tests, fuzzer, bench_gameplay.gd
 tools/        api_docs.py, perf_gate.py, prepare_project.sh
 addons/current_native/ drop-in addon: current_native.gdextension + built libraries in bin/
 ```
@@ -153,6 +155,39 @@ It searches with a bucket queue (Dial's algorithm), since every step costs a sma
 exactly those of a heap-based Dijkstra (the unit tests compare the two on random grids), and it is about 1.75×
 faster. `max_distance` stops the search early on big maps.
 
+## SpatialQuery and ProjectileSim
+
+Full reference: [docs/api/SpatialQuery.md](../docs/api/SpatialQuery.md),
+[docs/api/ProjectileSim.md](../docs/api/ProjectileSim.md). Engine-free cores: `src/core/spatial_index.h`,
+`src/core/projectiles.h`.
+
+`SpatialQuery` holds spheres keyed by an int handle (an instance id works) in a hashed grid over x and z, and
+answers sphere and box queries, nearest and k-nearest, swept spheres and rays, overlapping pairs and separation
+pushes. `ProjectileSim` keeps shots as rows of arrays, steps them all at once against a `SpatialQuery` of targets
+and (optionally) the physics world, returns hits as one set of event arrays and draws them with one MultiMesh.
+
+```gdscript
+var q := SpatialQuery.new()
+q.set_item(enemy.get_instance_id(), enemy.global_position, 0.5)
+q.move_items(handles, positions)              # once a frame
+var push := q.get_separation(handles)         # one Vector3 per handle
+var target := q.nearest(turret.global_position, 30.0)
+
+var shots := ProjectileSim.new()
+shots.targets = q
+shots.world = get_world_3d()
+shots.world_collision_mask = 1
+shots.spawn(muzzle, aim * 60.0, 12.0)
+shots.step(delta)
+var ev := shots.get_events()                  # ids, kinds, targets, points, normals, ...
+shots.update_multimesh($Shots.multimesh, 0.02)
+```
+
+Answers don't depend on insertion order or cell size: lists come back sorted, ties broken by handle, and
+projectiles step in spawn order, so the same inputs give the same events. `tests/test_spatial.cpp` checks every
+query against brute force at three cell sizes; `tests/godot/bench_gameplay.gd` times both against the GDScript
+they replace (see [Benchmarks](#gameplay-modules)).
+
 ## Benchmarks
 
 ### Sentinel Rise
@@ -192,6 +227,10 @@ size stays constant.
 | 5,000 agents on a 2048×2048 map | 1.33 | 266 |
 | Flow field rebuild, 64×64 | 0.32 | 78 per cell |
 | Flow field rebuild, 256×256 | 4.9 | 75 per cell |
+| Separation, 400 bodies (move all, then every push) | 0.03 | 66–85 |
+| Separation, 4,000 bodies | 0.46–0.59 | 114–148 |
+| Nearest of 4,000 bodies, 400 shooters | 0.05 | 120 per query |
+| 1,000 projectiles against 400 targets | 0.12–0.17 | 125–165 |
 
 CI runs these at every commit and at the one before it on the same machine, and fails if the geometric mean of
 the per-case changes is more than 10% slower (`tools/perf_gate.py`; the table goes in the job summary).
@@ -203,6 +242,34 @@ python3 tools/perf_gate.py --bin build/bench_crowd --ref main --build 'g++ -O2 -
 
 Cost per agent rises with density because packed crowds have more neighbours per cell. Above 1,024 agents the
 per-agent loop runs on Godot's WorkerThreadPool (`threaded`, on by default) with identical results.
+
+### Gameplay modules
+
+`tests/godot/bench_gameplay.gd`, headless Godot 4.7.1, Xeon 2.1 GHz, ms per frame. The GDScript columns are the
+code Fracture Line runs today (every enemy against every other in `enemy.gd`; spit globs as nodes, each stepped
+with a physics ray in `game.gd`) and, for separation, the same work with a GDScript spatial hash, so the native
+number isn't only compared against an O(n²) loop. Every column includes the script work of moving the bodies and
+handing the positions over.
+
+| Work | Count | Fracture Line's GDScript | GDScript spatial hash | Native | vs Fracture Line | vs hash |
+|---|---:|---:|---:|---:|---:|---:|
+| Separation, every enemy every frame | 40 | 0.39 | 0.15 | 0.013 | 30× | 12× |
+| | 400 | 39.8 | 2.2 | 0.20 | 198× | 11× |
+| | 4,000 | 4,801 | 16.8 | 1.75 | 2,737× | 10× |
+| Nearest enemy for n/10 shooters | 40 | 0.023 | — | 0.002 | 10× | — |
+| | 400 | 2.5 | — | 0.022 | 113× | — |
+| | 4,000 | 189 | — | 0.14 | 1,378× | — |
+| Projectiles, a world ray each | 100 | 0.077 | — | 0.023 | 3× | — |
+| | 1,000 | 0.83 | — | 0.22 | 4× | — |
+| | 10,000 | 11.7 | — | 2.3 | 5× | — |
+
+- **Same answers:** native separation matches the script's push to within 2e-7 (float32 against float64), and
+  nearest returns the same enemy for every shooter.
+- **Projectiles are bound by the world rays:** each goes through Godot's physics query API, which returns a
+  Dictionary per ray. Against 400 target spheres and no world rays, 1,000 shots take 0.13 ms and 10,000 take 1.3 ms.
+- **The script around the call costs too:** the engine-free cores (table above) do separation at 400 bodies in
+  0.03 ms and nearest in 0.05 ms, so most of the 0.20 and 0.14 ms here is GDScript gathering positions and
+  reading results. Keeping positions in a packed array instead of per-enemy dictionaries recovers most of it.
 
 ## Known issues
 

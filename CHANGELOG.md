@@ -44,6 +44,15 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   and finds the walkable parts of each map with no way to or from the largest. A marker in the profile's new
   `spawn_groups` standing on one is an error; other islands of `island_min_area` (2 m²) or more are info. On
   Fracture Line's old Docks geometry it finds the pocket west of the dock stairs that hung a wave.
+- **Current Native:** `SpatialQuery` and `ProjectileSim`, for the per-frame loops action games write in script.
+  `SpatialQuery` answers near, nearest, swept-sphere, overlapping-pair and separation questions about many
+  spheres; `ProjectileSim` steps many shots together against a `SpatialQuery` of targets and the physics world,
+  returns hits as event arrays and draws them with one MultiMesh. Answers come back in a stable order, so the same
+  inputs give the same results. Against the GDScript in Fracture Line (`native/tests/godot/bench_gameplay.gd`):
+  separation for 400 enemies takes 0.20 ms a frame instead of 40 ms (11× faster than a GDScript spatial hash too),
+  the nearest of 4,000 enemies for 400 shooters 0.14 ms instead of 189 ms, and 1,000 shots with a world ray each
+  0.22 ms instead of 0.83 ms. The new cases are in the CI perf gate. Tested against brute force
+  (`native/tests/test_spatial.cpp`, also under the sanitizers), in the bindings test and in the fuzzer.
 - **Current AI:** replies cost an agent about half as much on a 121-node level (24,600 to 12,800 estimated
   tokens over a typical session, measured by the new `ai/tests/usage.py`). `scene_tree` takes
   `format: "outline"`: indented text that writes identical sibling subtrees once (`Crate{0..39} (StaticBody3D)
@@ -62,6 +71,8 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
 
 ### Fixed
 
+- **Tests:** the bindings fuzzer sent its random values to `GoldenTrace.save` as paths, leaving hundreds of
+  files named after them wherever Godot was started. It now saves to `user://` (and to paths that must fail).
 - **Current Native:** a `CrowdSim` agent id is never reused. Slot generations are 12 bits, and the 4097th reuse of
   a slot used to hand out the first id again, so a script holding a dead agent's id could hit a new one. A slot is
   now retired when its generation would wrap (one slot per 4096 reuses; about four billion spawns fit).

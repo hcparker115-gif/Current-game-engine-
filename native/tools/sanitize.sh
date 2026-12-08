@@ -47,12 +47,14 @@ if [[ $which == all || $which == asan ]]; then
 	build "${asan[@]}" tests/test_dmath.cpp -o $out/test_dmath_asan
 	build "${asan[@]}" tests/test_golden.cpp -o $out/test_golden_asan
 	build "${asan[@]}" tests/test_perf.cpp -o $out/test_perf_asan
+	build "${asan[@]}" tests/test_spatial.cpp "${core[@]}" -o $out/test_spatial_asan
 	wait_all
 	run "crowd (asan+ubsan)" $out/test_crowd_asan
 	run "determinism (asan+ubsan)" $out/determinism_asan --check tests/determinism_expected.txt
 	run "dmath (asan+ubsan)" $out/test_dmath_asan tests/dmath_expected.txt
 	run "golden (asan+ubsan)" $out/test_golden_asan
 	run "perf harness (asan+ubsan)" $out/test_perf_asan
+	run "spatial index and projectiles (asan+ubsan)" $out/test_spatial_asan
 fi
 
 if [[ $which == all || $which == tsan ]]; then

@@ -91,6 +91,8 @@ The library is built against godot-cpp `godot-4.5-stable`. Those bindings load o
 |---|---|---|
 | Crowds: flow-field pathing, spatial hashing, batched drawing; hostile and civilian agents (flee, shelter, hunted); maps up to 4096² with incremental and background field rebuilds | `CrowdSim` (Node2D) | [API](api/CrowdSim.md) |
 | Flow fields: grid pathing for many units, costs, four- or eight-way, distance cap, incremental update | `FlowField` (RefCounted), `src/core/grid_field.h` | [API](api/FlowField.md) |
+| Spatial queries: near, nearest, swept spheres, overlapping pairs and separation pushes for many bodies, in a stable order | `SpatialQuery` (RefCounted), `src/core/spatial_index.h` | [API](api/SpatialQuery.md) |
+| Projectiles: many shots stepped together against targets and the physics world, events as arrays, one MultiMesh | `ProjectileSim` (RefCounted), `src/core/projectiles.h` | [API](api/ProjectileSim.md) |
 | Deterministic maths: fdlibm trig, exp and log; PCG32 and Mulberry32; hashes; fixed steps | `DeterministicMath` (static), `src/core/dmath.h`, `drandom.h` | [API](api/DeterministicMath.md) |
 | Golden tests: checkpoint hashes, saved traces, first-divergence reports | `GoldenTrace` (RefCounted), `src/core/golden.h` | [API](api/GoldenTrace.md) |
 | Benchmarks: timed cases, p50/p95, JSON for the CI gate | `src/core/perf.h`, `tools/perf_gate.py` | — |

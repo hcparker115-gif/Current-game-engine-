@@ -2,6 +2,8 @@
 #include "deterministic_math.h"
 #include "flow_field.h"
 #include "golden_trace.h"
+#include "projectile_sim.h"
+#include "spatial_query.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -16,6 +18,8 @@ static void initialize_current_native(ModuleInitializationLevel level) {
 	GDREGISTER_CLASS(current::DeterministicMath);
 	GDREGISTER_CLASS(current::GoldenTrace);
 	GDREGISTER_CLASS(current::FlowField);
+	GDREGISTER_CLASS(current::SpatialQuery);
+	GDREGISTER_CLASS(current::ProjectileSim);
 }
 
 static void uninitialize_current_native(ModuleInitializationLevel level) {

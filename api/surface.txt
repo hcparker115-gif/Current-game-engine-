@@ -235,7 +235,49 @@ native GoldenTrace.get_text() -> String const
 native GoldenTrace.hash(value: Variant) -> String static
 native GoldenTrace.put(value: Variant) -> GoldenTrace
 native GoldenTrace.save(path: String) -> int const
+native ProjectileSim.EVENT_EXPIRED = 2 (EventKind)
+native ProjectileSim.EVENT_HIT = 0 (EventKind)
+native ProjectileSim.EVENT_WORLD = 1 (EventKind)
+native ProjectileSim.clear() -> void
+native ProjectileSim.get_count() -> int const
+native ProjectileSim.get_events() -> Dictionary const
+native ProjectileSim.get_ids() -> PackedInt64Array const
+native ProjectileSim.get_position(id: int) -> Vector3 const
+native ProjectileSim.get_positions() -> PackedVector3Array const
+native ProjectileSim.get_velocities() -> PackedVector3Array const
+native ProjectileSim.get_velocity(id: int) -> Vector3 const
+native ProjectileSim.gravity: Vector3
+native ProjectileSim.is_alive(id: int) -> bool const
+native ProjectileSim.remove(id: int) -> bool
+native ProjectileSim.spawn(position: Vector3, velocity: Vector3, damage: float = 0.0, radius: float = 0.05, life: float = 3.0, layers: int = 4294967295, owner: int = 0, pierce: int = 0, tag: int = 0, gravity_scale: float = 0.0, drag: float = 0.0) -> int
+native ProjectileSim.step(delta: float) -> int
+native ProjectileSim.targets: SpatialQuery
+native ProjectileSim.update_multimesh(multimesh: MultiMesh, stretch: float = 0.0) -> void const
+native ProjectileSim.world: World3D
+native ProjectileSim.world_collision_mask: int
+native ProjectileSim.world_exclude: RID[]
+native SpatialQuery.cell_size: float
+native SpatialQuery.clear() -> void
+native SpatialQuery.get_handles() -> PackedInt64Array const
+native SpatialQuery.get_item_count() -> int const
+native SpatialQuery.get_item_position(handle: int) -> Vector3 const
+native SpatialQuery.get_item_radius(handle: int) -> float const
+native SpatialQuery.get_pairs(margin: float = 0.0, layers: int = 4294967295) -> PackedInt64Array const
+native SpatialQuery.get_separation(handles: PackedInt64Array, layers: int = 4294967295, planar: bool = true) -> PackedVector3Array const
+native SpatialQuery.has_item(handle: int) -> bool const
+native SpatialQuery.move_item(handle: int, position: Vector3) -> bool
+native SpatialQuery.move_items(handles: PackedInt64Array, positions: PackedVector3Array) -> int
+native SpatialQuery.nearest(center: Vector3, max_distance: float = inf, layers: int = 4294967295, ignore: int = 0) -> int const
+native SpatialQuery.nearest_k(center: Vector3, count: int, max_distance: float = inf, layers: int = 4294967295, ignore: int = 0) -> PackedInt64Array const
+native SpatialQuery.query_box(box: AABB, layers: int = 4294967295) -> PackedInt64Array const
+native SpatialQuery.query_sphere(center: Vector3, radius: float, layers: int = 4294967295, max_results: int = 0) -> PackedInt64Array const
+native SpatialQuery.raycast(from: Vector3, to: Vector3, radius: float = 0.0, layers: int = 4294967295, ignore: PackedInt64Array = PackedInt64Array()) -> Dictionary const
+native SpatialQuery.remove_item(handle: int) -> bool
+native SpatialQuery.set_item(handle: int, position: Vector3, radius: float = 0.5, layers: int = 1) -> bool
+native SpatialQuery.sweep(from: Vector3, to: Vector3, radius: float = 0.0, layers: int = 4294967295, ignore: PackedInt64Array = PackedInt64Array(), max_hits: int = 0) -> Dictionary const
 native class CrowdSim extends Node2D
 native class DeterministicMath extends Object
 native class FlowField extends RefCounted
 native class GoldenTrace extends RefCounted
+native class ProjectileSim extends RefCounted
+native class SpatialQuery extends RefCounted
