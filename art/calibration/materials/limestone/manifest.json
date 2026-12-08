@@ -2,7 +2,7 @@
   "schema_version": "0.3",
   "id": "TC-MAT-000002",
   "version": "0.1.0",
-  "status": "proposed",
+  "status": "approved",
   "category": "material",
   "tags": [
     "pilot",
@@ -14,7 +14,7 @@
   "style": {
     "id": "neutral-calibration",
     "version": "0.2.0",
-    "sha256": null
+    "sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0"
   },
   "source": {
     "uri": "art/calibration/materials/limestone/recipe.json",
@@ -230,13 +230,19 @@
     },
     {
       "id": "owner-review",
-      "state": "pending",
-      "reason": "identity: matte warm neutral limestone; never polished marble, concrete, wet clay or exaggerated cracks"
+      "state": "pass",
+      "reason": "Owner approval in the implementation session, 2026-12-08: pilot material approved after its boards passed on the RTX 5070 Ti (AD-008 runs 1-2 and the AD-010 regression run); style profile neutral-calibration 0.2.0 (Proposal A)"
     }
   ],
   "validation": {
-    "state": "pending",
-    "report_uri": null
+    "state": "pass",
+    "report_uri": "art/calibration/materials/limestone/validation.json"
   },
-  "approval": null
+  "approval": {
+    "owner": "Elf",
+    "reference": "Owner approval in the implementation session, 2026-12-08: pilot material approved after its boards passed on the RTX 5070 Ti (AD-008 runs 1-2, AD-010 regression); style profile neutral-calibration 0.2.0 (Proposal A)",
+    "date": "2026-12-08",
+    "output_sha256": "99d43b9fb8c64025cf48b62ba6f49da0196bb385de23f1805d97329a984e62dd",
+    "profile_sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0"
+  }
 }

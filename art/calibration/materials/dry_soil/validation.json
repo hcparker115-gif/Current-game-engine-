@@ -1,0 +1,33 @@
+{
+  "id": "TC-MAT-000005",
+  "version": "0.1.0",
+  "output_sha256": "bc23695cbd40aae9d4fe48c15d65d3059b4ae44cabc13cf45ea9a8cd39c9762e",
+  "profile": "art/styles/neutral-calibration/0.2.0.json",
+  "profile_sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0",
+  "tests": [
+    {
+      "id": "bake-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/materials/dry_soil/bake_report.json",
+      "reason": "35 checks: ranges, unit normals, height peak-to-valley, sub-texel filtering, seams, pattern direction, OpenGL swatch"
+    },
+    {
+      "id": "godot-import",
+      "state": "pass",
+      "reason": "tools/validate_board.gd: 97 checks",
+      "report_uri": "art/calibration/materials/dry_soil/godot_report.json"
+    },
+    {
+      "id": "board-render-gpu",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-boards-pilots-rtx5070ti/dry_soil/summary.json",
+      "state": "pass",
+      "reason": "RTX 5070 Ti, Vulkan, 20 images, all checks pass (isotropic highlight is round (v/h 0.75 within 0.67..1.5)); GPU median p50 1.2 ms; 0.31 levels mean from the software render"
+    },
+    {
+      "id": "owner-review",
+      "state": "pass",
+      "reason": "Owner approval in the implementation session, 2026-12-08: pilot material approved after its boards passed on the RTX 5070 Ti (AD-008 runs 1-2 and the AD-010 regression run); style profile neutral-calibration 0.2.0 (Proposal A)"
+    }
+  ],
+  "checked_by": "art/tools/manifest_check.py"
+}

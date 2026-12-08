@@ -1,0 +1,33 @@
+{
+  "id": "TC-MAT-000002",
+  "version": "0.1.0",
+  "output_sha256": "99d43b9fb8c64025cf48b62ba6f49da0196bb385de23f1805d97329a984e62dd",
+  "profile": "art/styles/neutral-calibration/0.2.0.json",
+  "profile_sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0",
+  "tests": [
+    {
+      "id": "bake-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/materials/limestone/bake_report.json",
+      "reason": "35 checks: ranges, unit normals, height peak-to-valley, sub-texel filtering, seams, pattern direction, OpenGL swatch"
+    },
+    {
+      "id": "godot-import",
+      "state": "pass",
+      "reason": "tools/validate_board.gd: 97 checks",
+      "report_uri": "art/calibration/materials/limestone/godot_report.json"
+    },
+    {
+      "id": "board-render-gpu",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-boards-pilots-rtx5070ti/limestone/summary.json",
+      "state": "pass",
+      "reason": "RTX 5070 Ti, Vulkan, 20 images, all checks pass (isotropic highlight is round (v/h 0.85 within 0.67..1.5)); GPU median p50 1.1 ms; 0.16 levels mean from the software render"
+    },
+    {
+      "id": "owner-review",
+      "state": "pass",
+      "reason": "Owner approval in the implementation session, 2026-12-08: pilot material approved after its boards passed on the RTX 5070 Ti (AD-008 runs 1-2 and the AD-010 regression run); style profile neutral-calibration 0.2.0 (Proposal A)"
+    }
+  ],
+  "checked_by": "art/tools/manifest_check.py"
+}

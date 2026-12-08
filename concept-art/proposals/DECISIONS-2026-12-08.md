@@ -5,7 +5,8 @@ These were recorded after the AD-010 regression run on the owner's RTX 5070 Ti (
 
 | Item | Decision | Where it is applied |
 |---|---|---|
-| Kit (AD-009) | **Approved.** | Every piece's and the shader's `owner-review` test is `pass`. See "Kit approval" below for which records are `approved`. |
+| Kit (AD-009) | **Approved.** | All five pieces and the shader are `approved` (see below). |
+| Pilot materials | **Approved.** | TC-MAT-000002..000005 (see below). |
 | Weathering strength | **Depends on how a piece is used and the environment it is placed in.** It is not fixed in the asset. | The masks stay fixed per mesh. `wear_amount`, `grime_strength` and the weights are set per use. The board's values are only a demonstration (`kit/recipe.json` `strength_policy`; style profile 0.2.0). |
 | Proposal A | **Approved:** version the style profile. | `art/styles/neutral-calibration/0.1.0.json` (the original bytes, still pinned by brushed steel) and `0.2.0.json` (technical reference; labelled art-directed colour ranges allowed). The pilots, the kit and the shader use 0.2.0. |
 | D6 (large files) | **Plain Git for the current 2K pilot masters**, as RESPONSE-001 set out (left to the implementer: "wherever it makes the most sense"). | See "D6" below. |
@@ -13,11 +14,27 @@ These were recorded after the AD-010 regression run on the owner's RTX 5070 Ti (
 
 ## Kit approval
 
-An approved record may depend only on approved records. The records stand as follows:
-- **Approved:** `pipe_2m` (TC-GEO-000005, brushed steel) and the weathered-blend shader (TC-SHD-000001).
-- **Owner-reviewed, still `proposed`:** `wall_2m`, `doorway_2m`, `floor_2m` and `crate_0_6m`. They use limestone
-  and oak (TC-MAT-000002 and 000003), which are proposed. They can be approved, unchanged, once those two
-  materials are.
+An approved record may depend only on approved records:
+- The pipe (brushed steel) and the shader were approved first.
+- The wall, doorway, floor and crate were approved once their materials were (below).
+
+All five pieces and the shader are now `approved`.
+
+## Pilot materials
+
+**Approved** by the owner after the four pilots passed on the RTX 5070 Ti (AD-008 runs 1 and 2, and the AD-010
+regression run). They use style profile `neutral-calibration` 0.2.0:
+
+| Material | ID | Output digest |
+|---|---|---|
+| Limestone | TC-MAT-000002 | `99d43b9fb8c6…` |
+| Oak | TC-MAT-000003 | `b04904bbb122…` |
+| Woven canvas | TC-MAT-000004 | `a1df4a490c0d…` |
+| Dry soil | TC-MAT-000005 | `bc23695cbd40…` |
+
+11 of the 12 records are now approved: five materials, five kit pieces and the shader. A kit rebuild reproduces
+the approved pieces byte for byte. The calibration environment (TC-TEC-000001) is still `proposed`: it waits
+for the owner's review against the approved AD-001 concept image, which is not in the repository yet.
 
 ## D6
 

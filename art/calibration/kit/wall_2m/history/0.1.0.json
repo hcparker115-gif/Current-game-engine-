@@ -1,0 +1,126 @@
+{
+  "schema_version": "0.3",
+  "id": "TC-GEO-000001",
+  "version": "0.1.0",
+  "status": "approved",
+  "category": "mesh",
+  "tags": [
+    "pilot",
+    "ad-009",
+    "modular",
+    "procedural"
+  ],
+  "style": {
+    "id": "neutral-calibration",
+    "version": "0.2.0",
+    "sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0"
+  },
+  "source": {
+    "uri": "art/calibration/kit/recipe.json",
+    "sha256": "ce979a3331a000323d23fbeaa82a812f69767d75a8629d0585a8ecc3049924ed",
+    "recipe_uri": "art/calibration/kit/recipe.json",
+    "recipe_sha256": "ce979a3331a000323d23fbeaa82a812f69767d75a8629d0585a8ecc3049924ed",
+    "license": "MIT",
+    "provenance": "Procedural: built by art/tools/forge_kit.py (Blender 4.0.2, bmesh; Cycles bake of the wear mask) from the kit recipe; no scans or third-party meshes. The Blender scene is art/calibration/kit/source/kit.blend (not hashed: Blender's saves are not byte-reproducible).",
+    "tools": [
+      {
+        "name": "Blender",
+        "version": "4.0.2"
+      },
+      {
+        "name": "forge_kit.py",
+        "uri": "art/tools/forge_kit.py",
+        "sha256": "62794127ed8a5cee34b188b7720fefcd9c35e6d5ee9a2c5529b8fb8058981d57"
+      },
+      {
+        "name": "forge_kit_blender.py",
+        "uri": "art/tools/forge_kit_blender.py",
+        "sha256": "5a6c57c77e7311a0d18263b1995fd679e163f9b2c53119161cf67a8e90c223d7"
+      },
+      {
+        "name": "material_kinds.py",
+        "uri": "art/tools/material_kinds.py",
+        "sha256": "aa3d5f23304744ec0f63c89338a8a21ecc7876c0bd44fed57acf746400e73f94"
+      },
+      {
+        "name": "git",
+        "version": "758606dda016ef812ca83b92f83dfb02e91948b1+dirty"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "id": "TC-MAT-000002",
+      "version": "0.1.0",
+      "sha256": "99d43b9fb8c64025cf48b62ba6f49da0196bb385de23f1805d97329a984e62dd"
+    }
+  ],
+  "variants": [
+    {
+      "name": "runtime glTF (render mesh, UV1 physical, UV2 unique, convex collision boxes)",
+      "tier": "high",
+      "platform": "any",
+      "uri": "art/calibration/kit/wall_2m/wall_2m.glb",
+      "sha256": "aa7bf4bb32636314454eb1fe329d97171707d6c66d292268ad022a9beb4761f1",
+      "bytes": 88644,
+      "resident_bytes": null
+    }
+  ],
+  "physical": {
+    "dimensions_m": [
+      2.0,
+      3.0,
+      0.25
+    ],
+    "pivot": "bottom-left corner on the wall's centre plane; the wall spans +X 0..2 m, +Y 0..3 m, Z -0.125..0.125 m; walls chain every 2 m. Front faces Godot +Z.",
+    "maps": [
+      {
+        "role": "weathering_mask",
+        "uri": "art/calibration/kit/wall_2m/wear_mask.png",
+        "color_space": "linear",
+        "sha256": "621b0b987bbeeac3bfa67740bdc31042b66145c199bd6555e03dea1fa9a6c3f6",
+        "size_px": [
+          512,
+          512
+        ],
+        "bit_depth": 8
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "geometry-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/kit/geometry_report.json",
+      "reason": "14 checks: finite, no degenerates, outward normals, size, grid, physical UV1, non-overlapping UV2, collision, wear mask, seam fit; 672 triangles"
+    },
+    {
+      "id": "godot-import",
+      "state": "pass",
+      "reason": "tools/validate_kit.gd: 11 checks on llvmpipe (LLVM 20.1.2, 256 bits)",
+      "report_uri": "art/calibration/kit/godot_report.json"
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pass",
+      "reason": "RTX 5070 Ti, Vulkan (regression run AD-010): 44 kit-board images, weathering check passes (weathered 1.2% darker than clean under neutral daylight); GPU median p50 1.5 ms, worst p99 6.6 ms; 0.67 levels mean from the software render (wireframe line rasterisation differs by up to 3.5)",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-regression-rtx5070ti/kit/summary.json"
+    },
+    {
+      "id": "owner-review",
+      "state": "pass",
+      "reason": "Owner approval in the implementation session, 2026-12-08: kit approved after the AD-010 regression run on the RTX 5070 Ti (identity, modular fit, silhouettes). Weathering strength is set per use and environment, not fixed in the asset."
+    }
+  ],
+  "validation": {
+    "state": "pass",
+    "report_uri": "art/calibration/kit/wall_2m/validation.json"
+  },
+  "approval": {
+    "owner": "Elf",
+    "reference": "Owner approval in the implementation session, 2026-12-08: AD-009 kit approved after the AD-010 regression run (RTX 5070 Ti); weathering strength set per use and environment; IDs per RESERVATION-002; approved once its materials were",
+    "date": "2026-12-08",
+    "output_sha256": "b8e2df61ceeaced70576a2a7f4437d7e8e87286dc65c91359d42017e625c231d",
+    "profile_sha256": "5893abf5c6e3f791ed88455b658a779bcbac250258c6e4af47df6fbde00d5af0"
+  }
+}

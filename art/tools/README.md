@@ -244,9 +244,9 @@ Blender writes different bytes on every save, so it is not hashed.
 **Approved:** TC-MAT-000001 brushed steel 0.1.0 (owner, 2026-12-08), output `22c062a0…bcbc5d7f`. The weathered
 version is approved as is; its smudge repetition is noted.
 
-## Pilots (TC-MAT-000002..000005, proposed)
+## Pilots (TC-MAT-000002..000005, approved 2026-12-08)
 
-Baked from the RESPONSE-001 table; nothing here is approved. All four pass their bake checks and the Godot
+Baked from the RESPONSE-001 table. The owner approved all four on 2026-12-08, after their GPU runs. All four pass their bake checks and the Godot
 checks (97 per board). Their boards have run on the software renderer only. Output digests:
 
 | Material | ID | Tile | Output digest |
@@ -366,11 +366,9 @@ Found and fixed while building it:
 **GPU:** the regression run (RTX 5070 Ti) passes, and the board's weathering reads 1.2% darker, as it did on the
 software renderer. The pieces' and the shader's `board-render-gpu` tests pass.
 
-**Owner decision (2026-12-08):** the kit is approved.
-- `pipe_2m` and the shader are `approved`.
-- The wall, doorway, floor and crate pass owner review but stay `proposed` until limestone and oak are
-  approved, because an approved record may depend only on approved records. `approve.py` now enforces this
-  before it writes anything.
+**Owner decision (2026-12-08):** the kit is approved. All five pieces and the shader are `approved`. The
+pipe and shader were approved first. The others followed once limestone and oak were approved, because an
+approved record may depend only on approved records. `approve.py` enforces this before it writes anything.
 - Weathering strength depends on how a piece is used and where it is placed. The masks are fixed; strength is
   set per use. See [DECISIONS-2026-12-08](../../concept-art/proposals/DECISIONS-2026-12-08.md).
 

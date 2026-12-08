@@ -110,11 +110,9 @@ measurement does notice colour. Whether the images *look* right is for a person 
   Still pending: shader-compile stutter measured on purpose, and any optional effects (each is A/B tested later).
 - **The approved AD-001 concept image** is not in the repository yet, so this scene has not been compared
   with it.
-- **Materials:** brushed steel is approved (0.1.0). Limestone, oak, woven canvas and dry soil are baked from the
-  RESPONSE-001 table and are `proposed`. Their boards have passed on the owner's GPU (two runs) and await owner
-  review (see [art/tools/README.md](../tools/README.md)).
-- **Kit (AD-009):** five pieces and the weathered-blend shader are `proposed`. They pass on the owner's GPU (the
-  regression run below) and await owner review.
+- **Materials:** all five are approved: brushed steel (0.1.0, style profile 0.1.0), and limestone, oak, woven
+  canvas and dry soil (0.1.0, style profile 0.2.0). See [art/tools/README.md](../tools/README.md).
+- **Kit (AD-009):** the five pieces and the weathered-blend shader are approved (owner, 2026-12-08).
 
 ## Regression build (AD-010)
 
