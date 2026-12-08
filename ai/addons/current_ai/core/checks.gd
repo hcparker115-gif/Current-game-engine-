@@ -14,6 +14,7 @@ extends RefCounted
 ## where one exists, a suggested fix. Checks never change the scene.
 
 const Spatial := preload("res://addons/current_ai/core/spatial.gd")
+const Names := preload("res://addons/current_ai/core/names.gd")
 
 const PROFILE_VERSION := 1
 const DEFAULT_PROFILE := {
@@ -24,7 +25,12 @@ const DEFAULT_PROFILE := {
 	"overlap_allow": 0.01,       # metres: crossings smaller than this are ignored
 	"collision_tolerance": 0.05, # metres: collider vs mesh bounds
 	"agent": {"height": 1.8, "radius": 0.3, "step": 0.15},  # step: the highest ledge the body can walk up
+	# More agent sizes, for bodies spawned at runtime: [{"name": "brute", "radius": 0.7, "height": 3.0,
+	# "navigation_layers": 2 (bitmask, default all), "regions": ["NavLarge"] (default: every region)}]
+	"agents": [],
 	"doorway_groups": ["doorway"],
+	"spawn_groups": ["spawn"],   # markers where agents appear: an error when one is on a cut-off island
+	"island_min_area": 2.0,      # m²: smaller cut-off islands (crate tops, ledges) are not reported
 	"budgets": {"triangles_per_mesh": 100000, "triangles_total": 1000000},
 	"size_limits": {"min": 0.001, "max": 1000.0},
 	"kinds": {},                 # name -> {"match": "Crate*", "size": [w, h, d], "tolerance": 0.25}
@@ -66,6 +72,14 @@ const CHECKS := {
 		"tags": ["navigation"], "severity": "error",
 		"about": "Samples the baked navigation mesh, finds the real floor under each sample with a physics ray, and reports places where the walkable mesh crosses a near-vertical lip taller than the profile's agent.step. Agents path over such a lip and then press against it forever: the navigation mesh was baked with an agent_max_climb larger than what the character body can actually climb.",
 		"limits": "Samples every cell (or coarser on very large meshes, and says so): a lip narrower than the spacing can be missed. Uses physics colliders, so a ledge with no collider is not seen. Measures the last bake. agent.step must match the character controller: a plain CharacterBody3D with a capsule climbs only a few centimetres."},
+	"navigation_fit": {"title": "Agents fit the navigation mesh they path on", "evidence": "deterministic",
+		"tags": ["navigation"], "severity": "error",
+		"about": "Compares each agent's body with the agent size every navigation mesh it can use was baked for. Agents are character bodies with a NavigationAgent3D (their collision shapes are measured, scale included) and the profile's `agents` list, for bodies spawned at runtime. A body wider or taller than the bake follows paths that run too close to walls and under ceilings too low for it, and snags on corners. The bake's radius counts as Recast uses it, rounded up to whole cells.",
+		"limits": "A NavigationAgent3D is matched to regions by navigation map and layers as they are in the editor: a script that moves agents or regions to other maps at runtime is not seen (list those agents in the profile with `regions`). Bodies without a NavigationAgent3D are not agents unless the profile lists them."},
+	"navigation_islands": {"title": "Walkable areas connect to the rest of the level", "evidence": "deterministic",
+		"tags": ["navigation"], "severity": "error",
+		"about": "Joins the baked navigation polygons the way the navigation server does (shared edges within a region, edges within the map's edge connection margin across regions, and NavigationLink3D ends) and finds, on each navigation map, the parts with no way to or from the largest one. A marker in spawn_groups standing on such an island is an error: whatever spawns there cannot reach the rest of the level. Other islands are listed as info (rooftops and areas behind barriers are usually meant to be out of reach, but they still cost navigation memory); a profile severity for this check applies to both.",
+		"limits": "The largest connected area of each map counts as the main one. Islands smaller than island_min_area are not reported (they are usually tops of crates and ledges), unless a spawn marker stands on one. Links count both ways even when one-way. Measures the last bake."},
 	"collision_alignment": {"title": "Colliders match what you see", "evidence": "deterministic",
 		"tags": ["physics"], "severity": "warning",
 		"about": "For each physics body, compares the bounds of its visible meshes with the bounds of its collision shapes, and finds solid-looking bodies with no collider.",
@@ -78,6 +92,7 @@ var sp: Spatial
 var world: World3D
 var findings: Array[Dictionary] = []
 var _objects: Array[Node3D] = []
+var _scope: Node3D
 
 
 func _init(scene_root: Node3D, prof: Dictionary) -> void:
@@ -100,6 +115,16 @@ static func merge_profile(over: Dictionary) -> Dictionary:
 			p[k] = over[k]
 	if int(p.version) != PROFILE_VERSION:
 		return {"error": "profile version %s is not supported (this is version %d)" % [p.version, PROFILE_VERSION]}
+	if not p.agents is Array:
+		return {"error": "profile agents must be a list of {name, radius, height, navigation_layers?, regions?}"}
+	if not (p.island_min_area is float or p.island_min_area is int) or float(p.island_min_area) < 0.0:
+		return {"error": "profile island_min_area must be a number of square metres, 0 or more"}
+	for a in p.agents:
+		if not a is Dictionary or not (a.get("radius") is float or a.get("radius") is int) or not (a.get("height") is float or a.get("height") is int):
+			return {"error": "each profile agent needs a number radius and height (metres): %s" % JSON.stringify(a)}
+		for k in a:
+			if k not in ["name", "radius", "height", "navigation_layers", "regions"]:
+				return {"error": "unknown key '%s' in profile agent %s. Known: name, radius, height, navigation_layers, regions" % [k, a.get("name", "")]}
 	for id in p.severity:
 		if not CHECKS.has(id):
 			return {"error": "profile severity names unknown check '%s'" % id}
@@ -129,6 +154,7 @@ static func select(want: Array) -> Dictionary:
 
 ## Run the checks `ids` on the objects under `scope`. Returns the report.
 func run(scope: Node3D, ids: Array) -> Dictionary:
+	_scope = scope
 	_objects.clear()
 	_collect_objects(scope, scope)
 	var ran := []
@@ -312,7 +338,7 @@ func _check_missing_resources() -> bool:
 		elif n is CollisionShape3D and (n as CollisionShape3D).shape == null:
 			_find("missing_resources", n, "is a CollisionShape3D with no shape", {}, "assign a shape (e.g. new:BoxShape3D)"))
 	if not bare.is_empty():
-		_find("missing_resources", root, "%d mesh(es) have no material and render default grey: %s" % [bare.size(), ", ".join(bare.slice(0, 12)) + (" ..." if bare.size() > 12 else "")],
+		_find("missing_resources", root, "%d mesh(es) have no material and render default grey: %s" % [bare.size(), _name_list(bare, 12)],
 			{"nodes": bare}, "", "info")
 	return true
 
@@ -478,6 +504,12 @@ func _check_navigation_steps() -> bool:
 	return true
 
 
+## Up to `cap` names, numbered runs folded ("Crate{0..39}"), with " ..." when some are left out.
+static func _name_list(names: Array, cap: int) -> String:
+	var short := Names.compact(names)
+	return ", ".join(short.slice(0, cap)) + (" ..." if short.size() > cap else "")
+
+
 static func _poly_area_xz(v: PackedVector3Array, poly: PackedInt32Array) -> float:
 	var a := 0.0
 	for k in poly.size():
@@ -542,6 +574,337 @@ func _check_collision_alignment() -> bool:
 
 func _severity(id: String) -> String:
 	return str(profile.severity.get(id, CHECKS[id].severity))
+
+
+func _check_navigation_fit() -> bool:
+	var regions := root.find_children("*", "NavigationRegion3D", true, false)
+	if root is NavigationRegion3D:
+		regions.push_front(root)
+	regions = regions.filter(func(r): return r.enabled and r.navigation_mesh != null and r.navigation_mesh.get_polygon_count() > 0)
+	if regions.is_empty():
+		return true
+	# [label, node or null, radius, height, layers, map RID or null, region filter (Array of patterns)]
+	var agents := []
+	for na: NavigationAgent3D in root.find_children("*", "NavigationAgent3D", true, false):
+		var body := na.get_parent()
+		if not (body is Node3D and _in_scope(body)):
+			continue
+		var size := _body_size(body)
+		if size.is_empty():
+			continue
+		agents.append([_path(body), body, size[0], size[1], na.navigation_layers, na.get_navigation_map(), []])
+	for a: Dictionary in profile.agents:
+		agents.append(["agent '%s' (profile)" % a.get("name", "?"), null, float(a.get("radius", 0)), float(a.get("height", 0)),
+			int(a.get("navigation_layers", 0xFFFFFFFF)), null, a.get("regions", [])])
+	for a in agents:
+		var used := regions.filter(func(r: NavigationRegion3D):
+			if a[5] != null and r.get_navigation_map() != a[5]:
+				return false
+			if (r.navigation_layers & a[4]) == 0:
+				return false
+			return a[6].is_empty() or a[6].any(func(pat): return _path(r) == pat or _path(r).match(pat)))
+		if used.is_empty():
+			_find_agent(a, "has no navigation mesh to path on: no enabled, baked region shares its navigation map and layers", {}, 
+				"bake a region on its layers, or set its NavigationAgent3D navigation_layers to a region's", "warning")
+			continue
+		for r: NavigationRegion3D in used:
+			var nm := r.navigation_mesh
+			var eff_r := ceilf(nm.agent_radius / nm.cell_size - 0.001) * nm.cell_size
+			var eff_h := ceilf(nm.agent_height / nm.cell_height - 0.001) * nm.cell_height
+			var wide: bool = a[2] > eff_r + 0.01
+			var tall: bool = a[3] > eff_h + 0.01
+			if not (wide or tall):
+				continue
+			var msg: String
+			if wide and tall:
+				msg = "is %.2f m in radius and %.2f m tall, but %s is baked for %.2f m and %.2f m: its paths run too close to walls and under ceilings too low for it, so it snags" % [a[2], a[3], _path(r), eff_r, eff_h]
+			elif wide:
+				msg = "is %.2f m in radius, but %s is baked for %.2f m: its paths run too close to walls for it, so it snags on corners" % [a[2], _path(r), eff_r]
+			else:
+				msg = "is %.2f m tall, but %s is baked for %.2f m: its paths lead under ceilings too low for it" % [a[3], _path(r), eff_h]
+			_find_agent(a, msg,
+				{"region": _path(r), "body_radius": snappedf(a[2], 0.001), "body_height": snappedf(a[3], 0.001),
+				 "baked_radius": snappedf(eff_r, 0.001), "baked_height": snappedf(eff_h, 0.001)},
+				"bake a navigation mesh with agent_radius >= %.2f and agent_height >= %.2f for this agent on its own navigation map (or navigation layers), or make the body fit" % [a[2], a[3]])
+	return true
+
+
+const ISLAND_REPORT_MAX := 12
+
+func _check_navigation_islands() -> bool:
+	var regions := root.find_children("*", "NavigationRegion3D", true, false)
+	if root is NavigationRegion3D:
+		regions.push_front(root)
+	regions = regions.filter(func(r): return r.enabled and r.navigation_mesh != null and r.navigation_mesh.get_polygon_count() > 0)
+	var by_map := {}
+	for r: NavigationRegion3D in regions:
+		var m := r.get_navigation_map()
+		if not by_map.has(m):
+			by_map[m] = []
+		by_map[m].append(r)
+	var spawns := []
+	_walk(root, func(n: Node) -> void:
+		if n is Node3D and _in_scope(n) and _in_groups(n, "spawn_groups"):
+			spawns.append(n))
+	var min_area := float(profile.island_min_area)
+	var island_sev := "" if profile.severity.has("navigation_islands") else "info"
+	var reported := 0
+	for m in by_map:
+		var g := _nav_graph(by_map[m], m)
+		var comps: Array = g.comps
+		if comps.size() < 2:
+			continue
+		var main: Dictionary = comps[0]
+		var on_island := {}  # comp index -> [spawn nodes]
+		for s: Node3D in spawns:
+			var pi := _nav_poly_at(g, s.global_position, float(profile.agent.height))
+			if pi < 0:
+				continue
+			var ci: int = g.comp_of[pi]
+			if ci != 0:
+				if not on_island.has(ci):
+					on_island[ci] = []
+				on_island[ci].append(s)
+		var fix := "connect it to the rest (a ramp, a wider gap, a NavigationLink3D), keep it out of the bake, or, if it is meant to be out of reach, add an exception"
+		for ci in range(1, comps.size()):
+			var c: Dictionary = comps[ci]
+			var measured := {"area": Spatial._r(c.area), "at": Spatial._v(c.at), "polygons": c.polys, "main_area": Spatial._r(main.area), "main_at": Spatial._v(main.at)}
+			if on_island.has(ci):
+				for s: Node3D in on_island[ci]:
+					_find("navigation_islands", s, "stands on a %.1f m² walkable island around %s that does not connect to the main walkable area (%.0f m²): what spawns here cannot reach the rest of the level" % [c.area, Spatial._v(c.at), main.area],
+						measured, "move the spawn onto the main area, or " + fix)
+				continue
+			if c.area < min_area:
+				continue
+			reported += 1
+			if reported > ISLAND_REPORT_MAX:
+				continue
+			_find("navigation_islands", c.region, "has a %.1f m² walkable island around %s with no way to or from the main walkable area (%.0f m² around %s): agents there cannot leave, and agents elsewhere cannot reach it" % [c.area, Spatial._v(c.at), main.area, Spatial._v(main.at)],
+				measured, fix, island_sev)
+	if reported > ISLAND_REPORT_MAX:
+		_find("navigation_islands", root, "has %d more such islands (%d reported)" % [reported - ISLAND_REPORT_MAX, ISLAND_REPORT_MAX], {"more": reported - ISLAND_REPORT_MAX}, "", island_sev)
+	return true
+
+
+## The polygons of `regions` (one navigation map) in world space and how they connect, as the
+## navigation server joins them. comps: [{area, at, polys, region}], largest first; comp_of[polygon].
+func _nav_graph(regions: Array, map: RID) -> Dictionary:
+	var verts := PackedVector3Array()
+	var polys: Array[PackedInt32Array] = []
+	var owners := []  # region of each polygon
+	var parent := PackedInt32Array()
+	var boundary := []  # [a, b, polygon, region index] edges not shared inside their own mesh
+	for ri in regions.size():
+		var r: NavigationRegion3D = regions[ri]
+		var nm := r.navigation_mesh
+		var base := verts.size()
+		for v in nm.get_vertices():
+			verts.append(r.global_transform * v)
+		var edges := {}  # Vector2i(lo, hi) -> first polygon with it
+		for i in nm.get_polygon_count():
+			var poly := nm.get_polygon(i)
+			var gp := PackedInt32Array()
+			for k in poly:
+				gp.append(base + k)
+			var pi := polys.size()
+			polys.append(gp)
+			owners.append(r)
+			parent.append(pi)
+			for k in gp.size():
+				var a := gp[k]
+				var b := gp[(k + 1) % gp.size()]
+				var key := Vector2i(mini(a, b), maxi(a, b))
+				if edges.has(key):
+					_uf_join(parent, pi, edges[key])
+					edges[key] = -1
+				else:
+					edges[key] = pi
+		if r.use_edge_connections:
+			for key: Vector2i in edges:
+				if edges[key] >= 0:
+					boundary.append([key.x, key.y, edges[key], ri])
+	# Across regions: edges that lie along each other within the map's edge connection margin.
+	var margin := 0.25
+	if map.is_valid():
+		margin = NavigationServer3D.map_get_edge_connection_margin(map)
+	var grid := {}
+	for e in boundary:
+		var mid: Vector3 = (verts[e[0]] + verts[e[1]]) * 0.5
+		var c := Vector3i((mid / 2.0).floor())
+		if not grid.has(c):
+			grid[c] = []
+		grid[c].append(e)
+	for c: Vector3i in grid:
+		for dx in [-1, 0, 1]:
+			for dy in [-1, 0, 1]:
+				for dz in [-1, 0, 1]:
+					var other: Array = grid.get(c + Vector3i(dx, dy, dz), [])
+					for e in grid[c]:
+						for f in other:
+							if e[3] < f[3] and _edges_meet(verts[e[0]], verts[e[1]], verts[f[0]], verts[f[1]], margin):
+								_uf_join(parent, e[2], f[2])
+	# Links: both ends join the polygons they land on.
+	var link_r := 1.0
+	if map.is_valid():
+		link_r = NavigationServer3D.map_get_link_connection_radius(map)
+	var g := {"verts": verts, "polys": polys}
+	for l: NavigationLink3D in root.find_children("*", "NavigationLink3D", true, false):
+		if not l.enabled or (map.is_valid() and l.get_navigation_map() != map):
+			continue
+		var a := _nav_poly_near(g, l.global_transform * l.start_position, link_r)
+		var b := _nav_poly_near(g, l.global_transform * l.end_position, link_r)
+		if a >= 0 and b >= 0:
+			_uf_join(parent, a, b)
+	var by_root := {}
+	var comp_of := PackedInt32Array()
+	comp_of.resize(polys.size())
+	for i in polys.size():
+		var rt := _uf_find(parent, i)
+		var ar := _poly_area_xz(verts, polys[i])
+		if not by_root.has(rt):
+			by_root[rt] = {"area": 0.0, "polys": 0, "best": -1.0, "at": Vector3.ZERO, "region": owners[i], "members": []}
+		var c: Dictionary = by_root[rt]
+		c.area += ar
+		c.polys += 1
+		c.members.append(i)
+		if ar > c.best:
+			c.best = ar
+			var ctr := Vector3.ZERO
+			for k in polys[i]:
+				ctr += verts[k]
+			c.at = ctr / polys[i].size()
+			c.region = owners[i]
+	var comps := by_root.values()
+	comps.sort_custom(func(a, b): return a.area > b.area)
+	for ci in comps.size():
+		for i in comps[ci].members:
+			comp_of[i] = ci
+		comps[ci].erase("members")
+		comps[ci].erase("best")
+	g["comps"] = comps
+	g["comp_of"] = comp_of
+	return g
+
+
+static func _uf_find(parent: PackedInt32Array, i: int) -> int:
+	while parent[i] != i:
+		parent[i] = parent[parent[i]]
+		i = parent[i]
+	return i
+
+
+static func _uf_join(parent: PackedInt32Array, a: int, b: int) -> void:
+	var ra := _uf_find(parent, a)
+	var rb := _uf_find(parent, b)
+	if ra != rb:
+		parent[maxi(ra, rb)] = mini(ra, rb)
+
+
+## Two edges join when they run along each other: both ends of the shorter within `margin` of the
+## other's line, and their spans overlap.
+static func _edges_meet(a0: Vector3, a1: Vector3, b0: Vector3, b1: Vector3, margin: float) -> bool:
+	if a0.distance_to(a1) > b0.distance_to(b1):
+		var t0 := a0
+		var t1 := a1
+		a0 = b0
+		a1 = b1
+		b0 = t0
+		b1 = t1
+	var d := b1 - b0
+	var len2 := d.length_squared()
+	if len2 < 1e-8:
+		return false
+	var s0 := (a0 - b0).dot(d) / len2
+	var s1 := (a1 - b0).dot(d) / len2
+	if maxf(s0, s1) <= 0.0 or minf(s0, s1) >= 1.0:
+		return false
+	return (b0 + d * s0).distance_to(a0) <= margin and (b0 + d * s1).distance_to(a1) <= margin
+
+
+## The polygon a point stands on (within `reach` above it, or just below), or -1.
+static func _nav_poly_at(g: Dictionary, p: Vector3, reach: float) -> int:
+	var best := -1
+	var bd := INF
+	for i in g.polys.size():
+		var h = _poly_height(g.verts, g.polys[i], p.x, p.z)
+		if h == null:
+			continue
+		var dy: float = p.y - h
+		if dy < -0.5 or dy > reach:
+			continue
+		if absf(dy) < bd:
+			bd = absf(dy)
+			best = i
+	return best if best >= 0 else _nav_poly_near(g, p, 1.0)
+
+
+## The polygon whose nearest vertex or centre is closest to p, within r; or -1.
+static func _nav_poly_near(g: Dictionary, p: Vector3, r: float) -> int:
+	var h := _nav_poly_at_xz(g, p)
+	if h >= 0:
+		return h
+	var best := -1
+	var bd := r
+	for i in g.polys.size():
+		for k in g.polys[i]:
+			var d: float = g.verts[k].distance_to(p)
+			if d <= bd:
+				bd = d
+				best = i
+	return best
+
+
+static func _nav_poly_at_xz(g: Dictionary, p: Vector3) -> int:
+	var best := -1
+	var bd := 1.0
+	for i in g.polys.size():
+		var h = _poly_height(g.verts, g.polys[i], p.x, p.z)
+		if h != null and absf(p.y - h) < bd:
+			bd = absf(p.y - h)
+			best = i
+	return best
+
+
+func _in_scope(n: Node) -> bool:
+	return _scope == null or n == _scope or _scope.is_ancestor_of(n)
+
+
+func _find_agent(a: Array, msg: String, measured: Dictionary, fix: String, sev := "") -> void:
+	if a[1] != null:
+		_find("navigation_fit", a[1], msg, measured, fix, sev)
+	else:
+		var f := {"check": "navigation_fit", "severity": sev if sev != "" else _severity("navigation_fit"),
+			"evidence": CHECKS.navigation_fit.evidence, "node": a[0], "message": "%s %s" % [a[0], msg], "measured": measured, "fix": fix}
+		findings.append(f)
+
+
+## [radius, height] of the space a body's collision shapes take (global scale included), or [] with no shapes.
+func _body_size(body: Node3D) -> Array:
+	var box := AABB()
+	var any := false
+	for cs: CollisionShape3D in body.find_children("*", "CollisionShape3D", false, false):
+		if cs.disabled or cs.shape == null:
+			continue
+		var b := _shape_aabb(cs.shape)
+		var rel := body.global_transform.affine_inverse() * cs.global_transform
+		b = (Transform3D(body.global_basis.orthonormalized().inverse() * body.global_basis, Vector3.ZERO) * rel) * b
+		box = b if not any else box.merge(b)
+		any = true
+	if not any:
+		return []
+	return [maxf(box.size.x, box.size.z) * 0.5, box.size.y]
+
+
+static func _shape_aabb(sh: Shape3D) -> AABB:
+	if sh is CapsuleShape3D:
+		return AABB(Vector3(-sh.radius, -sh.height * 0.5, -sh.radius), Vector3(sh.radius * 2, sh.height, sh.radius * 2))
+	if sh is CylinderShape3D:
+		return AABB(Vector3(-sh.radius, -sh.height * 0.5, -sh.radius), Vector3(sh.radius * 2, sh.height, sh.radius * 2))
+	if sh is SphereShape3D:
+		return AABB(Vector3.ONE * -sh.radius, Vector3.ONE * sh.radius * 2)
+	if sh is BoxShape3D:
+		return AABB(-sh.size * 0.5, sh.size)
+	return sh.get_debug_mesh().get_aabb()
 
 
 func _find(id: String, node, msg: String, measured: Dictionary, fix: String, sev := "") -> void:

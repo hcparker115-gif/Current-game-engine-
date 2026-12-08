@@ -24,7 +24,7 @@ failures. See [docs/competitive-analysis.md](docs/competitive-analysis.md).
 | Tool | What it does |
 |---|---|
 | `status` | Editor snapshot: version, open/edited scenes, selection, game state, log cursor |
-| `scene_tree`, `node_get` | Inspect the edited scene (non-default properties, connections) |
+| `scene_tree`, `node_get` | Inspect the edited scene (non-default properties, connections). `format: "outline"` gives an indented text tree that writes identical siblings once (`Crate{0..39} (StaticBody3D) x40`) |
 | `api` | Look up classes, members and keywords from ClassDB, plus project `class_name`s and Godot 3→4 hints |
 | `edit` | Atomic batch: `add`, `instance`, `set`, `remove`, `rename`, `move`, `attach_script`, `connect`, `disconnect`, `group` |
 | `scene_create`, `scene_open`, `scene_save` | Scene files |
@@ -68,10 +68,17 @@ C# files can be read and written, but Current AI does not compile-check them. Wr
 
 ## Tests
 
-`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 138 end-to-end checks over real MCP:
+`tests/run_e2e.sh` starts a headless editor on a scratch copy of `test_project/` and runs 159 end-to-end checks over real MCP:
 security, protocol, API grounding, atomic edits, undo, scripts, and a full play-test loop. The play-test loop
 launches the game, checks live physics, injects a jump, reads game logs, takes a screenshot, calls and watches live
 nodes, and runs scripted playtests that pass, fail, save and re-run.
+
+`tests/usage.py` measures how much text an agent reads: it builds a level of 121 nodes and a 240-line script,
+then makes the calls an agent typically makes and reports the bytes and estimated tokens of each reply
+(`GODOT=... tests/run_e2e.sh tests/usage.py`; `USAGE_JSON` saves a run, `USAGE_BASE` compares with one,
+`USAGE_DUMP` writes each reply to a folder). On that level a typical session reads about 12,800 tokens, down
+from 24,600: `scene_tree` with `format: "outline"` is 93% smaller than the JSON tree, and `check` replies
+82-88% smaller.
 
 ## Playtests
 

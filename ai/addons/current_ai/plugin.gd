@@ -77,15 +77,16 @@ func _enter_tree() -> void:
 		for t in mod.tools():
 			mcp.register(t)
 
-	http = HttpServer.new()
-	http.token = _load_or_create_token()
-	var port := _setting(SETTING_PORT, DEFAULT_PORT)
-	if http.start(port) != OK:
-		push_error("Current AI: could not listen on 127.0.0.1:%d-%d" % [port, port + 9])
+	# Listen only once the editor has settled. At startup it finishes its first file scan and
+	# then reopens the scenes it had open (or the main scene), replacing whatever an agent
+	# created or opened in the meantime. Enabled later on, the scan is already done.
+	var fs := EditorInterface.get_resource_filesystem()
+	var root_dir := fs.get_filesystem()
+	if root_dir != null and (root_dir.get_subdir_count() > 0 or root_dir.get_file_count() > 0) and not fs.is_scanning():
+		_start_server()
 	else:
-		print("Current AI: MCP server on http://127.0.0.1:%d/mcp (%d tools)" % [http.port, mcp.tool_order.size()])
-		_write_connection_file()
-	http.request_received.connect(func(req, respond): mcp.handle_http(req, respond))
+		fs.sources_changed.connect(func(_exist): _settle_frames = SETTLE_FRAMES, CONNECT_ONE_SHOT)
+		_settle_deadline = Time.get_ticks_msec() + SETTLE_TIMEOUT_MS
 
 	dock = Dock.new()
 	dock.name = "Current AI"
@@ -106,9 +107,35 @@ func _exit_tree() -> void:
 	_tool_modules.clear()
 
 
+## Frames to wait after the first scan, for the deferred layout and scene restore to run.
+const SETTLE_FRAMES := 5
+## Start anyway after this long, so a scan that never reports cannot keep the server down.
+const SETTLE_TIMEOUT_MS := 60000
+var _settle_frames := -1
+var _settle_deadline := 0
+
+
+func _start_server() -> void:
+	http = HttpServer.new()
+	http.token = _load_or_create_token()
+	var port := _setting(SETTING_PORT, DEFAULT_PORT)
+	if http.start(port) != OK:
+		push_error("Current AI: could not listen on 127.0.0.1:%d-%d" % [port, port + 9])
+	else:
+		print("Current AI: MCP server on http://127.0.0.1:%d/mcp (%d tools)" % [http.port, mcp.tool_order.size()])
+		_write_connection_file()
+	http.request_received.connect(func(req, respond): mcp.handle_http(req, respond))
+
+
 func _process(_delta: float) -> void:
 	if http:
 		http.poll()
+	elif _settle_frames > 0:
+		_settle_frames -= 1
+	elif _settle_frames == 0 or (_settle_deadline > 0 and Time.get_ticks_msec() > _settle_deadline):
+		_settle_frames = -1
+		_settle_deadline = 0
+		_start_server()
 
 
 func _setting(key: String, default: Variant) -> Variant:
@@ -146,11 +173,11 @@ func regenerate_token() -> String:
 
 
 func endpoint() -> String:
-	return "http://127.0.0.1:%d/mcp" % http.port
+	return "http://127.0.0.1:%d/mcp" % (http.port if http else _setting(SETTING_PORT, DEFAULT_PORT))
 
 
 func claude_command() -> String:
-	return "claude mcp add --transport http the-current %s --header \"Authorization: Bearer %s\"" % [endpoint(), http.token]
+	return "claude mcp add --transport http the-current %s --header \"Authorization: Bearer %s\"" % [endpoint(), http.token if http else _load_or_create_token()]
 
 
 func _write_connection_file() -> void:

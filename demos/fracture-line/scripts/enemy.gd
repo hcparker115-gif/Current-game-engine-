@@ -18,6 +18,7 @@ var dmg := 1.0
 var speed := 1.0
 var head_y := 1.5
 var game                     # set by the game: player, enemies, nav map
+var nav_map: RID             # the navigation map baked for this enemy's size (level.gd nav_map_for)
 var alive := true
 
 var _path: PackedVector3Array = []
@@ -50,6 +51,15 @@ const STUCK_REPATH := 4.0
 const STUCK_RESPAWN := 10.0
 
 
+## Capsule [radius, height] of an enemy kind. level.gd bakes navigation for these sizes.
+static func body_size(k: String) -> Vector2:
+	var s: float = Campaign.ENEMIES[k].size
+	var r := 0.42 * s
+	if k == "broodling":
+		return Vector2(r, 0.84 * s + 0.3)
+	return Vector2(r, maxf(1.8 * s, r * 2.0))
+
+
 func setup(k: String, difficulty: Dictionary, game_ref) -> void:
 	kind = k
 	def = Campaign.ENEMIES[k]
@@ -61,13 +71,12 @@ func setup(k: String, difficulty: Dictionary, game_ref) -> void:
 	_zig = randf() * TAU
 	collision_layer = 4
 	collision_mask = 1
-	var s: float = def.size
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.42 * s
-	cap.height = maxf(1.8 * s, cap.radius * 2.0)
-	if k == "broodling":
-		cap.height = 0.84 * s * 1.0 + 0.3
+	var body := body_size(k)
+	cap.radius = body.x
+	cap.height = body.y
+	nav_map = game_ref.level.nav_map_for(k) if game_ref and game_ref.level else RID()
 	cs.shape = cap
 	cs.position.y = cap.height / 2.0
 	add_child(cs)
@@ -138,6 +147,7 @@ func _physics_process(dt: float) -> void:
 	velocity.y = velocity.y - 20.0 * dt if not is_on_floor() else -0.5
 	move_and_slide()
 	_step_up(Vector3(v.x, 0.0, v.z))
+	_unwedge(Vector3(v.x, 0.0, v.z), dt)
 	if global_position.y < -5.0:
 		global_position = game.level.spawns[0] + Vector3(0, 0.5, 0)
 	_watch_stuck(dt, move, dist)
@@ -158,12 +168,16 @@ func _steer(to_player: Vector3, dist: float) -> Vector3:
 		if kind == "runner":
 			d = d.rotated(Vector3.UP, sin(_t * 3.0 + _zig) * 0.5)
 		return d
-	if _repath <= 0.0 or _path_i >= _path.size():
+	if _repath <= 0.0 or (_path_i >= _path.size() and not _holding):
 		_repath = randf_range(0.35, 0.6)
-		_path = NavigationServer3D.map_get_path(game.nav_map, global_position, target, true)
+		_path = NavigationServer3D.map_get_path(nav_map, global_position, target, true)
 		_path_i = 1
-	while _path_i < _path.size() and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.6:
+	# Move on to the next corner only this close to the current one. The mesh keeps paths 0.5 m
+	# from walls (0.75 m for a Bulwark's), only a little more than the bodies need: turning 0.6 m
+	# early cut wall ends close enough to catch a grunt's shoulder (soak tests, the dock stairs).
+	while _path_i < _path.size() and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < WAYPOINT_REACHED:
 		_path_i += 1
+	_holding = false
 	if _path_i < _path.size():
 		var d := _path[_path_i] - global_position
 		d.y = 0.0
@@ -171,7 +185,11 @@ func _steer(to_player: Vector3, dist: float) -> Vector3:
 		if kind == "runner" and dist > 6.0:
 			n = n.rotated(Vector3.UP, sin(_t * 3.0 + _zig) * 0.45)
 		return n
-	return to_player.normalized()
+	# The path is used up. If it ended next to the player, close in; if the player is somewhere
+	# this body's mesh doesn't reach (a perch, or a gap only smaller Hive fit), hold here rather
+	# than press into whatever is in between: that read as stuck and got it respawned.
+	_holding = not _path.is_empty() and Vector2(_path[-1].x - target.x, _path[-1].z - target.z).length() > HOLD_GAP
+	return Vector3.ZERO if _holding else to_player.normalized()
 
 
 func _spitter(dt: float, dist: float, to_player: Vector3) -> Vector3:
@@ -222,21 +240,81 @@ func _apex(dt: float, dist: float, to_player: Vector3, spd: float) -> float:
 const MAX_STEP := 0.5
 
 func _step_up(want: Vector3) -> void:
-	if not is_on_floor() or not is_on_wall() or want.length() < 0.1:
-		return
+	if is_on_floor() and is_on_wall() and want.length() >= 0.1:
+		_try_step(want)
+
+
+## Raise by MAX_STEP, move 0.2 m along `want`, and come down on what is there. False when there is
+## no head room, it is still blocked when raised (a wall, not a step), or nothing is within a step
+## below (a drop, left to the path).
+func _try_step(want: Vector3) -> bool:
 	var xf := global_transform
 	var ahead := want.normalized() * 0.2
 	if test_move(xf, Vector3(0, MAX_STEP, 0)):
-		return  # no head room
+		return false
 	var up := xf.translated(Vector3(0, MAX_STEP, 0))
 	if test_move(up, ahead):
-		return  # still blocked when raised: a wall, not a step
+		return false
 	var over := up.translated(ahead)
 	var hit := KinematicCollision3D.new()
 	if test_move(over, Vector3(0, -MAX_STEP, 0), hit):
 		global_position = over.origin + hit.get_travel()
-	# else nothing to stand on within a step: a drop, leave it to the path
+		return true
+	return false
 
+
+## move_and_slide can hold a body that wants to move: a large capsule pressed into the crease of a
+## sloped rock (the face reads as floor, so _step_up never runs), or balanced on an edge right at
+## floor_max_angle (no collision at all, yet no motion), or any body on the seam between two floor
+## boxes, where a sideways move hits the floor itself with no travel. Soak tests left enemies parked
+## like this until the watchdog moved them. After a quarter second of trying, step over it, or lift
+## off the floor by a few centimetres and slip along, or, if it is inside something, surface.
+var _wedged_t := 0.0
+
+func _unwedge(want: Vector3, dt: float) -> void:
+	var real := get_real_velocity()
+	real.y = 0.0
+	if want.length() < 0.5 or real.length() > want.length() * 0.15:
+		_wedged_t = 0.0
+		return
+	_wedged_t += dt
+	if _wedged_t < 0.25:
+		return
+	_wedged_t = 0.0
+	if _try_step(want):
+		return
+	var lift := Vector3(0, 0.06, 0)
+	var ahead := want.normalized() * 0.15
+	if test_move(global_transform, lift) and test_move(global_transform, ahead) and test_move(global_transform, -ahead):
+		_surface()
+		return
+	if not test_move(global_transform, lift):
+		global_position += lift
+	move_and_collide(ahead)
+
+
+## A body that is blocked every way, up included, is inside the level's geometry, which
+## move_and_slide does not always push it out of: a runner zigzagging at full speed into a rock
+## on the Wasteland slope ended up inside it and stayed there. Put it back on the nearest point of
+## its navigation mesh, at the first height there with room for it.
+func _surface() -> void:
+	var p := NavigationServer3D.map_get_closest_point(nav_map, global_position)
+	if p.distance_to(global_position) > 2.0:
+		return
+	for i in 6:
+		var xf := Transform3D(global_basis, p + Vector3(0, 0.05 + 0.1 * i, 0))
+		if not test_move(xf, Vector3(0, 0.06, 0)) and not test_move(xf, Vector3(0.1, 0, 0)) and not test_move(xf, Vector3(-0.1, 0, 0)):
+			global_position = xf.origin
+			velocity.y = 0.0
+			return
+
+
+## How close to a path corner counts as reached (see _steer).
+const WAYPOINT_REACHED := 0.3
+
+## How far from the player its path may end before an enemy holds at the end instead of pressing on.
+const HOLD_GAP := 1.5
+var _holding := false        # at the end of its path, the player out of its reach (re-paths on the timer)
 
 ## How far short of the arena's main area the best path may end before the enemy counts as stranded.
 const STRANDED_GAP := 1.0
@@ -255,8 +333,8 @@ func _watch_stuck(dt: float, move: Vector3, dist: float) -> void:
 	# shooting, so it never counts as stuck below. Measured against the start, not the player:
 	# a player on a perch the mesh doesn't reach must not strand every enemy at once.
 	if not moved and dist > float(def.reach) + 1.0:
-		var home := NavigationServer3D.map_get_closest_point(game.nav_map, game.level.player_start)
-		var p := NavigationServer3D.map_get_path(game.nav_map, global_position, home, true)
+		var home := NavigationServer3D.map_get_closest_point(nav_map, game.level.player_start)
+		var p := NavigationServer3D.map_get_path(nav_map, global_position, home, true)
 		var end_gap := INF if p.is_empty() else p[-1].distance_to(home)
 		stranded_t = stranded_t + 1.0 if end_gap > STRANDED_GAP else 0.0
 		if stranded_t >= STUCK_RESPAWN:

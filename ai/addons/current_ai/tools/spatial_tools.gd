@@ -84,6 +84,8 @@ func _inspect(root: Node, args: Dictionary) -> Dictionary:
 	for i in range(offset, mini(flat.size(), offset + limit)):
 		out.append(_describe(root, flat[i], fields, S))
 	var res := {"count": flat.size(), "offset": offset, "nodes": out, "units": "metres, degrees"}
+	if fields.has("transform") or fields.has("bounds"):
+		res["omitted"] = "rotation when 0,0,0 and scale when 1,1,1; bounds give min, max and size (centre = (min + max) / 2)"
 	if offset + limit < flat.size():
 		res["next_offset"] = offset + limit
 	return res
@@ -103,13 +105,16 @@ func _describe(root: Node, n: Node3D, fields: Array, S) -> Dictionary:
 	var d := {"path": SU.rel_path(root, n), "type": n.get_class()}
 	if fields.has("transform"):
 		d["position"] = Spatial._v(n.position)
-		d["rotation"] = Spatial._v(n.rotation_degrees)
-		d["scale"] = Spatial._v(n.scale)
+		if not n.rotation_degrees.is_zero_approx():
+			d["rotation"] = Spatial._v(n.rotation_degrees)
+		if not n.scale.is_equal_approx(Vector3.ONE):
+			d["scale"] = Spatial._v(n.scale)
 	if fields.has("global"):
 		d["global_position"] = Spatial._v(n.global_position)
 		d["global_rotation"] = Spatial._v(n.global_rotation_degrees)
 	if fields.has("bounds") and S.has_geometry(n):
 		d["bounds"] = Spatial.aabb_json(S.bounds_of(n))
+		d.bounds.erase("center")
 	if fields.has("groups"):
 		var g := Array(n.get_groups()).map(func(x): return String(x)).filter(func(x): return not x.begins_with("_"))
 		if not g.is_empty():

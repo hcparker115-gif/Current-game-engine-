@@ -5,6 +5,7 @@ extends RefCounted
 const Values := preload("res://addons/current_ai/core/values.gd")
 const SU := preload("res://addons/current_ai/core/scene_util.gd")
 const Paths := preload("res://addons/current_ai/core/paths.gd")
+const Names := preload("res://addons/current_ai/core/names.gd")
 
 ## Godot 3 -> 4 renames: the single most common source of hallucinated code.
 const GODOT3_RENAMES := {
@@ -47,11 +48,12 @@ func tools() -> Array[Dictionary]:
 		},
 		{
 			"name": "scene_tree",
-			"description": "List nodes of the currently edited scene (name, type, path, script, instanced scene, groups). Paths are relative to the scene root and are what other tools take.",
+			"description": "List nodes of the currently edited scene (name, type, path, script, instanced scene, groups). Paths are relative to the scene root and are what other tools take. Prefer format=outline: an indented text tree, a fraction of the size, where identical sibling subtrees are written once (Crate{0..39} means Crate0 to Crate39).",
 			"inputSchema": {"type": "object", "properties": {
 				"root": {"type": "string", "description": "Subtree to list, relative to the scene root. Default '.'"},
 				"max_depth": {"type": "integer", "description": "Default 8"},
 				"include_properties": {"type": "boolean", "description": "Also include each node's non-default properties. Default false (keeps output small)."},
+				"format": {"type": "string", "enum": ["json", "outline"], "description": "json (default): a nested object per node. outline: indented text, one line per node or group of identical siblings."},
 			}, "additionalProperties": false},
 			"annotations": {"readOnlyHint": true},
 			"handler": scene_tree,
@@ -114,15 +116,98 @@ func scene_tree(args: Dictionary) -> Dictionary:
 	var max_depth := int(args.get("max_depth", 8))
 	var with_props: bool = args.get("include_properties", false)
 	var count := [0]
-	var tree := _walk(root, start, 0, max_depth, with_props, count)
+	var outline := str(args.get("format", "json")) == "outline"
+	var tree := _walk(root, start, 0, max_depth, with_props, count, outline)
+	if outline:
+		var lines := PackedStringArray()
+		_outline(tree, "", lines, with_props)
+		return {"scene": root.scene_file_path, "node_count": count[0], "root": tree.path,
+			"legend": OUTLINE_LEGEND + (OUTLINE_LEGEND_PROPS if with_props else ""), "outline": "\n".join(lines)}
 	return {"scene": root.scene_file_path, "node_count": count[0], "tree": tree}
 
 
-func _walk(root: Node, n: Node, depth: int, max_depth: int, with_props: bool, count: Array) -> Dictionary:
+const OUTLINE_LEGEND := "Two spaces of indent per level. The first line is `root`; below it, a node's path is the names on the lines leading to it joined by '/' (prefixed by `root` when that is not '.'). 'Name{0..39} (Type) x40' is 40 siblings Name0..Name39 with identical subtrees, and 'A, B (Type) x2' two."
+const OUTLINE_LEGEND_PROPS := " Non-default properties follow ' | '. Under a group, '= Name | ...' gives a member's own properties; 'transform' is left out when position, rotation and scale give it."
+
+
+## One line per node, or per run of consecutive siblings whose subtrees are the same apart from
+## the top node's name (and, with properties, its own properties, listed under the group).
+func _outline(d: Dictionary, indent: String, lines: PackedStringArray, with_props: bool) -> void:
+	lines.append(indent + _outline_line(d, String(d.name), with_props))
+	_outline_children(d, indent + "  ", lines, with_props)
+
+
+func _outline_children(d: Dictionary, indent: String, lines: PackedStringArray, with_props: bool) -> void:
+	if d.has("children_omitted"):
+		lines.append(indent + "... %d children (max_depth)" % d.children_omitted)
+	var kids: Array = d.get("children", [])
+	var i := 0
+	while i < kids.size():
+		var sig := _signature(kids[i], true)
+		var j := i + 1
+		while j < kids.size() and _signature(kids[j], true) == sig:
+			j += 1
+		if j - i == 1:
+			_outline(kids[i], indent, lines, with_props)
+		else:
+			var run := kids.slice(i, j)
+			var names := Names.compact(run.map(func(k): return String(k.name)))
+			var head: Dictionary = run[0]
+			lines.append(indent + _outline_line(head, ", ".join(names), with_props, false) + " x%d" % run.size())
+			if with_props:
+				var same := run.all(func(k): return k.get("properties", {}) == head.get("properties", {}))
+				if same:
+					if not head.get("properties", {}).is_empty():
+						lines.append(indent + "  = all |" + _props_text(head.properties))
+				else:
+					for k in run:
+						lines.append(indent + "  = %s |%s" % [k.name, _props_text(k.get("properties", {}))])
+			_outline_children(head, indent + "  ", lines, with_props)
+		i = j
+
+
+func _outline_line(d: Dictionary, label: String, with_props: bool, own_props := true) -> String:
+	var s := "%s (%s)" % [label, d.type]
+	if d.has("class_name"):
+		s += " class " + d.class_name
+	if d.has("script"):
+		s += " script=" + d.script
+	if d.has("instance_of"):
+		s += " scene=" + d.instance_of
+	if d.has("groups"):
+		s += " groups=" + ",".join(d.groups)
+	if with_props and own_props and not d.get("properties", {}).is_empty():
+		s += " |" + _props_text(d.properties)
+	return s
+
+
+func _props_text(props: Dictionary) -> String:
+	var s := ""
+	for k in props:
+		var v: Variant = props[k]
+		s += " %s=%s" % [k, v if v is String else JSON.stringify(v)]
+	return s
+
+
+## What a subtree looks like, apart from the top node's name (and its own properties when
+## `skip_top_props`); children's names and properties count.
+func _signature(d: Dictionary, skip_top_props: bool) -> String:
+	var parts := [d.type, d.get("class_name", ""), d.get("script", ""), d.get("instance_of", ""),
+		",".join(d.get("groups", [])), d.get("children_omitted", 0)]
+	if not skip_top_props:
+		parts.append(JSON.stringify(d.get("properties", {})))
+	for c in d.get("children", []):
+		parts.append("[%s:%s]" % [c.name, _signature(c, false)])
+	return "|".join(parts.map(func(x): return str(x)))
+
+
+func _walk(root: Node, n: Node, depth: int, max_depth: int, with_props: bool, count: Array, outline := false) -> Dictionary:
 	count[0] += 1
 	var d := SU.describe(root, n)
 	if with_props:
 		d["properties"] = SU.changed_properties(n)
+		if outline and n is Node3D and d.properties.has("transform") and _trs_exact(n):
+			d.properties.erase("transform")
 	# Children of instanced scenes belong to the sub-scene; don't expand them.
 	var kids := n.get_children().filter(func(c): return c.owner == root)
 	if kids.is_empty():
@@ -130,8 +215,15 @@ func _walk(root: Node, n: Node, depth: int, max_depth: int, with_props: bool, co
 	if depth >= max_depth or count[0] > 1500:
 		d["children_omitted"] = kids.size()
 		return d
-	d["children"] = kids.map(func(c): return _walk(root, c, depth + 1, max_depth, with_props, count))
+	d["children"] = kids.map(func(c): return _walk(root, c, depth + 1, max_depth, with_props, count, outline))
 	return d
+
+
+## True when position, rotation and scale rebuild the node's transform (no shear), so the
+## transform adds nothing.
+static func _trs_exact(n: Node3D) -> bool:
+	var b := Basis.from_euler(n.rotation, n.rotation_order) * Basis.from_scale(n.scale)
+	return Transform3D(b, n.position).is_equal_approx(n.transform)
 
 
 func node_get(args: Dictionary) -> Dictionary:

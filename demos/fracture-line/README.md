@@ -255,15 +255,26 @@ godot --path demos/fracture-line -- --autoplay=600 [--level=N] [--god] [--glass=
 - `--melee` makes the bot fight with the Riftward: it closes in, swings, uses the heavy on an open
   Bulwark and rolls out of strikes about to land, following a perfect dodge with a Phase Cut.
 
-When no Hive is in sight for a few seconds, the bot follows the navigation mesh to the nearest one. If a
+When no Hive is in sight for a few seconds, the bot follows the navigation mesh to the nearest one,
+stepping back onto the mesh first if it stands somewhere the mesh does not reach. If a
 wave goes 60 seconds with enemies alive and none killed, the run prints `[autoplay] SOFT-LOCK` with where
 they are; the summary line `soft-locks N, enemies unstuck M` counts those and the enemies the watchdog
 had to move: `stuck` (no progress for 10 s) or `stranded` (no path to the arena's main area for 10 s). The
 nightly CI soak fails on any soft-lock.
 
-`tests/nav_steps.gd` runs Current AI's `navigation_steps` check on each level as built: it fails when the
-navigation mesh sends enemies over a lip taller than their 0.5 m step-up. It needs the Current AI add-on
-copied into the project first (`cp -R ../../ai/addons/current_ai addons/`); nightly CI does that.
+Navigation is baked once per enemy size a level needs (`level.gd` `NAV_SIZES`): 0.5 m radius and 2 m
+height for most of the Hive, 0.75 m and 3.1 m for the Bulwark, 1.5 m and 5.4 m for the Apex. The larger
+sizes have their own navigation maps, and each enemy paths on the smallest bake that holds its capsule.
+An enemy whose path ends short of the player (a perch only smaller Hive reach) holds there rather than
+pressing into the wall between, and one that pushes hard but barely moves for a quarter second steps over,
+slips along, or, if it has ended up inside a rock, surfaces on the nearest point of its navigation mesh.
+
+`tests/nav_check.gd` runs Current AI's `navigation_steps`, `navigation_fit` and `navigation_islands` checks on
+each level as built, and walks a path from every spawn to the player's start on each enemy size's map. It fails
+when the navigation mesh sends enemies over a lip taller than their 0.5 m step-up, when an enemy paths on a mesh
+baked for a smaller body, when a spawn or the player's start stands on walkable ground cut off from the rest,
+or when a spawn cannot reach the player. It needs the Current AI add-on copied into the
+project first (`cp -R ../../ai/addons/current_ai addons/`); nightly CI does that.
 
 With `--glass`, the bot spends it before the first wave as well. Because it fights with the best gun
 it owns, a budget picks the gun: 700 gets the Breacher, 2300 the Swift, 5500 the Longwatch, 10500 the

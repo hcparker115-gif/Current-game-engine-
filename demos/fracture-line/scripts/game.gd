@@ -492,6 +492,9 @@ func _spawn(kind: String, at := Vector3.INF) -> void:
 		pos += Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))
 	var e := Enemy.new()
 	e.setup(kind, Campaign.DIFFICULTY[settings.data.gameplay.difficulty], self)
+	if e.nav_map != nav_map:
+		# A large enemy starts on its own, narrower mesh, not in a gap only small ones fit.
+		pos = NavigationServer3D.map_get_closest_point(e.nav_map, pos)
 	_world.add_child(e)
 	e.global_position = pos + Vector3(0, 0.1, 0)
 	e.rotation.y = randf() * TAU
@@ -533,10 +536,10 @@ func summon_brood(pos: Vector3, n: int) -> void:
 func unstick(e, why := "stuck") -> void:
 	var pts: Array = level.spawns.duplicate()
 	pts.sort_custom(func(a, b): return a.distance_to(player.global_position) > b.distance_to(player.global_position))
-	var to: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, pts[0])
+	var to: Vector3 = NavigationServer3D.map_get_closest_point(e.nav_map, pts[0])
 	if _auto > 0.0:
 		_auto_log.unstuck = int(_auto_log.get("unstuck", 0)) + 1
-		print("[autoplay] unstuck %s (%s) at %s -> %s" % [e.kind, why, e.global_position.snapped(Vector3.ONE * 0.1), to.snapped(Vector3.ONE * 0.1)])
+		print("[autoplay] unstuck %s (%s) at %s -> %s, player at %s" % [e.kind, why, e.global_position.snapped(Vector3.ONE * 0.1), to.snapped(Vector3.ONE * 0.1), player.global_position.snapped(Vector3.ONE * 0.1)])
 	e.global_position = to + Vector3(0, 0.1, 0)
 	e.velocity = Vector3.ZERO
 
@@ -917,7 +920,7 @@ func _autoplay(delta: float) -> void:
 			_auto_quiet = -1e9  # once per stall
 			_auto_log.softlocks += 1
 			var where := enemies.map(func(e): return "%s %s" % [e.kind, e.global_position.snapped(Vector3.ONE * 0.1)])
-			print("[autoplay] SOFT-LOCK: %s wave %d, %d enemies alive and none killed for %ds: %s" % [level_def().id, wave, enemies.size(), int(AUTO_SOFTLOCK), where])
+			print("[autoplay] SOFT-LOCK: %s wave %d, %d enemies alive and none killed for %ds: %s; player at %s" % [level_def().id, wave, enemies.size(), int(AUTO_SOFTLOCK), where, player.global_position.snapped(Vector3.ONE * 0.1)])
 	if _auto_melee and player.sword:
 		_autoplay_melee(delta)
 		return
@@ -988,6 +991,14 @@ func _auto_hunt() -> Vector3:
 		if near == null or e.global_position.distance_to(player.global_position) < near.global_position.distance_to(player.global_position):
 			near = e
 	var path := NavigationServer3D.map_get_path(nav_map, player.global_position, near.global_position, true)
+	# The player is narrower than the mesh's 0.5 m agent and can stand where it does not reach (the
+	# 0.9 m slot behind the barge cabin). The path then starts from the nearest point on the mesh;
+	# go there first, or the bot walks from the slot straight at the corner in the way (soak test).
+	if not path.is_empty():
+		var on: Vector3 = path[0] - player.global_position
+		on.y = 0.0
+		if on.length() > 0.3:
+			return on.normalized()
 	for p in path:
 		var d: Vector3 = p - player.global_position
 		d.y = 0.0

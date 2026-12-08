@@ -4,7 +4,7 @@
 Usage: python3 tests/e2e.py <path-to-test_project>
 Reads .godot/editor/current_ai_connection.json for the URL and token.
 """
-import json, os, socket, sys, time, urllib.request, urllib.error
+import json, os, re, socket, sys, time, urllib.request, urllib.error
 
 PROJ = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "test_project")
 CONN = json.load(open(os.path.join(PROJ, ".godot/editor/current_ai_connection.json")))
@@ -373,6 +373,26 @@ if r.get("runtime_connected"):
 
 
 print("== 3D: spatial, edit helpers, check, changeset, view (experimental)")
+def expand(name):
+    """'Props/Crate{0..2}/Mesh' -> the three names it stands for (Current AI's folded runs)."""
+    m = re.match(r"^(.*)\{(\d+)\.\.(\d+)\}(.*)$", name)
+    return [f"{m[1]}{i}{m[4]}" for i in range(int(m[2]), int(m[3]) + 1)] if m else [name]
+
+
+def flat(r):
+    """A check report's findings one per node, whether grouped (the default) or not (detail=full)."""
+    out = []
+    for f in r.get("findings", []):
+        base = {k: v for k, v in f.items() if k not in ("nodes", "items", "count", "more")}
+        if "items" in f:
+            out += [{**base, **it} for it in f["items"]]
+        elif "nodes" in f:
+            out += [{**base, "node": n} for g in f["nodes"] for n in expand(g)]
+        else:
+            out.append(f)
+    return out
+
+
 def body(name, size, pos, kind="StaticBody3D", parent="."):
     ops = [{"op": "add", "type": kind, "name": name, "parent": parent, "properties": {"position": pos}},
            {"op": "add", "type": "MeshInstance3D", "parent": (name if parent == "." else parent + "/" + name), "name": "Mesh",
@@ -419,7 +439,7 @@ path3d = os.path.join(PROJ, "room3d.tscn")
 r = call("check", action="list")
 check("check list: every check states its evidence class", all(c["evidence"] in ("deterministic", "heuristic") for c in r["checks"]), r)
 r = call("check", action="run", save_as="res://tests/checks/room3d.json")
-found = {(f["check"], f["node"]) for f in r.get("findings", [])}
+found = {(f["check"], f["node"]) for f in flat(r)}
 check("check finds the floating crate and the tight doorway",
       ("ground_contact", "Crate") in found and ("doorway_clearance", "Door") in found and r["result"] == "fail", r)
 check("check: no false positives on the resting crate, floor or walls",
@@ -487,7 +507,7 @@ check("undo reverts the 3D helper", not r["_isError"], r)
 r = call("edit", ops=body("Plate", [3, 0.3, 3], [-2.5, 0.15, -1]) + [{"op": "bake_navigation", "node": "Nav", "source": "scene", "agent": {"radius": 0.3, "climb": 0.4}}])
 check("plate added, baked to climb 0.4 m", not r["_isError"], r)
 r = call("check", action="run", checks=["navigation_steps"], overrides={"agent": {"step": 0.15}})
-lip = [f for f in r.get("findings", []) if f["check"] == "navigation_steps"]
+lip = [f for f in flat(r) if f["check"] == "navigation_steps"]
 check("navigation_steps: the plate's 0.3 m lip is found",
       r.get("result") == "fail" and lip and abs(lip[0]["measured"]["rise"] - 0.3) < 0.03 and "Plate" in lip[0]["measured"]["collider"]
       and all(-4.1 < f["measured"]["at"][0] < -0.9 and -2.6 < f["measured"]["at"][2] < 0.6 for f in lip), r)
@@ -498,6 +518,88 @@ r = call("check", action="run", checks=["navigation_steps"], overrides={"agent":
 check("navigation_steps: re-baked to climb 0.1 m, the plate is cut off and the check passes", r.get("result") == "pass", r)
 r = call("spatial", action="reach", **{"from": [-3, 0, 3], "to": [3, 0, 3]})
 check("reach across the room still works after the re-bake", r.get("reachable") is True, r)
+
+# The re-bake left the plate's top as a walkable island no path reaches.
+r = call("check", action="run", checks=["navigation_islands"])
+isl = flat(r)
+check("navigation_islands: the plate's top is an island cut off from the floor (info: nothing spawns there)",
+      r.get("result") == "pass" and len(isl) == 1 and isl[0]["severity"] == "info" and isl[0]["node"] == "Nav" and 2.0 < isl[0]["measured"]["area"] < 9.0
+      and -4.0 < isl[0]["measured"]["at"][0] < -1.0 and 0.15 < isl[0]["measured"]["at"][1] - isl[0]["measured"]["main_at"][1] < 0.6
+      and isl[0]["measured"]["main_area"] > 20, r)
+r = call("check", action="run", checks=["navigation_islands"], overrides={"island_min_area": 50})
+check("navigation_islands: islands under island_min_area are not reported", r.get("result") == "pass" and not flat(r), r)
+r = call("check", action="run", checks=["navigation_islands"], overrides={"severity": {"navigation_islands": "warning"}})
+check("navigation_islands: a profile severity applies to islands too", r.get("result") == "warn", r)
+r = call("edit", ops=[{"op": "add", "type": "Marker3D", "name": "Spawn", "properties": {"position": [-2.5, 0.3, -1]}},
+                      {"op": "group", "node": "Spawn", "group": "spawn"}])
+r = call("check", action="run", checks=["navigation_islands"], overrides={"island_min_area": 50})
+check("navigation_islands: a spawn marker on an island is an error, however small the island",
+      r.get("result") == "fail" and [f["node"] for f in flat(r)] == ["Spawn"] and flat(r)[0]["severity"] == "error", r)
+r = call("edit", ops=[{"op": "add", "type": "NavigationLink3D", "name": "Ladder",
+                       "properties": {"start_position": [-0.2, 0, -1], "end_position": [-2.0, 0.3, -1]}}])
+r = call("check", action="run", checks=["navigation_islands"])
+check("navigation_islands: a NavigationLink3D joins the island to the floor", r.get("result") == "pass" and not flat(r), r)
+r = call("check", action="run", checks=["navigation_islands"], overrides={"island_min_area": "big"})
+check("navigation_islands: island_min_area must be a number", r["_isError"] and "island_min_area" in r["error"], r)
+call("undo")
+r = call("undo")
+check("spawn marker and link removed again", not r["_isError"] and call("scene_tree", root="Spawn")["_isError"], r)
+
+# Bodies bigger than the bake: paths run too close to walls for them.
+r = call("edit", ops=[
+    {"op": "add", "type": "CharacterBody3D", "name": "Brute", "properties": {"position": [3, 1.2, 3]}},
+    {"op": "add", "type": "CollisionShape3D", "name": "Shape", "parent": "Brute", "properties": {"shape": "new:CapsuleShape3D", "shape:radius": 0.6, "shape:height": 2.4}},
+    {"op": "add", "type": "NavigationAgent3D", "name": "Agent", "parent": "Brute"},
+    {"op": "add", "type": "CharacterBody3D", "name": "Kid", "properties": {"position": [-3, 0.7, 3]}},
+    {"op": "add", "type": "CollisionShape3D", "name": "Shape", "parent": "Kid", "properties": {"shape": "new:CapsuleShape3D", "shape:radius": 0.45, "shape:height": 1.4}},
+    {"op": "add", "type": "NavigationAgent3D", "name": "Agent", "parent": "Kid"}])
+check("two agents added (a brute and a kid)", not r["_isError"], r)
+r = call("check", action="run", checks=["navigation_fit"])
+fit = flat(r)
+m = fit[0]["measured"] if len(fit) == 1 else {}
+check("navigation_fit: the brute is wider and taller than the bake, the kid fits (0.3 m bakes as two 0.25 m cells)",
+      r.get("result") == "fail" and len(fit) == 1 and fit[0]["node"] == "Brute" and abs(m["body_radius"] - 0.6) < 1e-3
+      and abs(m["body_height"] - 2.4) < 1e-3 and abs(m["baked_radius"] - 0.5) < 1e-3 and abs(m["baked_height"] - 1.5) < 1e-3
+      and m["region"] == "Nav" and "agent_radius >= 0.60" in fit[0]["fix"], r)
+r = call("check", action="run", checks=["navigation_fit"], overrides={"agents": [{"name": "ogre", "radius": 0.9, "height": 1.2}]})
+check("navigation_fit: a profile agent (spawned at runtime) is checked too",
+      any(f["node"] == "agent 'ogre' (profile)" and f["measured"]["body_radius"] == 0.9 for f in flat(r)), r)
+r = call("check", action="run", checks=["navigation_fit"], overrides={"agents": [{"name": "ghost", "radius": 0.2, "height": 1, "regions": ["NoSuchNav"]}]})
+check("navigation_fit: an agent with no region to path on is a warning",
+      any(f["node"] == "agent 'ghost' (profile)" and f["severity"] == "warning" for f in flat(r)), r)
+r = call("check", action="run", checks=["navigation_fit"], overrides={"agents": [{"name": "x", "radius": 1, "height": 2, "size": 3}]})
+check("navigation_fit: unknown agent key rejected", r["_isError"] and "size" in r["error"], r)
+r = call("undo")
+check("agents removed again", not r["_isError"] and call("scene_tree", root="Brute")["_isError"], r)
+
+# Replies sized for an agent: repeated findings grouped, identical siblings folded, defaults left out.
+r = call("edit", ops=[{"op": "add", "type": "Node3D", "name": "Shelf"}]
+         + [o for i in range(4) for o in body(f"Box{i}", [0.4, 0.4, 0.4], [3 + i * 0.5, 2.5, -2], parent="Shelf")])
+check("four floating boxes on a shelf", not r["_isError"], r)
+r = call("check", action="run", checks=["ground_contact"])
+g = [f for f in r.get("findings", []) if f.get("count")]
+check("check groups the four boxes into one finding with a folded node list",
+      len(g) == 1 and g[0]["count"] == 4 and g[0]["nodes"] == ["Shelf/Box{0..3}"] and "fix" in g[0]
+      and sorted(f["node"] for f in flat(r) if f["node"].startswith("Shelf")) == [f"Shelf/Box{i}" for i in range(4)], r)
+check("grouped check lists limitations only for checks that passed", r.get("limitations") == [], r)
+full = call("check", action="run", checks=["ground_contact"], detail="full")
+check("check detail=full lists each finding and every limitation",
+      len([f for f in full["findings"] if f["node"].startswith("Shelf/")]) == 4 and full["limitations"] != []
+      and len(json.dumps(r)) < len(json.dumps(full)), full)
+t = call("scene_tree", format="outline")
+check("scene_tree outline folds identical siblings",
+      not t["_isError"] and "    Box{0..3} (StaticBody3D) x4\n      Mesh (MeshInstance3D)\n      Shape (CollisionShape3D)" in t["outline"]
+      and t["node_count"] == call("scene_tree")["node_count"], t)
+tp = call("scene_tree", format="outline", include_properties=True)
+check("scene_tree outline with properties: each member's own, no redundant transform",
+      "      = Box2 | position=Vector3(4, 2.5, -2)" in tp["outline"] and "transform=" not in tp["outline"], tp)
+i = call("spatial", action="inspect", node="Shelf", max_depth=1)
+b0 = i["nodes"][1]
+check("spatial inspect leaves out identity rotation/scale and the bounds centre, and says so",
+      b0["path"] == "Shelf/Box0" and "rotation" not in b0 and "scale" not in b0 and set(b0["bounds"]) == {"min", "max", "size"}
+      and "omitted" in i, i)
+r = call("undo")
+check("shelf removed again", not r["_isError"] and call("scene_tree", root="Shelf")["_isError"], r)
 
 # Rendering.
 if os.environ.get("DISPLAY") or sys.platform in ("win32", "darwin"):

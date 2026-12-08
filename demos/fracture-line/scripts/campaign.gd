@@ -269,6 +269,12 @@ func pulse_cooldown() -> float:
 
 
 ## The enemies in one wave, in spawn order. Deterministic for a given seed.
+## Whether wave_plan can ever put enemy kind `k` in a wave of `level` (broodlings are also summoned).
+static func can_appear(level: int, k: String) -> bool:
+	var L: Dictionary = LEVELS[level]
+	return k == "broodling" or L.mix.has(k) or (k == "bulwark" and level > 0) or (k == "apex" and L.has("boss_wave"))
+
+
 static func wave_plan(level: int, wave: int, difficulty: String, seed_value: int) -> Array[String]:
 	var L: Dictionary = LEVELS[level]
 	var rng := RandomNumberGenerator.new()

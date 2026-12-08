@@ -34,6 +34,26 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   real floor with physics rays, and reports each lip taller than the profile's new `agent.step` that the mesh
   walks agents over. Recast keeps heights in `cell_height` steps, so a 0.5 m climb at 0.25 m cells let lips of
   ~0.7 m through. In Fracture Line it found 45 across four levels.
+- **Current AI:** a `navigation_fit` check (tag `navigation`): each agent's body against the agent size of every
+  navigation mesh it paths on, with the bake's radius rounded up to whole cells as Recast does. Agents are
+  character bodies with a `NavigationAgent3D`, matched to regions by map and layers, and the profile's new
+  `agents` list for bodies spawned at runtime. In Fracture Line it found the Bulwark (0.71 m radius, 3.06 m
+  tall) and the Apex pathing on a mesh baked for 0.5 m and 2 m.
+- **Current AI:** a `navigation_islands` check (tag `navigation`): joins the baked polygons as the navigation
+  server does (shared edges, edges within the edge connection margin across regions, `NavigationLink3D` ends)
+  and finds the walkable parts of each map with no way to or from the largest. A marker in the profile's new
+  `spawn_groups` standing on one is an error; other islands of `island_min_area` (2 m²) or more are info. On
+  Fracture Line's old Docks geometry it finds the pocket west of the dock stairs that hung a wave.
+- **Current AI:** replies cost an agent about half as much on a 121-node level (24,600 to 12,800 estimated
+  tokens over a typical session, measured by the new `ai/tests/usage.py`). `scene_tree` takes
+  `format: "outline"`: indented text that writes identical sibling subtrees once (`Crate{0..39} (StaticBody3D)
+  x40`), 93% smaller than the JSON tree, which stays the default. With properties it leaves out `transform` when
+  position, rotation and scale give it.
+- **Current AI (experimental):** `check` groups findings that differ only in their node and numbers (`count`,
+  shared `message` and `fix`, then `nodes` or `items`), folds numbered names losslessly, cuts long `measured`
+  lists, and lists limitations only for checks that passed; `detail: "full"` gives the old flat reply, and
+  `save_as` always writes every finding. 82-88% smaller on scenes with repeated problems. `spatial` inspect
+  leaves out rotation 0,0,0, scale 1,1,1 and the bounds centre, and says so in `omitted`.
 - **Demo:** [Room Kit](demos/room-kit/), the Phase II proving scene, built, checked, fixed and rolled back
   through Current AI by a script.
 
@@ -64,10 +84,20 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
   marks the last three Hive of a wave. The autoplay bot hunts enemies it cannot see and reports `SOFT-LOCK` when
   a wave stalls. Soak runs that hung on three of four levels now finish all four. The navigation mesh is baked
   at 0.05 m cell height and 0.45 m climb, so it no longer walks enemies over lips up to 0.7 m (the
-  `navigation_steps` check, run nightly on every level by `tests/nav_steps.gd`). On the Docks, the waterline's
+  `navigation_steps` check, run nightly on every level by `tests/nav_check.gd`). On the Docks, the waterline's
   edge is solid, so the shingle stays one strip past the dock stairs instead of a pocket west of them with no
   way out. An enemy with no path to the arena's main area for 10 s is moved back in (a spitter that fell into
-  that pocket used to hang the wave, shooting from where the bot could not reach it).
+  that pocket used to hang the wave, shooting from where the bot could not reach it). Navigation is baked per
+  enemy size (0.5, 0.75 and 1.5 m radius, each larger size on its own map), so Bulwarks and the Apex no longer
+  follow paths cut for smaller bodies into corners they snag on; `tests/nav_check.gd` also walks every spawn
+  to the player's start on each size's map. An enemy whose path ends short of the player holds there instead of
+  pressing into the wall at the end, turns at a path corner only 0.3 m from it (0.6 m cut wall ends close enough
+  to catch a grunt on the dock stairs), and works itself free when it pushes hard but barely moves (a Bulwark
+  wedged in the crease of a sloped rock or balanced on a 45° edge, or a runner that zigzagged into a rock at full
+  speed and ended up inside it). In the Forge, the iron stairs' rail no longer pokes past their foot and the
+  gallery deck reaches the house wall, closing a 0.5 m slot that trapped enemies.
+  The autoplay bot steps back onto the navigation mesh before hunting, so it no longer stands in the slot behind
+  the Docks barge cabin walking into its corner while two spitters wait beyond it.
 - **Current Native:** `CrowdSim` steps faster, with results bit for bit the same (the determinism goldens are
   unchanged). Crowd separation reads positions gathered in spatial-hash order and visits agents in that order;
   the civilian flee and prey scans read a per-step snapshot gathered the same way. On the benchmark: 31% faster
@@ -85,10 +115,13 @@ All three parts of The Current (Current AI, Current Native, Current Kit) share o
 
 - **Current AI:** `scene_create` with `overwrite` on a scene that is open now shows the new file, not the old
   copy still in memory.
-
+- **Current AI:** the server starts listening only once the editor has finished its first scan and reopened
+  its scenes. An agent that connected straight away could create a scene and then find the editor had swapped
+  the previous one back in, so its edits landed in the wrong scene.
 - **CI:** a newer push to a branch cancels that branch's run in progress (not on `main`), and commits that only
   touch `concept-art/` run nothing. The macOS and iOS builds that showed as cancelled never got a runner: four
   quick pushes queued twelve macOS jobs, and the ones that waited longest were dropped without running a step.
+
 - **Current AI:** rewriting a script that declares a `class_name` no longer fails its compile check with "hides
   a global script class" (in `script_write`, `script_edit`, `script_check` and `edit`'s `attach_script`).
 - **Current AI:** `logs` and every other tool reply are valid JSON when the game prints ANSI colour codes or

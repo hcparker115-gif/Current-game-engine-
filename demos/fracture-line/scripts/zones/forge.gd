@@ -358,7 +358,13 @@ func iron_stairs(at: Vector3, rot_y: float, run: float, rise := UP) -> void:
 	for sx in [-1.0, 1.0]:
 		box(p, Vector3(sx * 1.15, rise / 2.0, -run / 2.0), Vector3(0.14, 0.4, sqrt(run * run + rise * rise)), iron, false, Vector3(ang, 0, 0))
 		box(p, Vector3(sx * 1.15, rise / 2.0 + 1.0, -run / 2.0), Vector3(0.07, 0.07, sqrt(run * run + rise * rise)), iron, false, Vector3(ang, 0, 0))
-		collider(p, Vector3(sx * 1.15, rise / 2.0 + 0.55, -run / 2.0), Vector3(0.06, 1.1, sqrt(run * run + rise * rise)), Vector3(ang, 0, 0))
+		# The rail's collider, tilted to the slope, poked 0.23 m past the foot of the stairs as a thin
+		# blade at knee height, and enemies cutting the corner off the stairs hooked their bodies
+		# over its end (soak tests). It now starts 0.3 m up the slope, and a newel post from the
+		# floor closes the end, so a body meets a full-height post and slides off it.
+		var along := Vector3(0, sin(ang), -cos(ang)) * 0.3
+		collider(p, Vector3(sx * 1.15, rise / 2.0 + 0.55, -run / 2.0) + along, Vector3(0.06, 1.1, sqrt(run * run + rise * rise) - 0.6), Vector3(ang, 0, 0))
+		box(p, Vector3(sx * 1.15, 0.75, -0.2), Vector3(0.1, 1.5, 0.1), iron)
 		for k in 4:
 			var u := (k + 0.5) / 4.0
 			box(p, Vector3(sx * 1.15, rise * u + 0.5, -run * u), Vector3(0.06, 1.0, 0.06), iron, false)
@@ -411,8 +417,9 @@ func gallery() -> void:
 			furnace_door(p, Vector3(16.5 + k * 4.5, 0, -12.48), 1.4, 2.4)
 		else:
 			box(p, Vector3(16.5 + k * 4.5, 2.0, -12.45), Vector3(1.0, 1.2, 0.06), glow(FIRE, 1.2), false)
-	# the deck, on piers, with the arcade under it
-	box(p, Vector3((x0 + x1) / 2.0, UP - 0.2, zc), Vector3(x1 - x0, 0.4, z1 - z0), surf(BASALT, Color(1.1, 1.1, 1.1)))
+	# the deck, on piers, with the arcade under it. It runs back to the house wall (z -12.5): a 0.5 m
+	# slot between them caught enemies pushed off the walkable edge (soak tests).
+	box(p, Vector3((x0 + x1) / 2.0, UP - 0.2, (z1 - 12.5) / 2.0), Vector3(x1 - x0, 0.4, z1 + 12.5), surf(BASALT, Color(1.1, 1.1, 1.1)))
 	for x in range(15, 30, 4):
 		box(p, Vector3(x, (UP - 0.4) / 2.0, z1 - 0.4), Vector3(0.8, UP - 0.4, 0.8), brick)
 	for x in range(15, 28, 4):
