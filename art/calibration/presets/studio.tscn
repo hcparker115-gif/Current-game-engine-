@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="env_studio"]
+background_mode = 1
+background_color = Color(0.09985284, 0.09985284, 0.09985284, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.735357, 0.735357, 0.735357, 1)
+ambient_light_energy = 0.15
+tonemap_mode = 4
+
+[sub_resource type="CameraAttributesPractical" id="fixed_exposure"]
+
+[node name="Studio" type="Node3D" unique_id=1983974647]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=664702405]
+environment = SubResource("env_studio")
+camera_attributes = SubResource("fixed_exposure")
+
+[node name="Key" type="SpotLight3D" parent="." unique_id=1785066280]
+transform = Transform3D(0.78935224, 0.24656448, -0.56225353, 0, 0.91581094, 0.40160966, 0.6139406, -0.31701148, 0.7228974, -3.5, 3.5, 4.5)
+light_energy = 9.0
+shadow_enabled = true
+spot_range = 14.0
+spot_angle = 40.0
+spot_angle_attenuation = 0.5
+
+[node name="Fill" type="SpotLight3D" parent="." unique_id=376933881]
+transform = Transform3D(0.7071068, -0.10976427, 0.69853544, 0, 0.9878784, 0.1552301, -0.7071068, -0.10976427, 0.69853544, 4.5, 2, 4.5)
+light_energy = 2.25
+spot_range = 14.0
+spot_angle = 40.0
+spot_angle_attenuation = 0.5
+
+[node name="Rim" type="SpotLight3D" parent="." unique_id=1896751064]
+transform = Transform3D(-0.9486833, -0.14744197, 0.27975145, 0, 0.8846518, 0.4662524, -0.3162278, 0.44232586, -0.8392543, 1.5, 3.5, -4.5)
+light_energy = 6.0
+spot_range = 14.0
+spot_angle = 40.0
+spot_angle_attenuation = 0.5

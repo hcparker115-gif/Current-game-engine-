@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_neutral_material"]
+sky_top_color = Color(0.735357, 0.735357, 0.735357, 1)
+sky_horizon_color = Color(0.7977378, 0.7977378, 0.7977378, 1)
+ground_bottom_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+ground_horizon_color = Color(0.7977378, 0.7977378, 0.7977378, 1)
+
+[sub_resource type="Sky" id="sky_neutral"]
+sky_material = SubResource("sky_neutral_material")
+
+[sub_resource type="Environment" id="env_neutral_daylight"]
+background_mode = 2
+sky = SubResource("sky_neutral")
+ambient_light_source = 3
+tonemap_mode = 4
+
+[sub_resource type="CameraAttributesPractical" id="fixed_exposure"]
+
+[node name="NeutralDaylight" type="Node3D" unique_id=202605695]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1188168013]
+environment = SubResource("env_neutral_daylight")
+camera_attributes = SubResource("fixed_exposure")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1446497639]
+transform = Transform3D(0.819152, 0.4055798, -0.4055798, 0, 0.7071068, 0.70710677, 0.57357645, -0.5792279, 0.579228, 0, 0, 0)
+light_energy = 1.6
+light_angular_distance = 0.5
+shadow_enabled = true
+directional_shadow_max_distance = 30.0

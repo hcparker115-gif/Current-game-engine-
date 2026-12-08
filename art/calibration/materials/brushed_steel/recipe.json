@@ -1,0 +1,40 @@
+{
+  "recipe_format": "current-material-recipe/0.1",
+  "id": "TC-MAT-000001",
+  "slug": "brushed_steel",
+  "version": "0.1.0",
+  "status": "proposed",
+  "note": "Implementation test material for the bake path. Its numbers are placeholders from reference tables and from the REQUEST-001 example row until art direction supplies the pilot table (REQUEST-001). Nothing here is approved.",
+  "tile_m": [1.0, 1.0],
+  "size_px": 2048,
+  "normal_convention": "OpenGL",
+  "height_amplitude_mm": 0.05,
+  "metallic": 1.0,
+  "base_color_linear": [0.56, 0.57, 0.58],
+  "base_color_source": "Iron F0 (linear RGB) from the metals table in Real-Time Rendering, 4th edition; steel reflectance is close to iron's.",
+  "grain": {
+    "direction": "along U (texture X); streaks run horizontally on the tile",
+    "streak_length_m": 0.12,
+    "streaks_per_m": [700, 2200],
+    "contrast": [0.3, 0.7]
+  },
+  "conditions": {
+    "clean": {
+      "roughness": [0.25, 0.35],
+      "brightness": [0.92, 1.0],
+      "smudge": 0.0,
+      "scratches": 0.0,
+      "tint_linear": [1.0, 1.0, 1.0]
+    },
+    "weathered": {
+      "roughness": [0.40, 0.60],
+      "brightness": [0.84, 0.97],
+      "smudge": 0.7,
+      "scratches": 0.6,
+      "tint_linear": [1.0, 0.975, 0.94]
+    }
+  },
+  "weathering_note": "The tile carries surface ageing only: dulling, low-frequency smudges and fine cross scratches. Wear that follows contact and exposure (edges, handled areas) depends on a mesh, so it is applied per mesh with a mask (AD-009), not baked into the tile.",
+  "maps": ["base_color", "normal", "roughness", "metallic", "height"],
+  "derived": {"orm": "R = AO (1.0: a flat tile has no cavities worth an AO map), G = roughness, B = metallic"}
+}

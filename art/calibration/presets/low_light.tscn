@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_dusk_material"]
+sky_top_color = Color(0.05, 0.07, 0.12, 1)
+sky_horizon_color = Color(0.09, 0.1, 0.14, 1)
+ground_bottom_color = Color(0.02, 0.02, 0.025, 1)
+ground_horizon_color = Color(0.09, 0.1, 0.14, 1)
+
+[sub_resource type="Sky" id="sky_dusk"]
+sky_material = SubResource("sky_dusk_material")
+
+[sub_resource type="Environment" id="env_low_light"]
+background_mode = 2
+sky = SubResource("sky_dusk")
+ambient_light_source = 3
+tonemap_mode = 4
+
+[sub_resource type="CameraAttributesPractical" id="fixed_exposure"]
+
+[sub_resource type="StandardMaterial3D" id="bulb_emission"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.65, 1)
+
+[sub_resource type="SphereMesh" id="bulb"]
+material = SubResource("bulb_emission")
+radius = 0.04
+height = 0.08
+
+[node name="LowLight" type="Node3D" unique_id=738517656]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=835924081]
+environment = SubResource("env_low_light")
+camera_attributes = SubResource("fixed_exposure")
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=770316523]
+transform = Transform3D(0.7660444, -0.36868784, 0.5265408, 0, 0.819152, 0.57357645, -0.64278764, -0.43938503, 0.62750685, 0, 0, 0)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 0.08
+light_angular_distance = 0.5
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
+
+[node name="Practical" type="OmniLight3D" parent="." unique_id=2088179991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.8, 0.8)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 6.0
+omni_attenuation = 2.0
+
+[node name="Bulb" type="MeshInstance3D" parent="Practical" unique_id=1395471965]
+cast_shadow = 0
+mesh = SubResource("bulb")

@@ -1,0 +1,886 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://calibration.gd" id="1_0neab"]
+[ext_resource type="Texture2D" path="res://textures/grid_5m.png" id="2_0spxa"]
+
+[sub_resource type="StandardMaterial3D" id="floor_matte"]
+resource_name = "floor_matte"
+albedo_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+albedo_texture = ExtResource("2_0spxa")
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="PlaneMesh" id="floor_plane"]
+size = Vector2(24, 24)
+
+[sub_resource type="StandardMaterial3D" id="axis_x"]
+resource_name = "axis_x"
+albedo_color = Color(0.78431374, 0.15686275, 0.15686275, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="axis_x_bar"]
+size = Vector3(0.5, 0.01, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="axis_z"]
+resource_name = "axis_z"
+albedo_color = Color(0.15686275, 0.27450982, 0.78431374, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="axis_z_bar"]
+size = Vector3(0.04, 0.01, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="ruler_white"]
+resource_name = "ruler_white"
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ruler_band"]
+size = Vector3(0.06, 0.1, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="ruler_black"]
+resource_name = "ruler_black"
+albedo_color = Color(0.18974829, 0.18974829, 0.18974829, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mannequin"]
+resource_name = "mannequin"
+albedo_color = Color(0.6262097, 0.6262097, 0.6262097, 1)
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="ball_115"]
+radius = 0.115
+height = 0.23
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="limb_50_80"]
+radius = 0.05
+height = 0.18000004
+radial_segments = 24
+rings = 6
+
+[sub_resource type="SphereMesh" id="ball_200"]
+radius = 0.2
+height = 0.4
+radial_segments = 32
+rings = 16
+
+[sub_resource type="SphereMesh" id="ball_150"]
+radius = 0.15
+height = 0.3
+radial_segments = 32
+rings = 16
+
+[sub_resource type="SphereMesh" id="ball_165"]
+radius = 0.165
+height = 0.33
+radial_segments = 32
+rings = 16
+
+[sub_resource type="StandardMaterial3D" id="mannequin_joint"]
+resource_name = "mannequin_joint"
+albedo_color = Color(0.48452926, 0.48452926, 0.48452926, 1)
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="ball_60"]
+radius = 0.06
+height = 0.12
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="limb_48_304"]
+radius = 0.048
+height = 0.3996445
+radial_segments = 24
+rings = 6
+
+[sub_resource type="SphereMesh" id="ball_42"]
+radius = 0.042
+height = 0.084
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="limb_40_270"]
+radius = 0.04
+height = 0.35
+radial_segments = 24
+rings = 6
+
+[sub_resource type="SphereMesh" id="ball_50"]
+radius = 0.05
+height = 0.1
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="limb_70_400"]
+radius = 0.07
+height = 0.5402499
+radial_segments = 24
+rings = 6
+
+[sub_resource type="SphereMesh" id="ball_55"]
+radius = 0.055
+height = 0.11
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="limb_50_415"]
+radius = 0.05
+height = 0.51512045
+radial_segments = 24
+rings = 6
+
+[sub_resource type="BoxMesh" id="foot"]
+size = Vector3(0.09, 0.07, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="clay"]
+resource_name = "clay"
+albedo_color = Color(0.49560964, 0.49560964, 0.49560964, 1)
+roughness = 0.5
+
+[sub_resource type="SphereMesh" id="prim_sphere"]
+
+[sub_resource type="BoxMesh" id="prim_cube"]
+
+[sub_resource type="CylinderMesh" id="prim_cylinder"]
+height = 1.0
+
+[sub_resource type="TorusMesh" id="prim_torus"]
+inner_radius = 0.3
+outer_radius = 0.5
+
+[sub_resource type="PlaneMesh" id="prim_plane"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="stand"]
+resource_name = "stand"
+albedo_color = Color(0.24780053, 0.24780053, 0.24780053, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="ref_stand"]
+top_radius = 0.015
+bottom_radius = 0.015
+height = 1.1
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="gray_18"]
+resource_name = "gray_18"
+albedo_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+
+[sub_resource type="StandardMaterial3D" id="white_90"]
+resource_name = "white_90"
+albedo_color = Color(0.9546871, 0.9546871, 0.9546871, 1)
+
+[sub_resource type="StandardMaterial3D" id="black_03"]
+resource_name = "black_03"
+albedo_color = Color(0.18974829, 0.18974829, 0.18974829, 1)
+
+[sub_resource type="StandardMaterial3D" id="chrome"]
+resource_name = "chrome"
+metallic = 1.0
+roughness = 0.0
+
+[sub_resource type="QuadMesh" id="gray_card"]
+size = Vector2(0.3, 0.4)
+
+[sub_resource type="CylinderMesh" id="card_stand"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.4
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="chart_board"]
+resource_name = "chart_board"
+albedo_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="chart_board_mesh"]
+size = Vector3(0.705, 0.475, 0.01)
+
+[sub_resource type="StandardMaterial3D" id="chart_01"]
+resource_name = "chart_01"
+albedo_color = Color(0.4509804, 0.32156864, 0.26666668, 1)
+roughness = 0.9
+
+[sub_resource type="QuadMesh" id="chart_patch"]
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="chart_02"]
+resource_name = "chart_02"
+albedo_color = Color(0.7607843, 0.5882353, 0.50980395, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_03"]
+resource_name = "chart_03"
+albedo_color = Color(0.38431373, 0.47843137, 0.6156863, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_04"]
+resource_name = "chart_04"
+albedo_color = Color(0.34117648, 0.42352942, 0.2627451, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_05"]
+resource_name = "chart_05"
+albedo_color = Color(0.52156866, 0.5019608, 0.69411767, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_06"]
+resource_name = "chart_06"
+albedo_color = Color(0.40392157, 0.7411765, 0.6666667, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_07"]
+resource_name = "chart_07"
+albedo_color = Color(0.8392157, 0.49411765, 0.17254902, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_08"]
+resource_name = "chart_08"
+albedo_color = Color(0.3137255, 0.35686275, 0.6509804, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_09"]
+resource_name = "chart_09"
+albedo_color = Color(0.75686276, 0.3529412, 0.3882353, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_10"]
+resource_name = "chart_10"
+albedo_color = Color(0.36862746, 0.23529412, 0.42352942, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_11"]
+resource_name = "chart_11"
+albedo_color = Color(0.6156863, 0.7372549, 0.2509804, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_12"]
+resource_name = "chart_12"
+albedo_color = Color(0.8784314, 0.6392157, 0.18039216, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_13"]
+resource_name = "chart_13"
+albedo_color = Color(0.21960784, 0.23921569, 0.5882353, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_14"]
+resource_name = "chart_14"
+albedo_color = Color(0.27450982, 0.5803922, 0.28627452, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_15"]
+resource_name = "chart_15"
+albedo_color = Color(0.6862745, 0.21176471, 0.23529412, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_16"]
+resource_name = "chart_16"
+albedo_color = Color(0.90588236, 0.78039217, 0.12156863, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_17"]
+resource_name = "chart_17"
+albedo_color = Color(0.73333335, 0.3372549, 0.58431375, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_18"]
+resource_name = "chart_18"
+albedo_color = Color(0.03137255, 0.52156866, 0.6313726, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_19"]
+resource_name = "chart_19"
+albedo_color = Color(0.9529412, 0.9529412, 0.9490196, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_20"]
+resource_name = "chart_20"
+albedo_color = Color(0.78431374, 0.78431374, 0.78431374, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_21"]
+resource_name = "chart_21"
+albedo_color = Color(0.627451, 0.627451, 0.627451, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_22"]
+resource_name = "chart_22"
+albedo_color = Color(0.47843137, 0.47843137, 0.4745098, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_23"]
+resource_name = "chart_23"
+albedo_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="chart_24"]
+resource_name = "chart_24"
+albedo_color = Color(0.20392157, 0.20392157, 0.20392157, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="chart_stand"]
+top_radius = 0.02
+bottom_radius = 0.02
+height = 1.0125
+radial_segments = 12
+
+[node name="Calibration" type="Node3D" unique_id=1461627733]
+script = ExtResource("1_0neab")
+
+[node name="Lighting" type="Node3D" parent="." unique_id=1858990340]
+
+[node name="Floor" type="Node3D" parent="." unique_id=1342640528]
+
+[node name="Floor" type="MeshInstance3D" parent="Floor" unique_id=252926422]
+material_override = SubResource("floor_matte")
+mesh = SubResource("floor_plane")
+
+[node name="AxisMarker" type="Node3D" parent="Floor" unique_id=1670114625]
+
+[node name="PlusX" type="MeshInstance3D" parent="Floor/AxisMarker" unique_id=438641960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.004, 0)
+material_override = SubResource("axis_x")
+mesh = SubResource("axis_x_bar")
+
+[node name="PlusZ" type="MeshInstance3D" parent="Floor/AxisMarker" unique_id=1821538072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0.15)
+material_override = SubResource("axis_z")
+mesh = SubResource("axis_z_bar")
+
+[node name="Ruler" type="Node3D" parent="." unique_id=2009867775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 0)
+
+[node name="Band00" type="MeshInstance3D" parent="Ruler" unique_id=840609489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band01" type="MeshInstance3D" parent="Ruler" unique_id=114546617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band02" type="MeshInstance3D" parent="Ruler" unique_id=2109897393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band03" type="MeshInstance3D" parent="Ruler" unique_id=705387189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band04" type="MeshInstance3D" parent="Ruler" unique_id=586854757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band05" type="MeshInstance3D" parent="Ruler" unique_id=1308632172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band06" type="MeshInstance3D" parent="Ruler" unique_id=1240859650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band07" type="MeshInstance3D" parent="Ruler" unique_id=502729364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band08" type="MeshInstance3D" parent="Ruler" unique_id=908748797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band09" type="MeshInstance3D" parent="Ruler" unique_id=1652156345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band10" type="MeshInstance3D" parent="Ruler" unique_id=984204989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band11" type="MeshInstance3D" parent="Ruler" unique_id=959059466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band12" type="MeshInstance3D" parent="Ruler" unique_id=2080753309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band13" type="MeshInstance3D" parent="Ruler" unique_id=115172533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band14" type="MeshInstance3D" parent="Ruler" unique_id=667580133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band15" type="MeshInstance3D" parent="Ruler" unique_id=1101898450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band16" type="MeshInstance3D" parent="Ruler" unique_id=27575120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band17" type="MeshInstance3D" parent="Ruler" unique_id=1553399800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Band18" type="MeshInstance3D" parent="Ruler" unique_id=954482982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+material_override = SubResource("ruler_white")
+mesh = SubResource("ruler_band")
+
+[node name="Band19" type="MeshInstance3D" parent="Ruler" unique_id=1405995627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+material_override = SubResource("ruler_black")
+mesh = SubResource("ruler_band")
+
+[node name="Mark0" type="Label3D" parent="Ruler" unique_id=311363515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0, 0.031)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.05, 0.05, 0.05, 1)
+text = "0.0 m"
+font_size = 40
+outline_size = 0
+horizontal_alignment = 0
+vertical_alignment = 2
+
+[node name="Mark1" type="Label3D" parent="Ruler" unique_id=867814236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.5, 0.031)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.05, 0.05, 0.05, 1)
+text = "0.5 m"
+font_size = 40
+outline_size = 0
+horizontal_alignment = 0
+vertical_alignment = 2
+
+[node name="Mark2" type="Label3D" parent="Ruler" unique_id=1415541352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1, 0.031)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.05, 0.05, 0.05, 1)
+text = "1.0 m"
+font_size = 40
+outline_size = 0
+horizontal_alignment = 0
+vertical_alignment = 2
+
+[node name="Mark3" type="Label3D" parent="Ruler" unique_id=849444914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1.5, 0.031)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.05, 0.05, 0.05, 1)
+text = "1.5 m"
+font_size = 40
+outline_size = 0
+horizontal_alignment = 0
+vertical_alignment = 2
+
+[node name="Mark4" type="Label3D" parent="Ruler" unique_id=1865985485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 2, 0.031)
+pixel_size = 0.0025
+shaded = true
+modulate = Color(0.05, 0.05, 0.05, 1)
+text = "2.0 m"
+font_size = 40
+outline_size = 0
+horizontal_alignment = 0
+vertical_alignment = 2
+
+[node name="Mannequin" type="Node3D" parent="." unique_id=694158735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Mannequin" unique_id=771325001]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.685, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("ball_115")
+
+[node name="Neck" type="MeshInstance3D" parent="Mannequin" unique_id=1856497484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_50_80")
+
+[node name="Chest" type="MeshInstance3D" parent="Mannequin" unique_id=1306712500]
+transform = Transform3D(0.95, 0, 0, 0, 1.05, 0, 0, 0, 0.62, 0, 1.33, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("ball_200")
+
+[node name="Abdomen" type="MeshInstance3D" parent="Mannequin" unique_id=91750595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.7, 0, 1.1, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("ball_150")
+
+[node name="Pelvis" type="MeshInstance3D" parent="Mannequin" unique_id=1528114344]
+transform = Transform3D(1, 0, 0, 0, 0.62, 0, 0, 0, 0.72, 0, 0.95, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("ball_165")
+
+[node name="RShoulder" type="MeshInstance3D" parent="Mannequin" unique_id=465754901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.44, 0)
+material_override = SubResource("mannequin_joint")
+mesh = SubResource("ball_60")
+
+[node name="RUpperArm" type="MeshInstance3D" parent="Mannequin" unique_id=1327018970]
+transform = Transform3D(-0.9550642, -0.29639927, 0, 0.29639927, -0.9550642, 0, 0, 0, 1, -0.245, 1.2950001, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_48_304")
+
+[node name="RElbow" type="MeshInstance3D" parent="Mannequin" unique_id=740371585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29000002, 1.1500001, 0)
+material_override = SubResource("mannequin_joint")
+mesh = SubResource("ball_42")
+
+[node name="RForearm" type="MeshInstance3D" parent="Mannequin" unique_id=679925725]
+transform = Transform3D(-0.8148149, -0.25925916, 0.51851857, 0.25925916, -0.9629631, -0.074074045, 0.51851857, 0.074074045, 0.8518518, -0.32500002, 1.0200001, 0.01)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_40_270")
+
+[node name="RHand" type="MeshInstance3D" parent="Mannequin" unique_id=2039433904]
+transform = Transform3D(0.6, 0, 0, 0, 1.4, 0, 0, 0, 0.9, -0.37, 0.8200001, 0.02)
+material_override = SubResource("mannequin")
+mesh = SubResource("ball_50")
+
+[node name="RThigh" type="MeshInstance3D" parent="Mannequin" unique_id=270439890]
+transform = Transform3D(0.00031250715, -0.024984531, 0.9996878, 0.024984531, -0.9993756, -0.024984539, 0.9996878, 0.024984539, 0.0003119707, -0.105000004, 0.7, 0.005)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_70_400")
+
+[node name="RKnee" type="MeshInstance3D" parent="Mannequin" unique_id=220769725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.5, 0.01)
+material_override = SubResource("mannequin_joint")
+mesh = SubResource("ball_55")
+
+[node name="RShin" type="MeshInstance3D" parent="Mannequin" unique_id=1358398488]
+transform = Transform3D(1, 0, 0, 0, -0.99970984, 0.024086399, 0, -0.024086399, -0.99970984, -0.11, 0.2925, 0.005)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_50_415")
+
+[node name="RFoot" type="MeshInstance3D" parent="Mannequin" unique_id=718278525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.035, 0.06)
+material_override = SubResource("mannequin")
+mesh = SubResource("foot")
+
+[node name="LShoulder" type="MeshInstance3D" parent="Mannequin" unique_id=992589248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.44, 0)
+material_override = SubResource("mannequin_joint")
+mesh = SubResource("ball_60")
+
+[node name="LUpperArm" type="MeshInstance3D" parent="Mannequin" unique_id=799767196]
+transform = Transform3D(-0.9550642, 0.29639927, 0, -0.29639927, -0.9550642, 0, 0, 0, 1, 0.245, 1.2950001, 0)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_48_304")
+
+[node name="LElbow" type="MeshInstance3D" parent="Mannequin" unique_id=1631851891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29000002, 1.1500001, 0)
+material_override = SubResource("mannequin_joint")
+mesh = SubResource("ball_42")
+
+[node name="LForearm" type="MeshInstance3D" parent="Mannequin" unique_id=734001674]
+transform = Transform3D(-0.8148149, 0.25925916, -0.51851857, -0.25925916, -0.9629631, -0.074074045, -0.51851857, 0.074074045, 0.8518518, 0.32500002, 1.0200001, 0.01)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_40_270")
+
+[node name="LHand" type="MeshInstance3D" parent="Mannequin" unique_id=265078831]
+transform = Transform3D(0.6, 0, 0, 0, 1.4, 0, 0, 0, 0.9, 0.37, 0.8200001, 0.02)
+material_override = SubResource("mannequin")
+mesh = SubResource("ball_50")
+
+[node name="LThigh" type="MeshInstance3D" parent="Mannequin" unique_id=1109380511]
+transform = Transform3D(0.00031250715, 0.024984531, -0.9996878, -0.024984531, -0.9993756, -0.024984539, -0.9996878, 0.024984539, 0.0003119707, 0.105000004, 0.7, 0.005)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_70_400")
+
+[node name="LKnee" type="MeshInstance3D" parent="Mannequin" unique_id=1770316636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.5, 0.01)
+material_override = SubResource("mannequin_joint")
+mesh = SubResource("ball_55")
+
+[node name="LShin" type="MeshInstance3D" parent="Mannequin" unique_id=231416926]
+transform = Transform3D(1, 0, 0, 0, -0.99970984, 0.024086399, 0, -0.024086399, -0.99970984, 0.11, 0.2925, 0.005)
+material_override = SubResource("mannequin")
+mesh = SubResource("limb_50_415")
+
+[node name="LFoot" type="MeshInstance3D" parent="Mannequin" unique_id=1891114696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.035, 0.06)
+material_override = SubResource("mannequin")
+mesh = SubResource("foot")
+
+[node name="Primitives" type="Node3D" parent="." unique_id=1845642015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+
+[node name="Sphere" type="MeshInstance3D" parent="Primitives" unique_id=743152409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, 0)
+material_override = SubResource("clay")
+mesh = SubResource("prim_sphere")
+
+[node name="Cube" type="MeshInstance3D" parent="Primitives" unique_id=485126782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, 0)
+material_override = SubResource("clay")
+mesh = SubResource("prim_cube")
+
+[node name="Cylinder" type="MeshInstance3D" parent="Primitives" unique_id=991465230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = SubResource("clay")
+mesh = SubResource("prim_cylinder")
+
+[node name="Torus" type="MeshInstance3D" parent="Primitives" unique_id=360338657]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 1.5, 0.5, 0)
+material_override = SubResource("clay")
+mesh = SubResource("prim_torus")
+
+[node name="Plane" type="MeshInstance3D" parent="Primitives" unique_id=936709473]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 3, 0.5, 0)
+material_override = SubResource("clay")
+mesh = SubResource("prim_plane")
+
+[node name="References" type="Node3D" parent="." unique_id=1717333372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0)
+
+[node name="Gray18Stand" type="MeshInstance3D" parent="References" unique_id=1894518023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.675, 0.55, 0)
+material_override = SubResource("stand")
+mesh = SubResource("ref_stand")
+
+[node name="Gray18" type="MeshInstance3D" parent="References" unique_id=1272827494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.675, 1.25, 0)
+material_override = SubResource("gray_18")
+mesh = SubResource("ball_150")
+
+[node name="White90Stand" type="MeshInstance3D" parent="References" unique_id=734053827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 0.55, 0)
+material_override = SubResource("stand")
+mesh = SubResource("ref_stand")
+
+[node name="White90" type="MeshInstance3D" parent="References" unique_id=69645592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 1.25, 0)
+material_override = SubResource("white_90")
+mesh = SubResource("ball_150")
+
+[node name="Black03Stand" type="MeshInstance3D" parent="References" unique_id=458556377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.55, 0)
+material_override = SubResource("stand")
+mesh = SubResource("ref_stand")
+
+[node name="Black03" type="MeshInstance3D" parent="References" unique_id=1438374067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 1.25, 0)
+material_override = SubResource("black_03")
+mesh = SubResource("ball_150")
+
+[node name="ChromeStand" type="MeshInstance3D" parent="References" unique_id=124547528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 0.55, 0)
+material_override = SubResource("stand")
+mesh = SubResource("ref_stand")
+
+[node name="Chrome" type="MeshInstance3D" parent="References" unique_id=498154013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 1.25, 0)
+material_override = SubResource("chrome")
+mesh = SubResource("ball_150")
+
+[node name="GrayCard18" type="MeshInstance3D" parent="References" unique_id=51730882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.3)
+material_override = SubResource("gray_18")
+mesh = SubResource("gray_card")
+
+[node name="GrayCardStand" type="MeshInstance3D" parent="References" unique_id=1120409443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.3)
+material_override = SubResource("stand")
+mesh = SubResource("card_stand")
+
+[node name="ColorChart" type="Node3D" parent="." unique_id=775907449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.25, 0)
+
+[node name="Board" type="MeshInstance3D" parent="ColorChart" unique_id=1638528177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+material_override = SubResource("chart_board")
+mesh = SubResource("chart_board_mesh")
+
+[node name="Patch01" type="MeshInstance3D" parent="ColorChart" unique_id=900637116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2875, 0.1725, 0)
+material_override = SubResource("chart_01")
+mesh = SubResource("chart_patch")
+
+[node name="Patch02" type="MeshInstance3D" parent="ColorChart" unique_id=1500357695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1725, 0.1725, 0)
+material_override = SubResource("chart_02")
+mesh = SubResource("chart_patch")
+
+[node name="Patch03" type="MeshInstance3D" parent="ColorChart" unique_id=7629516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0575, 0.1725, 0)
+material_override = SubResource("chart_03")
+mesh = SubResource("chart_patch")
+
+[node name="Patch04" type="MeshInstance3D" parent="ColorChart" unique_id=929313650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0575, 0.1725, 0)
+material_override = SubResource("chart_04")
+mesh = SubResource("chart_patch")
+
+[node name="Patch05" type="MeshInstance3D" parent="ColorChart" unique_id=1483268394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1725, 0.1725, 0)
+material_override = SubResource("chart_05")
+mesh = SubResource("chart_patch")
+
+[node name="Patch06" type="MeshInstance3D" parent="ColorChart" unique_id=1716500632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2875, 0.1725, 0)
+material_override = SubResource("chart_06")
+mesh = SubResource("chart_patch")
+
+[node name="Patch07" type="MeshInstance3D" parent="ColorChart" unique_id=1937389471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2875, 0.0575, 0)
+material_override = SubResource("chart_07")
+mesh = SubResource("chart_patch")
+
+[node name="Patch08" type="MeshInstance3D" parent="ColorChart" unique_id=2131428257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1725, 0.0575, 0)
+material_override = SubResource("chart_08")
+mesh = SubResource("chart_patch")
+
+[node name="Patch09" type="MeshInstance3D" parent="ColorChart" unique_id=1406990860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0575, 0.0575, 0)
+material_override = SubResource("chart_09")
+mesh = SubResource("chart_patch")
+
+[node name="Patch10" type="MeshInstance3D" parent="ColorChart" unique_id=31660360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0575, 0.0575, 0)
+material_override = SubResource("chart_10")
+mesh = SubResource("chart_patch")
+
+[node name="Patch11" type="MeshInstance3D" parent="ColorChart" unique_id=855149859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1725, 0.0575, 0)
+material_override = SubResource("chart_11")
+mesh = SubResource("chart_patch")
+
+[node name="Patch12" type="MeshInstance3D" parent="ColorChart" unique_id=1184371816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2875, 0.0575, 0)
+material_override = SubResource("chart_12")
+mesh = SubResource("chart_patch")
+
+[node name="Patch13" type="MeshInstance3D" parent="ColorChart" unique_id=746324790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2875, -0.0575, 0)
+material_override = SubResource("chart_13")
+mesh = SubResource("chart_patch")
+
+[node name="Patch14" type="MeshInstance3D" parent="ColorChart" unique_id=363674079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1725, -0.0575, 0)
+material_override = SubResource("chart_14")
+mesh = SubResource("chart_patch")
+
+[node name="Patch15" type="MeshInstance3D" parent="ColorChart" unique_id=580991436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0575, -0.0575, 0)
+material_override = SubResource("chart_15")
+mesh = SubResource("chart_patch")
+
+[node name="Patch16" type="MeshInstance3D" parent="ColorChart" unique_id=1739429236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0575, -0.0575, 0)
+material_override = SubResource("chart_16")
+mesh = SubResource("chart_patch")
+
+[node name="Patch17" type="MeshInstance3D" parent="ColorChart" unique_id=1075658797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1725, -0.0575, 0)
+material_override = SubResource("chart_17")
+mesh = SubResource("chart_patch")
+
+[node name="Patch18" type="MeshInstance3D" parent="ColorChart" unique_id=184463335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2875, -0.0575, 0)
+material_override = SubResource("chart_18")
+mesh = SubResource("chart_patch")
+
+[node name="Patch19" type="MeshInstance3D" parent="ColorChart" unique_id=1745141996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2875, -0.1725, 0)
+material_override = SubResource("chart_19")
+mesh = SubResource("chart_patch")
+
+[node name="Patch20" type="MeshInstance3D" parent="ColorChart" unique_id=1319206482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1725, -0.1725, 0)
+material_override = SubResource("chart_20")
+mesh = SubResource("chart_patch")
+
+[node name="Patch21" type="MeshInstance3D" parent="ColorChart" unique_id=504429596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0575, -0.1725, 0)
+material_override = SubResource("chart_21")
+mesh = SubResource("chart_patch")
+
+[node name="Patch22" type="MeshInstance3D" parent="ColorChart" unique_id=1734623870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0575, -0.1725, 0)
+material_override = SubResource("chart_22")
+mesh = SubResource("chart_patch")
+
+[node name="Patch23" type="MeshInstance3D" parent="ColorChart" unique_id=1289006380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1725, -0.1725, 0)
+material_override = SubResource("chart_23")
+mesh = SubResource("chart_patch")
+
+[node name="Patch24" type="MeshInstance3D" parent="ColorChart" unique_id=1697185011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2875, -0.1725, 0)
+material_override = SubResource("chart_24")
+mesh = SubResource("chart_patch")
+
+[node name="Stand" type="MeshInstance3D" parent="ColorChart" unique_id=1997925548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.74375, -0.02)
+material_override = SubResource("stand")
+mesh = SubResource("chart_stand")
+
+[node name="Cameras" type="Node3D" parent="." unique_id=1574538421]
+
+[node name="Overview" type="Camera3D" parent="Cameras" unique_id=594300360]
+transform = Transform3D(1, 0, 0, 0, 0.9745552, 0.22414769, 0, -0.22414769, 0.9745552, 0, 3, 9.5)
+fov = 45.0
+far = 200.0
+
+[node name="Hero" type="Camera3D" parent="Cameras" unique_id=329555832]
+transform = Transform3D(1, 0, 0, 0, 0.9962765, 0.08621625, 0, -0.08621625, 0.9962765, 0, 1.45, 5.2)
+fov = 40.0
+far = 200.0
+
+[node name="References" type="Camera3D" parent="Cameras" unique_id=594306120]
+transform = Transform3D(1, 0, 0, 0, 0.99589324, 0.090535775, 0, -0.090535775, 0.99589324, 0.4, 1.2, 2.2)
+fov = 35.0
+far = 200.0
+
+[node name="Chart" type="Camera3D" parent="Cameras" unique_id=1078867035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.25, 1.3)
+fov = 30.0
+far = 200.0
+
+[node name="Mannequin" type="Camera3D" parent="Cameras" unique_id=1085984535]
+transform = Transform3D(1, 0, 0, 0, 0.9998919, 0.014704295, 0, -0.014704295, 0.9998919, -1.5, 1, 3.4)
+fov = 40.0
+far = 200.0
+
+[node name="Primitives" type="Camera3D" parent="Cameras" unique_id=1775147824]
+transform = Transform3D(1, 0, 0, 0, 0.9859809, 0.16685832, 0, -0.16685832, 0.9859809, 0, 1.6, 4)
+fov = 50.0
+far = 200.0
+
+[node name="Grazing" type="Camera3D" parent="Cameras" unique_id=1261092192]
+transform = Transform3D(0.52999896, 0.0044943173, -0.8479864, 0, 0.999986, 0.005299913, 0.8479983, -0.0028089485, 0.5299915, -6, 0.35, 2.5)
+fov = 40.0
+far = 200.0
+
+[node name="TopOrtho" type="Camera3D" parent="Cameras" unique_id=1849085669]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 20, -1)
+projection = 1
+fov = 40.0
+size = 8.0
+far = 200.0

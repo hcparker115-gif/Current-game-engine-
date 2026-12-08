@@ -1,0 +1,204 @@
+{
+  "recipe": "recipe.json",
+  "blender": "4.0.2",
+  "size_px": 2048,
+  "maps": {
+    "clean": {
+      "base_color": {
+        "sha256": "fc594f09a809a6c6c8af5a455ea364222238e438f8473c119f07e3fa0b5f158a",
+        "bit_depth": 8
+      },
+      "normal": {
+        "sha256": "c01635fb3d89f769c8f039cbc0c1b3aace5498e9b781ef1dd499a20c4953c4fb",
+        "bit_depth": 8
+      },
+      "roughness": {
+        "sha256": "5b4dab92e8ebfe8b4356bc6adfef7f920211ce30242300193d8da87ede274266",
+        "bit_depth": 8
+      },
+      "metallic": {
+        "sha256": "5909d00cd8e8ad85b2586bad657fbe5cf391d5df4cf5ed7964bccc93eef732bd",
+        "bit_depth": 8
+      },
+      "height": {
+        "sha256": "65e34d5a5e95b0f987a7be4950fd8e24784e0af2887f552077354778e44be7fc",
+        "bit_depth": 16
+      },
+      "orm": {
+        "sha256": "6ad6c5f8353cd4d23c5908dd8da86ef107c0351566a96dd0bd0a008f82188dd3",
+        "bit_depth": 8
+      }
+    },
+    "weathered": {
+      "base_color": {
+        "sha256": "5ae2134c0b68cd42e44975f4fc857e6551845e7a7bb8503de31516867bc1f3f9",
+        "bit_depth": 8
+      },
+      "normal": {
+        "sha256": "fc8bed5f8a7d4222284c557a6abb472c39905376f758e4d5299bf41e0f6e7c1c",
+        "bit_depth": 8
+      },
+      "roughness": {
+        "sha256": "f24d43431b6e6822ce706ec6f472aa23efa79d981abb2ee5ecfa2e4c7a2818f2",
+        "bit_depth": 8
+      },
+      "metallic": {
+        "sha256": "5909d00cd8e8ad85b2586bad657fbe5cf391d5df4cf5ed7964bccc93eef732bd",
+        "bit_depth": 8
+      },
+      "height": {
+        "sha256": "6ee6300357f7338d38eee090ec0011b24091bc823a6e45d44e4bf84e2033e208",
+        "bit_depth": 16
+      },
+      "orm": {
+        "sha256": "bbcac101597ee727fc8d152488244509b23cbf703609f4e5292cfe22fa6acb66",
+        "bit_depth": 8
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "clean: roughness in recipe range",
+      "pass": true,
+      "detail": "p1 0.259 p50 0.278 p99 0.296, range [0.25, 0.35]"
+    },
+    {
+      "check": "clean: base colour within reflectance x brightness",
+      "pass": true,
+      "detail": "linear 0.543..0.570 (mean 0.556), reflectance 0.570, brightness [0.92, 1.0]"
+    },
+    {
+      "check": "clean: normals are unit length",
+      "pass": true,
+      "detail": "length mean 1.0000 min 1.0000"
+    },
+    {
+      "check": "clean: normals average straight up (no tilt baked in)",
+      "pass": true,
+      "detail": "mean [0.0001, 0.0, 0.9998]"
+    },
+    {
+      "check": "clean: normal map carries the grain (visible after 8-bit encoding)",
+      "pass": true,
+      "detail": "tilt p50 0.98 deg (one 8-bit step is about 0.45 deg)"
+    },
+    {
+      "check": "clean: surface relief is subtle (brushed, not corrugated)",
+      "pass": true,
+      "detail": "tilt p99 2.6 deg"
+    },
+    {
+      "check": "clean: grain runs along U (horizontal streaks)",
+      "pass": true,
+      "detail": "step across 0.10278 vs along 0.00261"
+    },
+    {
+      "check": "clean: base_color tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 85.1 of interior steps"
+    },
+    {
+      "check": "clean: roughness tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 85.1 of interior steps"
+    },
+    {
+      "check": "clean: height tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 85.1 of interior steps"
+    },
+    {
+      "check": "clean: normal tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 42.5 of interior steps"
+    },
+    {
+      "check": "clean: height uses its range",
+      "pass": true,
+      "detail": "0.100..0.900"
+    },
+    {
+      "check": "weathered: roughness in recipe range",
+      "pass": true,
+      "detail": "p1 0.429 p50 0.481 p99 0.538, range [0.4, 0.6]"
+    },
+    {
+      "check": "weathered: base colour within reflectance x brightness",
+      "pass": true,
+      "detail": "linear 0.470..0.553 (mean 0.514), reflectance 0.570, brightness [0.84, 0.97]"
+    },
+    {
+      "check": "weathered: normals are unit length",
+      "pass": true,
+      "detail": "length mean 1.0000 min 1.0000"
+    },
+    {
+      "check": "weathered: normals average straight up (no tilt baked in)",
+      "pass": true,
+      "detail": "mean [0.0001, 0.0, 0.9998]"
+    },
+    {
+      "check": "weathered: normal map carries the grain (visible after 8-bit encoding)",
+      "pass": true,
+      "detail": "tilt p50 0.98 deg (one 8-bit step is about 0.45 deg)"
+    },
+    {
+      "check": "weathered: surface relief is subtle (brushed, not corrugated)",
+      "pass": true,
+      "detail": "tilt p99 2.6 deg"
+    },
+    {
+      "check": "weathered: grain runs along U (horizontal streaks)",
+      "pass": true,
+      "detail": "step across 0.10293 vs along 0.00350"
+    },
+    {
+      "check": "weathered: base_color tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 84.6 of interior steps"
+    },
+    {
+      "check": "weathered: roughness tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 85.0 of interior steps"
+    },
+    {
+      "check": "weathered: height tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 84.8 of interior steps"
+    },
+    {
+      "check": "weathered: normal tiles without a seam",
+      "pass": true,
+      "detail": "wrap step at percentile 43.4 of interior steps"
+    },
+    {
+      "check": "weathered: height uses its range",
+      "pass": true,
+      "detail": "0.066..0.900"
+    },
+    {
+      "check": "seam test flags a map that does not tile",
+      "pass": true,
+      "detail": "ramp wrap at percentile 100.0"
+    },
+    {
+      "check": "normal convention: OpenGL (+Y up in the image, +X right)",
+      "pass": true,
+      "detail": "dome: green top 0.62 bottom 0.38, red right 0.62"
+    }
+  ],
+  "base_color_srgb_mean": {
+    "clean": [
+      195.1,
+      196.7,
+      198.2
+    ],
+    "weathered": [
+      189.0,
+      189.9,
+      190.5
+    ]
+  },
+  "failed": []
+}

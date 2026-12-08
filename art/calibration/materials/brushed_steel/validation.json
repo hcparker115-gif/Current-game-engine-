@@ -1,0 +1,33 @@
+{
+  "id": "TC-MAT-000001",
+  "version": "0.1.0",
+  "output_sha256": "22c062a059167b662fe5c438d1e97ce6f8884bf0953db3f735ed9fc2fcbc5d7f",
+  "profile": "art/styles/neutral-calibration.json",
+  "profile_sha256": "62c408d373f0d5895076d20a22b42b56dfa97531f207eda92d8724ac6b484468",
+  "tests": [
+    {
+      "id": "bake-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/materials/brushed_steel/bake_report.json",
+      "reason": "26 checks: ranges, unit normals, seams, grain direction, OpenGL swatch"
+    },
+    {
+      "id": "godot-import",
+      "state": "pass",
+      "reason": "tools/validate_board.gd: 104 checks",
+      "report_uri": "art/calibration/materials/brushed_steel/godot_report.json"
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pass",
+      "reason": "RTX 5070 Ti, Vulkan, 20 images: highlight runs across the grain (v/h 1.40 vs 0.48 off); within 0.5 levels mean of the software render",
+      "report_uri": "art/calibration/gpu-results/2026-12-08-board-brushed-steel-rtx5070ti/summary.json"
+    },
+    {
+      "id": "owner-review",
+      "state": "pass",
+      "reason": "Owner (Elf), 2026-12-08: reads as brushed steel (identity), from the RTX 5070 Ti board. Open: weathered smudges repeat across 2x2 tiles. This is not approval of the asset; that binds an exact output digest."
+    }
+  ],
+  "checked_by": "art/tools/manifest_check.py"
+}

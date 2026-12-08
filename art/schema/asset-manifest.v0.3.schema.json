@@ -1,0 +1,823 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-current.invalid/art/schema/asset-manifest.v0.3.schema.json",
+  "title": "Current asset manifest v0.3 (PROPOSED)",
+  "$comment": "PROPOSED by implementation, not approved. v0.2 (concept-art/technical/asset-manifest.schema.json) is unchanged. v0.3 closes the gaps listed in concept-art/proposals/AD-001-implementation-plan.md section 3. What JSON Schema cannot express (unique IDs, dependencies resolving, files matching their hashes, one map per role, approval digests) is checked by art/tools/manifest_check.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "status",
+    "category",
+    "tags",
+    "style",
+    "source",
+    "dependencies",
+    "variants",
+    "physical",
+    "tests",
+    "validation",
+    "approval"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.3"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^TC-(MAT|GEO|CHR|RIG|ANI|VFX|UI|LGT|SHD|ENV|SPR|TEC)-[0-9]{6}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "review",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "category": {
+      "enum": [
+        "material",
+        "mesh",
+        "character",
+        "rig",
+        "animation",
+        "effect",
+        "interface",
+        "lighting",
+        "shader",
+        "environment",
+        "sprite",
+        "technical"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri",
+        "sha256",
+        "license",
+        "provenance",
+        "recipe_uri",
+        "recipe_sha256"
+      ],
+      "properties": {
+        "uri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\\\:]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "recipe_uri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\\\:]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "version"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TC-[A-Z]{2,3}-[0-9]{6}$"
+          },
+          "version": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "tier",
+          "platform",
+          "uri",
+          "sha256"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "enum": [
+              "compatibility",
+              "performance",
+              "high",
+              "cinematic"
+            ]
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uri": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\\\:]+$"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resident_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "physical": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dimensions_m": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "texels_per_meter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_amplitude_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "pivot": {
+          "type": "string"
+        },
+        "normal_convention": {
+          "enum": [
+            "OpenGL",
+            "DirectX"
+          ]
+        },
+        "maps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "uri",
+              "color_space",
+              "sha256"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "base_color",
+                  "normal",
+                  "roughness",
+                  "metallic",
+                  "ao",
+                  "height",
+                  "emissive",
+                  "opacity",
+                  "subsurface",
+                  "orm"
+                ]
+              },
+              "condition": {
+                "type": "string",
+                "minLength": 1,
+                "description": "parameter variant of a material (AD-008: clean, weathered); one map per role per condition"
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\\\:]+$"
+              },
+              "color_space": {
+                "enum": [
+                  "srgb",
+                  "linear"
+                ]
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "size_px": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "bit_depth": {
+                "enum": [
+                  8,
+                  16,
+                  32
+                ]
+              },
+              "derived": {
+                "type": "boolean",
+                "description": "true for runtime files made from masters (ORM); never a master"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "pass",
+              "fail",
+              "not_applicable"
+            ]
+          },
+          "report_uri": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\\\:]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "report_uri"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "pass",
+            "fail"
+          ]
+        },
+        "report_uri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\\\:]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "approval": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "reference",
+        "date",
+        "output_sha256",
+        "profile_sha256"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profile_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-MAT-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "material"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-GEO-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "mesh"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-CHR-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "character"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-RIG-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "rig"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-ANI-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "animation"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-VFX-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "effect"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-UI-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "interface"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-LGT-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "lighting"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-SHD-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "shader"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-ENV-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-SPR-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "sprite"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^TC-TEC-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "technical"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "const": "material"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "physical": {
+            "type": "object",
+            "required": [
+              "dimensions_m",
+              "texels_per_meter",
+              "height_amplitude_mm",
+              "normal_convention",
+              "maps"
+            ],
+            "properties": {
+              "maps": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "type": "object",
+            "properties": {
+              "profile_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "validation": {
+            "properties": {
+              "state": {
+                "const": "pass"
+              },
+              "report_uri": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\\\:]+$"
+              }
+            }
+          },
+          "source": {
+            "properties": {
+              "uri": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\\\:]+$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "recipe_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "dependencies": {
+            "items": {
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "variants": {
+            "items": {
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "physical": {
+            "properties": {
+              "maps": {
+                "items": {
+                  "properties": {
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "tests": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "pass",
+                    "not_applicable"
+                  ]
+                }
+              }
+            }
+          },
+          "style": {
+            "required": [
+              "id",
+              "version",
+              "sha256"
+            ],
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "renderer": {
+    "godot": "4.7.1.stable",
+    "method": "forward_plus",
+    "driver": "vulkan",
+    "adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "vendor": "NVIDIA",
+    "api": "1.4.351",
+    "type": "discrete",
+    "software": false,
+    "os": "Windows",
+    "cpu": "Intel(R) Core(TM) i9-14900KF"
+  },
+  "size": [
+    1600,
+    900
+  ],
+  "scene": "res://materials/brushed_steel/board.tscn",
+  "scene_sha256": "d47ad2a150165568aaf5791e5f26855c16f3eca58a5e8c8f1975d10d305f5e2b",
+  "builder_sha256": "6a552d6bfced82a2b7e85c4309c132997b34398386b17885c1b97def0467391c",
+  "captures": [
+    "neutral_daylight__Board",
+    "neutral_daylight__Spheres",
+    "neutral_daylight__Grazing",
+    "neutral_daylight__MacroClean",
+    "neutral_daylight__MacroWeathered",
+    "grazing__Board",
+    "grazing__Spheres",
+    "grazing__Grazing",
+    "grazing__MacroClean",
+    "grazing__MacroWeathered",
+    "studio__Board",
+    "studio__Spheres",
+    "studio__Grazing",
+    "studio__MacroClean",
+    "studio__MacroWeathered",
+    "outdoor__Board",
+    "outdoor__Spheres",
+    "outdoor__Grazing",
+    "outdoor__MacroClean",
+    "outdoor__MacroWeathered"
+  ],
+  "readings": {
+    "neutral_daylight/Spheres": {
+      "Clean": {
+        "highlight_px": 329,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 1.33
+      },
+      "CleanNoAniso": {
+        "highlight_px": 300,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 0.94
+      },
+      "Weathered": {
+        "highlight_px": 879,
+        "peak_luma": 0.945,
+        "aspect_v_over_h": 1.36
+      }
+    },
+    "grazing/Spheres": {
+      "Clean": {
+        "highlight_px": 346,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 1.52
+      },
+      "CleanNoAniso": {
+        "highlight_px": 310,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 0.99
+      },
+      "Weathered": {
+        "highlight_px": 968,
+        "peak_luma": 0.929,
+        "aspect_v_over_h": 1.48
+      }
+    },
+    "studio/Spheres": {
+      "Clean": {
+        "highlight_px": 152,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 1.4
+      },
+      "CleanNoAniso": {
+        "highlight_px": 70,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 0.48
+      },
+      "Weathered": {
+        "highlight_px": 155,
+        "peak_luma": 0.965,
+        "aspect_v_over_h": 0.7
+      }
+    },
+    "outdoor/Spheres": {
+      "Clean": {
+        "highlight_px": 297,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 1.39
+      },
+      "CleanNoAniso": {
+        "highlight_px": 265,
+        "peak_luma": 1.0,
+        "aspect_v_over_h": 1.03
+      },
+      "Weathered": {
+        "highlight_px": 726,
+        "peak_luma": 0.946,
+        "aspect_v_over_h": 1.56
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "studio: anisotropy stretches the highlight across the grain (v/h 1.40 > 1.2 and > off 0.48)",
+      "pass": true
+    }
+  ]
+}

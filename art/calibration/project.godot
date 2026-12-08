@@ -1,0 +1,36 @@
+; Engine configuration file.
+; AD-001 material calibration environment. An isolated project: it uses only stock Godot
+; features and nothing from the rest of the repository.
+
+config_version=5
+
+[application]
+
+config/name="AD-001 Calibration"
+config/description="Neutral material calibration environment (AD-001): 1 m grid, 2 m ruler, mannequin, primitives, gray and chrome references, colour chart, four fixed-exposure lighting presets."
+run/main_scene="res://calibration.tscn"
+run/main_scene.probe="res://probe.tscn"
+run/main_scene.capture="res://capture_run.tscn"
+run/main_loop_type.capture="CalibrationCapture"
+config/features=PackedStringArray("4.5", "Forward Plus")
+
+[calibration]
+
+capture/scene="res://calibration.tscn"
+capture/scene.board="res://materials/brushed_steel/board.tscn"
+capture/zip="AD-001-captures.zip"
+capture/zip.board="AD-008-board-captures.zip"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+
+[editor]
+
+export/convert_text_resources_to_binary=false
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2

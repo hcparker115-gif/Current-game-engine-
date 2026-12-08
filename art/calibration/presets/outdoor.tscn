@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[sub_resource type="PhysicalSkyMaterial" id="sky_physical_material"]
+energy_multiplier = 2.0
+
+[sub_resource type="Sky" id="sky_physical"]
+sky_material = SubResource("sky_physical_material")
+
+[sub_resource type="Environment" id="env_outdoor"]
+background_mode = 2
+sky = SubResource("sky_physical")
+ambient_light_source = 3
+tonemap_mode = 4
+
+[sub_resource type="CameraAttributesPractical" id="fixed_exposure"]
+
+[node name="Outdoor" type="Node3D" unique_id=1736896437]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=589601459]
+environment = SubResource("env_outdoor")
+camera_attributes = SubResource("fixed_exposure")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=745140475]
+transform = Transform3D(0.64278764, -0.38302222, 0.66341394, 0, 0.86602545, 0.5, -0.76604444, -0.32139382, 0.5566704, 0, 0, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.6
+light_angular_distance = 0.5
+shadow_enabled = true
+directional_shadow_max_distance = 30.0

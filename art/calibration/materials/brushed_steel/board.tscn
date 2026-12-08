@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://board.gd" id="1_07gw8"]
+[ext_resource type="Texture2D" path="res://materials/brushed_steel/maps/clean/base_color.png" id="2_jg3gp"]
+[ext_resource type="Texture2D" path="res://materials/brushed_steel/maps/clean/normal.png" id="3_vp4jg"]
+[ext_resource type="Texture2D" path="res://materials/brushed_steel/maps/clean/orm.png" id="4_1i3x4"]
+[ext_resource type="Texture2D" path="res://materials/brushed_steel/maps/weathered/base_color.png" id="5_2kvh3"]
+[ext_resource type="Texture2D" path="res://materials/brushed_steel/maps/weathered/normal.png" id="6_y4n81"]
+[ext_resource type="Texture2D" path="res://materials/brushed_steel/maps/weathered/orm.png" id="7_8dei4"]
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+size = Vector2(14, 10)
+
+[sub_resource type="ORMMaterial3D" id="clean_panel"]
+albedo_texture = ExtResource("2_jg3gp")
+orm_texture = ExtResource("4_1i3x4")
+normal_enabled = true
+normal_texture = ExtResource("3_vp4jg")
+anisotropy_enabled = true
+anisotropy = -0.6
+uv1_scale = Vector3(2, 2, 1)
+texture_filter = 5
+
+[sub_resource type="PlaneMesh" id="panel_mesh"]
+
+[sub_resource type="ORMMaterial3D" id="clean_sphere"]
+albedo_texture = ExtResource("2_jg3gp")
+orm_texture = ExtResource("4_1i3x4")
+normal_enabled = true
+normal_texture = ExtResource("3_vp4jg")
+anisotropy_enabled = true
+anisotropy = -0.6
+uv1_scale = Vector3(1.5707964, 0.7853982, 1)
+texture_filter = 5
+
+[sub_resource type="SphereMesh" id="sphere_mesh"]
+radius = 0.25
+height = 0.5
+radial_segments = 96
+rings = 48
+
+[sub_resource type="ORMMaterial3D" id="clean_no_aniso_panel"]
+albedo_texture = ExtResource("2_jg3gp")
+orm_texture = ExtResource("4_1i3x4")
+normal_enabled = true
+normal_texture = ExtResource("3_vp4jg")
+uv1_scale = Vector3(2, 2, 1)
+texture_filter = 5
+
+[sub_resource type="ORMMaterial3D" id="clean_no_aniso_sphere"]
+albedo_texture = ExtResource("2_jg3gp")
+orm_texture = ExtResource("4_1i3x4")
+normal_enabled = true
+normal_texture = ExtResource("3_vp4jg")
+uv1_scale = Vector3(1.5707964, 0.7853982, 1)
+texture_filter = 5
+
+[sub_resource type="ORMMaterial3D" id="weathered_panel"]
+albedo_texture = ExtResource("5_2kvh3")
+orm_texture = ExtResource("7_8dei4")
+normal_enabled = true
+normal_texture = ExtResource("6_y4n81")
+anisotropy_enabled = true
+anisotropy = -0.6
+uv1_scale = Vector3(2, 2, 1)
+texture_filter = 5
+
+[sub_resource type="ORMMaterial3D" id="weathered_sphere"]
+albedo_texture = ExtResource("5_2kvh3")
+orm_texture = ExtResource("7_8dei4")
+normal_enabled = true
+normal_texture = ExtResource("6_y4n81")
+anisotropy_enabled = true
+anisotropy = -0.6
+uv1_scale = Vector3(1.5707964, 0.7853982, 1)
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="gray_18"]
+albedo_color = Color(0.46135613, 0.46135613, 0.46135613, 1)
+
+[sub_resource type="SphereMesh" id="ref_ball"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="chrome"]
+metallic = 1.0
+roughness = 0.0
+
+[node name="MaterialBoard" type="Node3D" unique_id=303995748]
+script = ExtResource("1_07gw8")
+
+[node name="Lighting" type="Node3D" parent="." unique_id=1116201946]
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=206760005]
+material_override = SubResource("floor")
+mesh = SubResource("floor_mesh")
+
+[node name="Columns" type="Node3D" parent="." unique_id=1829650507]
+
+[node name="Clean" type="Node3D" parent="Columns" unique_id=2032353940]
+
+[node name="Panel" type="MeshInstance3D" parent="Columns/Clean" unique_id=1047606308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.002, 0.2)
+material_override = SubResource("clean_panel")
+mesh = SubResource("panel_mesh")
+
+[node name="Sphere" type="MeshInstance3D" parent="Columns/Clean" unique_id=567870194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.25, -1.3)
+material_override = SubResource("clean_sphere")
+mesh = SubResource("sphere_mesh")
+
+[node name="Label" type="Label3D" parent="Columns/Clean" unique_id=446256547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.65, -1.3)
+pixel_size = 0.0025
+modulate = Color(0.85, 0.85, 0.85, 1)
+text = "clean"
+font_size = 48
+
+[node name="CleanNoAniso" type="Node3D" parent="Columns" unique_id=1072404887]
+
+[node name="Panel" type="MeshInstance3D" parent="Columns/CleanNoAniso" unique_id=1642582157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.2)
+material_override = SubResource("clean_no_aniso_panel")
+mesh = SubResource("panel_mesh")
+
+[node name="Sphere" type="MeshInstance3D" parent="Columns/CleanNoAniso" unique_id=527488716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -1.3)
+material_override = SubResource("clean_no_aniso_sphere")
+mesh = SubResource("sphere_mesh")
+
+[node name="Label" type="Label3D" parent="Columns/CleanNoAniso" unique_id=1337778927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -1.3)
+pixel_size = 0.0025
+modulate = Color(0.85, 0.85, 0.85, 1)
+text = "clean, anisotropy off (A/B)"
+font_size = 48
+
+[node name="Weathered" type="Node3D" parent="Columns" unique_id=2032208250]
+
+[node name="Panel" type="MeshInstance3D" parent="Columns/Weathered" unique_id=529506339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.002, 0.2)
+material_override = SubResource("weathered_panel")
+mesh = SubResource("panel_mesh")
+
+[node name="Sphere" type="MeshInstance3D" parent="Columns/Weathered" unique_id=826508792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.25, -1.3)
+material_override = SubResource("weathered_sphere")
+mesh = SubResource("sphere_mesh")
+
+[node name="Label" type="Label3D" parent="Columns/Weathered" unique_id=1563143516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.65, -1.3)
+pixel_size = 0.0025
+modulate = Color(0.85, 0.85, 0.85, 1)
+text = "weathered"
+font_size = 48
+
+[node name="References" type="Node3D" parent="." unique_id=265382465]
+
+[node name="Gray18" type="MeshInstance3D" parent="References" unique_id=1421677297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.15, -1.3)
+material_override = SubResource("gray_18")
+mesh = SubResource("ref_ball")
+
+[node name="Chrome" type="MeshInstance3D" parent="References" unique_id=687212991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.15, -0.85)
+material_override = SubResource("chrome")
+mesh = SubResource("ref_ball")
+
+[node name="Cameras" type="Node3D" parent="." unique_id=331912160]
+
+[node name="Board" type="Camera3D" parent="Cameras" unique_id=1280333004]
+transform = Transform3D(1, 0, 0, 0, 0.9119215, 0.4103647, 0, -0.4103647, 0.9119215, 0, 2.7, 5.6)
+fov = 45.0
+near = 0.02
+
+[node name="Spheres" type="Camera3D" parent="Cameras" unique_id=1745841829]
+transform = Transform3D(1, 0, 0, 0, 0.99796903, 0.063700154, 0, -0.063700154, 0.99796903, 0, 0.6, 3.4)
+fov = 45.0
+near = 0.02
+
+[node name="Grazing" type="Camera3D" parent="Cameras" unique_id=626399447]
+transform = Transform3D(0.8035572, 0.05293381, -0.59286916, 0, 0.99603784, 0.088930376, 0.59522754, -0.07146064, 0.8003734, -1.5, 0.3, 2.4)
+fov = 40.0
+near = 0.02
+
+[node name="MacroClean" type="Camera3D" parent="Cameras" unique_id=1824642316]
+transform = Transform3D(1, 0, 0, 0, 0.7380288, 0.67476916, 0, -0.67476916, 0.7380288, -2.2, 0.32, 0.55)
+fov = 25.0
+near = 0.02
+
+[node name="MacroWeathered" type="Camera3D" parent="Cameras" unique_id=778083895]
+transform = Transform3D(1, 0, 0, 0, 0.7380288, 0.67476916, 0, -0.67476916, 0.7380288, 2.2, 0.32, 0.55)
+fov = 25.0
+near = 0.02

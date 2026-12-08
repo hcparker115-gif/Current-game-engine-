@@ -1,0 +1,28 @@
+{
+  "id": "neutral-calibration",
+  "version": "0.1.0",
+  "status": "proposed",
+  "purpose": "The neutral style for test and pilot assets: no art-directed look, only physically plausible values judged under the AD-001 calibration conditions. Game styles (STYLE-INHERITANCE.md) inherit from it and say what they change.",
+  "judged_in": {
+    "environment": "TC-TEC-000001 (art/calibration)",
+    "presets": ["neutral_daylight", "studio", "low_light", "outdoor"],
+    "material_board_presets": ["neutral_daylight", "grazing", "studio", "outdoor"],
+    "tone_mapping": "AgX, exposure 1",
+    "exposure": "fixed: auto exposure off, multiplier 1, ISO 100",
+    "effects": "glow, SSAO, SSIL, SSR, SDFGI, fog, volumetric fog and colour adjustment off"
+  },
+  "conventions": {
+    "units": "metres, Y up, Godot forward -Z",
+    "colour_spaces": "base colour and emissive sRGB; normal, roughness, metallic, AO and height linear",
+    "normal_maps": "tangent space, OpenGL (+Y)",
+    "orm": "R = AO, G = roughness, B = metallic; derived, never a master",
+    "texture_scale": "physical: a map covers its recorded tile size on every surface",
+    "masters": "lossless PNG, height 16-bit, 2K for the pilot"
+  },
+  "rules": [
+    "No baked directional light or shadow in base colour.",
+    "Metals take their base colour from measured reflectance (F0); dielectrics from measured albedo.",
+    "Roughness, not colour, carries most of a surface's identity; no universal gloss.",
+    "Wear follows contact and exposure, applied per mesh; a tile carries only surface ageing."
+  ]
+}

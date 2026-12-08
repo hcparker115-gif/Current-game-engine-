@@ -1,0 +1,33 @@
+{
+  "test": "AD-001 studio preset, Hero camera, 1280x720, MSAA 2x, capped at 30 fps, 10 s",
+  "godot": "4.7.1",
+  "renderer": "forward_plus",
+  "driver": "vulkan",
+  "adapter": "NVIDIA GeForce RTX 5070 Ti",
+  "vendor": "NVIDIA",
+  "api": "1.4.351",
+  "adapter_type": "discrete",
+  "os": "Windows 10.0.26300",
+  "cpu": "Intel(R) Core(TM) i9-14900KF",
+  "render_ms_cpu": {
+    "mean": 3.997,
+    "p50": 0.127,
+    "p95": 0.155,
+    "p99": 0.174,
+    "frames": 269
+  },
+  "render_ms_gpu": {
+    "mean": 0.445,
+    "p50": 0.351,
+    "p95": 1.006,
+    "p99": 1.781,
+    "frames": 269
+  },
+  "video_memory_mb": {
+    "total": 96.0,
+    "textures": 61.2,
+    "buffers": 16.7
+  },
+  "draw_calls": 64,
+  "image_sha256": "ff6e9279fe3caae5643715757248ad05c2b8507160e7cc002f70322cbe18eae9"
+}
