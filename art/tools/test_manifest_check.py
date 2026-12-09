@@ -241,6 +241,16 @@ class ManifestCheck(unittest.TestCase):
         # and an approved version cannot be edited in place
         self.assertTrue(any("change the version" in f for f in self.run_check(nxt | {"version": "0.1.0"}, history=[approved])))
 
+    def test_provisional_id_only_while_proposed(self):
+        # an outside submission's own ID passes while proposed (with a warning), never once approved
+        self.assertEqual(self.run_check(self.m | {"id": "GPT-COURTYARD-001"}), [])
+        self.assertFails(self.m | {"id": "GPT-COURTYARD-001", "status": "deprecated"}, "provisional id")
+        self.assertFails(self.m | {"id": "not an id"}, "schema:")
+
+    def test_non_record_manifest_is_skipped(self):
+        # an artist's own manifest.json (no schema_version) is not a record: a warning, never a crash
+        self.assertEqual(self.run_check({"status": "proposed", "source": "scene.blend", "assets": []}), [])
+
 
 if __name__ == "__main__":
     unittest.main()

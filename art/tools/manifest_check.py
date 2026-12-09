@@ -26,7 +26,7 @@ The output digest binds what a record delivers: SHA-256 over sorted lines of
 Exit status: 0 when nothing failed (warnings allowed), 1 on any failure, 2 on bad usage.
 Needs the `jsonschema` package for the schema step (pip install jsonschema).
 """
-import hashlib, json, os, struct, sys
+import hashlib, json, os, re, struct, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SCHEMA = os.path.join(ROOT, "art", "schema", "asset-manifest.v0.3.schema.json")
@@ -94,6 +94,9 @@ class Report:
         return any(l == "FAIL" for l, _, _ in self.items)
 
 
+PROVISIONAL_ID = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$")
+
+
 def find_manifests(root):
     out = []
     for dirpath, dirnames, filenames in os.walk(os.path.join(root, "art")):
@@ -142,10 +145,21 @@ def check(paths, root=ROOT, schema_path=SCHEMA):
         except (OSError, ValueError) as e:
             rep.fail(where, "cannot read: %s" % e)
             continue
+        if not isinstance(m, dict) or "schema_version" not in m:
+            # e.g. an artist's own export list beside a proposal: not an asset record, so not registered
+            rep.warn(where, "not an asset record (no schema_version): skipped")
+            continue
+        mid = m.get("id")
+        provisional = isinstance(mid, str) and not mid.startswith("TC-") and PROVISIONAL_ID.match(mid) is not None
         if validator:
             for e in sorted(validator.iter_errors(m), key=lambda e: list(e.path)):
+                if provisional and list(e.path) == ["id"]:
+                    continue
                 rep.fail(where, "schema: %s at /%s" % (e.message, "/".join(str(x) for x in e.path)))
-        mid = m.get("id")
+        if provisional:
+            # a submission's own ID (e.g. GPT-COURTYARD-001), allowed only until the owner picks it
+            (rep.fail if m.get("status") != "proposed" else rep.warn)(
+                where, "provisional id %s: it must be given a TC- ID before it can be approved" % mid)
         if mid in records:
             rep.fail(where, "id %s is also used by %s" % (mid, records[mid][0]))
             continue

@@ -1,4 +1,5 @@
-"""Run with blender -b -P build.py. Outputs a packed source scene and metre-scale GLBs."""
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Run with blender -b -P build_blender.py. Outputs a packed source scene and metre-scale GLBs."""
 import bpy
 import math
 import random
