@@ -1,0 +1,97 @@
+{
+  "recipe": "recipe.json",
+  "blender": "4.0.2",
+  "pieces": {
+    "gate_4m": {
+      "triangles": 1092,
+      "vertices": 592,
+      "aabb_godot": [
+        [
+          0.0,
+          0.0,
+          -0.135
+        ],
+        [
+          4.0,
+          3.0,
+          0.135
+        ]
+      ],
+      "uv2_coverage": 0.364,
+      "materials": [
+        "limestone",
+        "oak"
+      ],
+      "wear_mask_sha256": "5cf8b81f89595a3ad4a7a6145c7aca25345a18b50e6c4d1e5cf84f7971692fc5",
+      "collision_boxes": 3
+    }
+  },
+  "checks": [
+    {
+      "check": "gate_4m: vertices are finite",
+      "pass": true,
+      "detail": "592 vertices"
+    },
+    {
+      "check": "gate_4m: no degenerate faces",
+      "pass": true,
+      "detail": "smallest face 1.39e-05 m2, 1092 triangles"
+    },
+    {
+      "check": "gate_4m: normals face outward",
+      "pass": true,
+      "detail": "0 flipped, signed volume 2.5008 m3"
+    },
+    {
+      "check": "gate_4m: surfaces use the recipe's materials",
+      "pass": true,
+      "detail": "limestone, oak, recipe limestone, oak"
+    },
+    {
+      "check": "gate_4m: size is the recipe's (Godot axes)",
+      "pass": true,
+      "detail": "[4.0, 3.0, 0.27] m, recipe [4.0, 3.0, 0.27]"
+    },
+    {
+      "check": "gate_4m: modular extents sit on the 0.5 m grid",
+      "pass": true,
+      "detail": "extents [4.0, 3.0, 0.27]"
+    },
+    {
+      "check": "gate_4m: UV1 is physical (1 unit = 1 m)",
+      "pass": true,
+      "detail": "UV area / surface area 0.988"
+    },
+    {
+      "check": "gate_4m: UV2 inside the unit square",
+      "pass": true,
+      "detail": "range 0.0127..0.9873"
+    },
+    {
+      "check": "gate_4m: UV2 does not overlap (mask texels are unique)",
+      "pass": true,
+      "detail": "0 of 95439 covered texels shared, at 512 px"
+    },
+    {
+      "check": "seam: gate_4m edges match the approved wall_2m's (it replaces 2 wall segments)",
+      "pass": true,
+      "detail": "left 4, right 4 edge vertices"
+    },
+    {
+      "check": "gate_4m: wear mask has all three terms",
+      "pass": true,
+      "detail": "mean R 0.056 G 0.303 B 0.047, max [0.9, 1.0, 1.0]"
+    },
+    {
+      "check": "gate_4m: exported glTF uses the recipe's materials",
+      "pass": true,
+      "detail": "limestone, oak, recipe limestone, oak"
+    },
+    {
+      "check": "gate_4m: collision proxy covers the piece (within 1 cm)",
+      "pass": true,
+      "detail": "3 box(es), [0.0, 0.0, -0.125]..[4.0, 3.0, 0.125]"
+    }
+  ],
+  "failed": []
+}

@@ -1,0 +1,75 @@
+{
+ "recipe_format": "current-kit-recipe/0.1",
+ "status": "proposed",
+ "note": "Extension to the approved AD-009 kit: a wide gate for bodies too broad for doorway_2m's 0.84 m clear opening (the Ashen Court grave brute, 0.6 m radius). Built from this recipe by art/tools/forge_kit.py with the approved kit's grid, UV, weathering-mask and material settings; its edges are checked against the approved wall_2m (seam_reference), which this build never writes. ID TC-GEO-000006 is a PROPOSED reservation (concept-art/proposals/RESERVATION-003-wide-gate.md).",
+ "version": "0.1.0",
+ "units": "1 Blender unit = 1 m; Godot +Y up, camera forward -Z",
+ "asset_forward": "each piece's front faces Godot +Z (Blender -Y); glTF export converts Z-up to Y-up",
+ "snap_m": 0.5,
+ "uv": {
+  "uv1": "physical: 1 UV unit = 1 m of surface (materials scale by 1 / tile_m); each block, flagstone or plank gets its own seeded offset so neighbouring parts do not repeat the same patch of texture",
+  "uv2": "unique, non-overlapping unwrap for the baked weathering mask"
+ },
+ "weathering_mask": {
+  "size_px": 512,
+  "channels": {
+   "r": "edge wear: where the bevelled normal departs from the true normal, on exposed (unoccluded) edges",
+   "g": "cavity: ambient occlusion within 0.15 m",
+   "b": "ground grime: within 0.6 m of the piece's base"
+  },
+  "breakup": "a low-frequency noise in object space modulates all three, so wear is patchy rather than uniform",
+  "samples": 64,
+  "note": "Decision B: per-mesh weathering from baked masks; the tile materials carry only intrinsic ageing.",
+  "grime": {
+   "material": "dry_soil",
+   "material_id": "TC-MAT-000005",
+   "weights": {
+    "cavity": 0.5,
+    "ground": 0.8
+   },
+   "strength": 0.35,
+   "note": "dust in cavities and near the ground tints toward the dry soil material's mean clean albedo (averaged in linear light) and mean roughness; uniforms only, no texture reads"
+  },
+  "strength_policy": "Owner decision, 2026-12-08: how strongly a piece is weathered depends on how it is used and the environment it is placed in. The masks are fixed per mesh; wear_amount, grime_strength and the weights are set per use. The values here (wear 0 and 1, grime 0.35) are only the review board's demonstration."
+ },
+ "materials": {
+  "limestone": {
+   "id": "TC-MAT-000002",
+   "version": "0.1.0"
+  },
+  "oak": {
+   "id": "TC-MAT-000003",
+   "version": "0.1.0"
+  }
+ },
+ "seam_reference": "../kit/recipe.json",
+ "pieces": {
+  "gate_4m": {
+   "id": "TC-GEO-000006",
+   "builder": "opening",
+   "dimensions_m": [
+    4.0,
+    3.0,
+    0.27
+   ],
+   "pivot": "as wall_2m, so a gate replaces two chained wall segments; the oak frame stands 1 cm proud of each face, so it is 0.27 m deep (its sides match the wall exactly)",
+   "opening_m": [
+    2.4,
+    2.6
+   ],
+   "frame_m": [
+    0.12,
+    0.27
+   ],
+   "courses_m": 0.5,
+   "block_m": 1.0,
+   "joint_m": 0.012,
+   "bevel_m": 0.01,
+   "thickness_m": 0.25,
+   "materials": [
+    "limestone",
+    "oak"
+   ]
+  }
+ }
+}

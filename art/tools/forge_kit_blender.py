@@ -466,28 +466,49 @@ def check_piece(name, ob, spec):
 
 # --- build ----------------------------------------------------------------------------------------
 builders = {"wall_2m": lambda s: build_wall(s, False), "doorway_2m": lambda s: build_wall(s, True),
-            "floor_2m": build_floor, "crate_0_6m": build_crate, "pipe_2m": build_pipe}
+            "floor_2m": build_floor, "crate_0_6m": build_crate, "pipe_2m": build_pipe,
+            "opening": lambda s: build_wall(s, True)}
 objs = {}
 for i, (name, spec) in enumerate(R["pieces"].items()):
     print("building %s" % name)
-    b, cols = builders[name](spec)
+    b, cols = builders[spec.get("builder", name)](spec)
     ob = make_object(name, b, seed=1000 + i)
     unwrap_uv2(ob)
     check_piece(name, ob, spec)
     objs[name] = (ob, cols)
 
 # seam fit: chained walls, a doorway in place of a wall, and chained floors meet exactly
-W = R["pieces"]["wall_2m"]["dimensions_m"][0]
-wall, door, floor = objs["wall_2m"][0], objs["doorway_2m"][0], objs["floor_2m"][0]
-check("seam: wall_2m right edge matches its left edge (walls chain)",
-      boundary_profile(wall, 0, 0.0) == boundary_profile(wall, 0, W), "%d edge vertices" % len(boundary_profile(wall, 0, 0.0)))
-check("seam: doorway_2m edges match wall_2m's (a doorway replaces a wall)",
-      boundary_profile(door, 0, 0.0) == boundary_profile(wall, 0, 0.0) and boundary_profile(door, 0, W) == boundary_profile(wall, 0, W),
-      "left %d, right %d edge vertices" % (len(boundary_profile(door, 0, 0.0)), len(boundary_profile(door, 0, W))))
-FW = R["pieces"]["floor_2m"]["dimensions_m"][0]
-check("seam: floor_2m matches itself along X and Z (floors tile)",
-      boundary_profile(floor, 0, 0.0) == boundary_profile(floor, 0, FW) and boundary_profile(floor, 1, 0.0) == boundary_profile(floor, 1, -FW),
-      "%d / %d edge vertices" % (len(boundary_profile(floor, 0, 0.0)), len(boundary_profile(floor, 1, 0.0))))
+run_kit_seams = "wall_2m" in objs
+if not run_kit_seams and R.get("seam_reference"):
+    # An extension recipe (e.g. the wide gate): build the reference kit's wall in memory, check this
+    # recipe's openings chain with it at both edges, then delete it so it does not reach the bakes.
+    ref = json.load(open(os.path.join(os.path.dirname(RECIPE_PATH), R["seam_reference"])))
+    rspec = ref["pieces"]["wall_2m"]
+    rb, _ = build_wall(rspec, False)
+    rwall = make_object("seam_reference_wall", rb, seed=999)
+    RW = rspec["dimensions_m"][0]
+    for name, spec in R["pieces"].items():
+        if spec.get("builder") != "opening":
+            continue
+        ob, PW = objs[name][0], spec["dimensions_m"][0]
+        check("seam: %s edges match the approved wall_2m's (it replaces %d wall segments)" % (name, round(PW / RW)),
+              boundary_profile(ob, 0, 0.0) == boundary_profile(rwall, 0, 0.0) and boundary_profile(ob, 0, PW) == boundary_profile(rwall, 0, RW),
+              "left %d, right %d edge vertices" % (len(boundary_profile(ob, 0, 0.0)), len(boundary_profile(ob, 0, PW))))
+    rme = rwall.data
+    bpy.data.objects.remove(rwall)
+    bpy.data.meshes.remove(rme)
+if run_kit_seams:
+    W = R["pieces"]["wall_2m"]["dimensions_m"][0]
+    wall, door, floor = objs["wall_2m"][0], objs["doorway_2m"][0], objs["floor_2m"][0]
+    check("seam: wall_2m right edge matches its left edge (walls chain)",
+          boundary_profile(wall, 0, 0.0) == boundary_profile(wall, 0, W), "%d edge vertices" % len(boundary_profile(wall, 0, 0.0)))
+    check("seam: doorway_2m edges match wall_2m's (a doorway replaces a wall)",
+          boundary_profile(door, 0, 0.0) == boundary_profile(wall, 0, 0.0) and boundary_profile(door, 0, W) == boundary_profile(wall, 0, W),
+          "left %d, right %d edge vertices" % (len(boundary_profile(door, 0, 0.0)), len(boundary_profile(door, 0, W))))
+    FW = R["pieces"]["floor_2m"]["dimensions_m"][0]
+    check("seam: floor_2m matches itself along X and Z (floors tile)",
+          boundary_profile(floor, 0, 0.0) == boundary_profile(floor, 0, FW) and boundary_profile(floor, 1, 0.0) == boundary_profile(floor, 1, -FW),
+          "%d / %d edge vertices" % (len(boundary_profile(floor, 0, 0.0)), len(boundary_profile(floor, 1, 0.0))))
 
 # --- weathering masks -------------------------------------------------------------------------------
 wm = R["weathering_mask"]
