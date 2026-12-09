@@ -70,6 +70,8 @@ meshes are proposed artwork pending owner review.
 
 ![Studio render of the four combatant meshes](screenshots/combatants.jpg)
 
+[Compare the previous and current character models under matching studio lighting](screenshots/combatants-comparison.jpg).
+
 The source is `tools/build_combatants.py` (Python with NumPy). Run it to regenerate the GLBs.
 The weapon and hip pivots drive the existing attacks and a movement-speed-driven stride.
 
