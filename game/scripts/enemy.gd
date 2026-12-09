@@ -28,7 +28,8 @@ var _repath := 0.0
 var _circle_dir := 1.0
 var _struck := false
 var _dead_time := 0.0
-var body: Node3D
+const CombatantModel := preload("res://scripts/combatant_model.gd")
+var body: CombatantModel
 var arm: Node3D
 var _flash := 0.0
 var _sight := false
@@ -61,7 +62,7 @@ func _ready() -> void:
 	_agent.path_desired_distance = 0.6
 	_agent.target_desired_distance = 0.8
 	add_child(_agent)
-	_build_standin()
+	_build_model()
 	if rising:
 		_set_state(S.RISE)
 		body.position.y = -spec.height
@@ -80,60 +81,11 @@ func radius() -> float:
 
 # ------------------------------------------------------------------ stand-ins
 
-func _build_standin() -> void:
-	# Stand-ins until the forged creatures are approved. Approved materials only, each labelled for what
-	# it stands in for: limestone for bone, canvas for grave cloth, soil for the ghoul's earthen skin,
-	# brushed steel for blades.
-	body = Node3D.new()
+func _build_model() -> void:
+	body = CombatantModel.new()
 	add_child(body)
-	var h: float = spec.height
-	var r: float = spec.radius
-	var mat_body: Material
-	match kind:
-		"skeleton": mat_body = Art.plain_material("limestone", "weathered", Color(0.95, 0.9, 0.8))
-		"ghoul": mat_body = Art.plain_material("dry_soil", "weathered", Color(0.75, 0.72, 0.7))
-		_: mat_body = Art.plain_material("woven_canvas", "weathered", Color(0.5, 0.45, 0.4))
-	var torso := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = r * (0.6 if kind == "skeleton" else 0.85)
-	cap.height = h * 0.8
-	torso.mesh = cap
-	torso.position.y = h * 0.45
-	torso.material_override = mat_body
-	if kind == "ghoul":
-		torso.rotation.x = -0.45              # hunched, low to the ground
-	body.add_child(torso)
-	var head := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = r * (0.5 if kind != "brute" else 0.45)
-	sph.height = sph.radius * 2.0
-	head.mesh = sph
-	head.position = Vector3(0, h * (0.9 if kind != "ghoul" else 0.72), -0.25 if kind == "ghoul" else 0.0)
-	head.material_override = Art.plain_material("limestone", "weathered", Color(0.95, 0.9, 0.8))
-	body.add_child(head)
-	arm = Node3D.new()
-	arm.position = Vector3(r * 0.9, h * 0.7, 0.0)
-	body.add_child(arm)
-	var weapon := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	match kind:
-		"skeleton": bm.size = Vector3(0.05, 0.02, 0.85)    # rusted sword
-		"ghoul": bm.size = Vector3(0.08, 0.08, 0.5)        # claws
-		_: bm.size = Vector3(0.12, 0.12, 1.2)              # grave-maul haft
-	weapon.mesh = bm
-	weapon.position.z = -bm.size.z * 0.5
-	weapon.material_override = (Art.plain_material("brushed_steel", "weathered") if kind == "skeleton"
-		else Art.plain_material("oak", "weathered") if kind == "brute"
-		else Art.plain_material("limestone", "weathered", Color(0.8, 0.75, 0.65)))
-	arm.add_child(weapon)
-	if kind == "brute":
-		var headm := MeshInstance3D.new()
-		var hb := BoxMesh.new()
-		hb.size = Vector3(0.35, 0.3, 0.3)
-		headm.mesh = hb
-		headm.position.z = -1.2
-		headm.material_override = Art.plain_material("limestone", "weathered", Color(0.7, 0.68, 0.62))
-		arm.add_child(headm)
+	body.assemble(kind)
+	arm = body.weapon
 
 
 # ------------------------------------------------------------------ behaviour
@@ -226,6 +178,7 @@ func _physics_process(delta: float) -> void:
 				_set_state(S.CHASE)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 	move_and_slide()
+	body.step(Vector2(velocity.x, velocity.z).length(), delta)
 	_pose()
 
 

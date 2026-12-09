@@ -62,10 +62,16 @@ python3 tools/sync_approved.py --check   # verify the copied files against the l
 
 The tool refuses any record that is not approved.
 
-**Stand-ins.** The hero, the three enemy types and the weapons are still primitive stand-ins, built
-only from approved materials (canvas for cloth, limestone for bone, oak, brushed steel). Their timings
-are the real ones. Forged characters will be proposed as asset records for the owner's approval before
-they replace the stand-ins.
+**Combatant design preview.** The review branch includes four articulated glTF models. The courtyard
+warden wears an oxblood split mantle and a steel nasal helm. The skeleton carries an exposed rib cage,
+the ghoul leads with its hood and long claws, and the grave brute carries a stone maul beneath heavy
+shoulder plates. The game binds the material slots to the existing approved surfaces. The character
+meshes are proposed artwork pending owner review.
+
+![Studio render of the four combatant meshes](screenshots/combatants.jpg)
+
+The source is `tools/build_combatants.py` (Python with NumPy). Run it to regenerate the GLBs.
+The weapon and hip pivots drive the existing attacks and a movement-speed-driven stride.
 
 ## Tests
 
