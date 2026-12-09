@@ -1,6 +1,0 @@
-# Approved art is copied from The Current's art records by tools/sync_approved.py (byte for byte,
-# pinned by LOCK.json). In this repository the records are the copy of record; once the game has its
-# own project, commit content/approved/ there.
-content/approved/*
-!content/approved/LOCK.json
-.godot/
