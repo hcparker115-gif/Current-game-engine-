@@ -64,6 +64,15 @@ func _build_standin() -> void:
 	# from the style overlay (1.8 m, broad shoulders, sword ~1 m, round shield ~0.6 m).
 	body = Node3D.new()
 	add_child(body)
+	if Settings.looks == "proposed" and Settings.hero_model == "warden" and ResourceLoader.exists(WARDEN):
+		# GPT's Courtyard Warden (proposed): rigid textured parts, its sword and shield on pivots that
+		# the stand-in posing below swings, and legs that stride with the ground speed.
+		warden = CombatantModel.new()
+		body.add_child(warden)
+		warden.assemble("hero")
+		weapon_pivot = warden.weapon
+		shield = warden.shield_anchor
+		return
 	if Settings.looks == "proposed" and Rig.available("hero"):
 		# The forged hero (proposed, awaiting approval), sword and shield in hand.
 		rig = Rig.new()
@@ -142,6 +151,8 @@ func _physics_process(delta: float) -> void:
 		velocity.z = 0.0
 		if rig:
 			rig.play("death", 0.1)
+		else:
+			_pose()                                # the stand-in or the warden tips over
 		_fall(delta)
 		move_and_slide()
 		return
@@ -411,6 +422,9 @@ func _regen(delta: float) -> void:
 # ------------------------------------------------------------------ stand-in posing
 
 var rig: Rig
+const CombatantModel := preload("res://scripts/combatant_model.gd")
+const WARDEN := "res://content/combatants/hero.glb"
+var warden: CombatantModel
 var _last_state_time := 0.0
 const RUN_METRES := 2.6           # ground one run cycle covers at clip speed
 
@@ -454,8 +468,12 @@ func _pose() -> void:
 			swing = lerpf(-1.4, 0.0, clampf((t - a.windup - a.active) / a.recovery, 0.0, 1.0))
 	weapon_pivot.rotation.y = swing
 	weapon_pivot.rotation.x = -0.35 if state == S.ATTACK else 0.4
-	shield.position.z = -0.35 if blocking else -0.1
-	shield.position.x = -0.15 if blocking else -0.36
+	if warden:
+		warden.step(Vector2(velocity.x, velocity.z).length(), get_physics_process_delta_time())
+		shield.position = warden.shield_rest + (Vector3(0.07, 0.09, -0.10) if blocking else Vector3.ZERO)
+	else:
+		shield.position.z = -0.35 if blocking else -0.1
+		shield.position.x = -0.15 if blocking else -0.36
 	if state == S.DODGE:
 		body.rotation.x = -TAU * clampf(state_time / Moves.DODGE.time, 0.0, 1.0)
 		body.position.y = -0.4 * sin(PI * clampf(state_time / Moves.DODGE.time, 0.0, 1.0))

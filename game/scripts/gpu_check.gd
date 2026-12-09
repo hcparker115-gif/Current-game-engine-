@@ -4,6 +4,7 @@
 ## Writes into OUT/sheets/:
 ##   <kind>_<view or clip@t>.png   one image per frame, at the window's resolution
 ##   <kind>_sheet.png              those frames as one contact sheet (4 per row, half size)
+##   warden_<view>.png, warden_sheet.png   GPT's Courtyard Warden hero, turnaround
 ##   hero_runstrip_NN.png          8 consecutive run frames (1/30 s apart), close on the torso: the
 ##                                 cloth and leather should stay put on the body, not slide over it
 ##   weapons_*.png                 each forged weapon, close
@@ -62,6 +63,27 @@ static func run(host: Node, out: String) -> int:
 				rig.show_pose("run", 0.1 + i / 30.0)
 				(await _grab(tree)).save_png(dir.path_join("hero_runstrip_%02d.png" % i))
 				count += 1
+		stand.queue_free()
+		await tree.process_frame
+	# GPT's Courtyard Warden (the hero with hero_model "warden"): a turnaround, as it stands in game
+	if ResourceLoader.exists("res://content/combatants/hero.glb"):
+		var stand := Node3D.new()
+		host.add_child(stand)
+		stand.global_position = SPOT
+		var warden = preload("res://scripts/combatant_model.gd").new()
+		stand.add_child(warden)
+		warden.assemble("hero")
+		var h := 1.85
+		var d := h * 1.8
+		var images: Array[Image] = []
+		for v in [["front", Vector3(0, h * 0.6, -d)], ["three", Vector3(-d * 0.65, h * 0.7, -d * 0.75)],
+				["side", Vector3(-d, h * 0.6, 0)], ["back", Vector3(0, h * 0.6, d)]]:
+			cam.look_at_from_position(SPOT + v[1], SPOT + Vector3(0, h * 0.5, 0), Vector3.UP)
+			var img := await _grab(tree)
+			img.save_png(dir.path_join("warden_%s.png" % v[0]))
+			images.append(img)
+			count += 1
+		_contact(images).save_png(dir.path_join("warden_sheet.png"))
 		stand.queue_free()
 		await tree.process_frame
 	# the weapons on their own, close

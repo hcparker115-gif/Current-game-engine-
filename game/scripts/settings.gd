@@ -12,6 +12,10 @@ var tier := "High"
 var fullscreen := false
 ## "proposed": forged models awaiting the owner's approval; "stand-in": primitive shapes.
 var looks := "proposed"
+## Which proposed hero: "warden" (GPT's textured Courtyard Warden, content/combatants/hero.glb) or
+## "forged" (the forged, skinned hero, forge/characters/hero.glb). Enemies always use the forged rigs.
+## Not saved; --hero-model sets it per run.
+var hero_model := "warden"
 
 const ACTIONS := {
 	"move_forward": [KEY_W, JOY_AXIS_LEFT_Y, -1.0],

@@ -50,6 +50,15 @@ All of the timings and numbers are in one table, `scripts/moves.gd`.
   its digest. With the stand-ins, the courtyard keeps the approved 18 m layout.
 - **Choosing the models for one run.** `--looks proposed|stand-in` sets them without saving.
 
+**Models (proposed, awaiting the owner).**
+
+- **The hero** is GPT's textured Courtyard Warden (`content/combatants/hero.glb`, built by
+  `tools/build_warden.py`, from the `art/ashen-court-combatants` branch). Its parts are rigid, posed by
+  the game: the sword and shield on pivots, and a leg stride.
+- **The enemies** are the forged, skinned rigs (`forge/characters/`).
+- **Switching the hero.** `Settings.hero_model` switches it, and `--hero-model forged` brings back
+  the forged hero for a run.
+
 ## Art: approved assets only
 
 The courtyard is built in code (`scripts/courtyard.gd`) from the approved AD-009 kit (wall, doorway,
