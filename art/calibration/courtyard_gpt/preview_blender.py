@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Stage exported glTF meshes against the project kit and render the eight fixed views."""
-import bpy, math, random, json
+import bpy, math, random, json, sys
 from mathutils import Vector
 from pathlib import Path
 from collections import Counter
@@ -102,6 +102,8 @@ scene.render.image_settings.file_format='JPEG';scene.render.image_settings.quali
 bpy.ops.object.camera_add();cam=bpy.context.object;scene.camera=cam
 cam.data.sensor_fit='HORIZONTAL';cam.data.angle=2*math.atan(math.tan(math.radians(35))*16/9)
 def shot(name,pos,target):
+    if '--' in sys.argv and name not in sys.argv[sys.argv.index('--')+1:]:
+        return
     cam.location=xyz(pos);cam.rotation_euler=(Vector(xyz(target))-cam.location).to_track_quat('-Z','Y').to_euler()
     scene.render.filepath=str(renders/(name+'.jpg'));bpy.ops.render.render(write_still=True)
 for name,pos,target in [('yard_gameplay',(0,3.2,6.5),(0,.8,-2)),('yard_corner',(-4,2,-5),(-9.5,.3,-9.5)),('yard_wall',(3,1.6,4),(9.5,.6,7))]:shot(name,pos,target)
@@ -114,5 +116,10 @@ for name in ('grass','dock','moss','litter','ivy'):
         off=(v-1)*.45
         loc=(-6+(v-1)*2.1,0,-9.865) if ivy else (-3-.934*off,0,7.6-.359*off)
         items.append(instance(name+'_v'+str(v),loc))
+    if ivy:
+        # This is an isolated specimen station. A crate stack intersects the
+        # specified five-metre camera sightline at this stretch of plain wall.
+        for o in scene.objects:
+            if o.type=='MESH' and o.data==meshes['crate_0_6m']:o.hide_render=True
     shot(name+'_close',(-6,1.3,-4.865) if ivy else pos,(-6,1.24,-9.865) if ivy else target)
     for o in items:o.hide_render=True

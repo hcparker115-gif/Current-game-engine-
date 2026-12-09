@@ -30,7 +30,7 @@ blender -b -P preview_blender.py
 python verify.py > geometry.json
 ```
 
-The preview reads the original project floor, wall, crate and gate GLBs and the weathered material maps. Blender approximates the runtime material with albedo, roughness and normal maps. It uses Cycles CPU, AgX at unit exposure, 4800 K sun at energy 2.2, procedural sky and the requested Godot camera transforms. FOV is 70° vertical, 1600 × 900. The ivy station sits at x = −6 to face a plain north-wall section. Wind is at rest. The eight JPEGs are camera comparisons. GPU frame time and runtime draw calls on RTX 5070 Ti and Medium hardware await measurement.
+The preview reads the original project floor, wall, crate and gate GLBs and the weathered material maps. Blender approximates the runtime material with albedo, roughness and normal maps. It uses Cycles CPU, AgX at unit exposure, 4800 K sun at energy 2.2, procedural sky and the requested Godot camera transforms. FOV is 70° vertical, 1600 × 900. The ivy station sits at x = −6 to face a plain north-wall section. Crates are hidden for this isolated specimen shot because the five-metre sightline passes through a stack. All three yard views include the crates. Wind is at rest. The eight JPEGs are camera comparisons. GPU frame time and runtime draw calls on RTX 5070 Ti and Medium hardware await measurement.
 
 Headless Godot 4.7.2 imported and instantiated all 15 named meshes. The repository v0.3 checker rejects the five provisional IDs at /id because its schema reserves that field for TC numbers. All other checks pass. Keep these IDs provisional until selection.
 
