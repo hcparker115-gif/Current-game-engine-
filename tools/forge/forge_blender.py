@@ -218,6 +218,26 @@ bpy.ops.object.vertex_group_clean(group_select_mode="ALL", limit=0.01)
 bpy.ops.object.vertex_group_limit_total(limit=4)
 bpy.ops.object.vertex_group_normalize_all(lock_active=False)
 bpy.ops.object.mode_set(mode="OBJECT")
+# automatic weights skip islands they can't reach (a free-floating mass): bind any such vertex
+# fully to the nearest skin bone, so it moves with the body instead of staying behind
+skin_bones = [b for b in bones if b["skin"] and b["deform"]]
+_bvg = {g.name: g for g in body.vertex_groups}
+from mathutils.geometry import intersect_point_line
+for v in body.data.vertices:
+    if any(g.weight > 0.001 for g in v.groups):
+        continue
+    best, bd = None, 1e9
+    for b in skin_bones:
+        h, t = joints[b["head"]][0], joints[b["tail"]][0]
+        q, f = intersect_point_line(v.co, h, t)
+        q = h if f < 0 else (t if f > 1 else q)
+        d = (v.co - q).length
+        if d < bd:
+            best, bd = b["name"], d
+    if best:
+        g = _bvg.get(best) or body.vertex_groups.new(name=best)
+        _bvg[best] = g
+        g.add([v.index], 1.0, "REPLACE")
 for b in bones:
     arm_data.bones[b["name"]].use_deform = b["deform"]
 
@@ -477,26 +497,53 @@ part_verts = {n: verts_in_group("part:" + n) for n in part_materials}
 all_part_verts = set().union(*part_verts.values()) if part_verts else set()
 
 MAT = SPEC["materials"]
+# "chitin" (default): one baked dark-chitin surface on the body. "slots": no bake; the body is split
+# into named material regions by its dominant bone ("body_regions"), the parts keep their own material
+# names, and the game puts real materials on those names (see section 6).
+SURFACE = SPEC.get("surface", "chitin")
+BODY = "chitin" if SURFACE == "chitin" else SPEC["body_material"]
+REGIONS = SPEC.get("body_regions", []) if SURFACE == "slots" else []   # [{"material", "bones": [glob, ...]}]
+region_names = [r["material"] for r in REGIONS]
 slots = {}
-for mname in ["chitin"] + sorted({m for m in part_materials.values() if m != "chitin"}):
+for mname in [BODY] + sorted({m for m in list(part_materials.values()) + region_names if m != BODY}):
     m = bpy.data.materials.new(mname)
     m.use_nodes = True
     me.materials.append(m)
     slots[mname] = len(me.materials) - 1
+group_name = {g.index: g.name for g in body.vertex_groups}
+
+
+def region_of(vi):
+    """The material region of a body vertex: the first region whose bone patterns match its
+    most-weighted bone."""
+    best = max(me.vertices[vi].groups, key=lambda g: g.weight if not group_name[g.group].startswith("part:") else -1,
+               default=None)
+    if best is None:
+        return BODY
+    bname = group_name[best.group]
+    for r in REGIONS:
+        if any(fnmatch.fnmatch(bname, pat) for pat in r["bones"]):
+            return r["material"]
+    return BODY
+
+
 for poly in me.polygons:
-    poly.material_index = slots["chitin"]
+    poly.material_index = slots[BODY]
     for pn, vs in part_verts.items():
         if poly.vertices[0] in vs:
             poly.material_index = slots[part_materials[pn]]
             break
+    else:
+        if REGIONS:
+            poly.material_index = slots[region_of(poly.vertices[0])]
 
 # masks: R = joint glow, G = connective tissue (1) or plate (0)
 glow = []
 for j in SPEC.get("glow_joints", []):   # "joint" or ["joint", size scale]
     name, k = (j, 1.0) if isinstance(j, str) else j
     glow.append((joints[name][0], max(joints[name][1]) * k))
-ca = me.color_attributes.new("masks", "FLOAT_COLOR", "POINT")
-for v in me.vertices:
+ca = me.color_attributes.new("masks", "FLOAT_COLOR", "POINT") if SURFACE == "chitin" else None
+for v in (me.vertices if ca is not None else []):   # slots mode: no bake, so no masks (they'd export as vertex colour)
     if v.index in all_part_verts:
         ca.data[v.index].color = (0, 0, 0, 1)
         continue
@@ -522,168 +569,194 @@ def rgb(h):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
 
 
-def build_bake_material(m):
-    """Procedural dark chitin: plate cells and seams on hard parts, fibrous sinew on the body,
-    violet glow at the joints and in the seams near them. Baked to textures afterwards."""
-    nt = m.node_tree
+if SURFACE == "slots":
+    # Uniform texel density: every UV island at the same scale, packed. Then one UV unit spans
+    # uv_metres of surface, so a tiling material of tile T metres repeats uv_metres / T times.
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(margin=0.004)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    uvl = me.uv_layers.active.data
+    area3d = areauv = 0.0
+    for poly in me.polygons:
+        area3d += poly.area
+        uv = [uvl[li].uv for li in poly.loop_indices]
+        areauv += abs(sum(uv[i].x * uv[(i + 1) % len(uv)].y - uv[(i + 1) % len(uv)].x * uv[i].y for i in range(len(uv)))) / 2
+    report["uv_metres"] = round(math.sqrt(area3d / max(areauv, 1e-9)), 4)
+    report["surface"] = "slots"
+    size = 0   # no baked textures in this mode
+    # preview materials only: the game replaces each by name with an approved (or proposed) material
+    for mname, slot in slots.items():
+        m = me.materials[slot]
+        md = MAT.get(mname, {})
+        b = m.node_tree.nodes.get("Principled BSDF")
+        b.inputs["Base Color"].default_value = rgb(md.get("color", "#808080"))
+        b.inputs["Roughness"].default_value = md.get("rough", 0.6)
+        b.inputs["Metallic"].default_value = md.get("metal", 0.0)
+else:
+    def build_bake_material(m):
+        """Procedural dark chitin: plate cells and seams on hard parts, fibrous sinew on the body,
+        violet glow at the joints and in the seams near them. Baked to textures afterwards."""
+        nt = m.node_tree
+        nt.nodes.clear()
+        N, L = nt.nodes, nt.links
+        out = N.new("ShaderNodeOutputMaterial")
+        bsdf = N.new("ShaderNodeBsdfPrincipled")
+        L.new(bsdf.outputs[0], out.inputs[0])
+        tc = N.new("ShaderNodeTexCoord")
+        attr = N.new("ShaderNodeAttribute")
+        attr.attribute_name = "masks"
+        sep = N.new("ShaderNodeSeparateColor")
+        L.new(attr.outputs["Color"], sep.inputs[0])
+        joint, sinew = sep.outputs[0], sep.outputs[1]
+        vor = N.new("ShaderNodeTexVoronoi")
+        vor.feature = "DISTANCE_TO_EDGE"
+        vor.inputs["Scale"].default_value = MAT["chitin"].get("cell_scale", 26.0)
+        L.new(tc.outputs["Object"], vor.inputs["Vector"])
+        plates = N.new("ShaderNodeMapRange")
+        plates.inputs["From Min"].default_value = 0.0
+        plates.inputs["From Max"].default_value = 0.07
+        L.new(vor.outputs["Distance"], plates.inputs["Value"])
+        noise = N.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 60.0
+        noise.inputs["Detail"].default_value = 6.0
+        L.new(tc.outputs["Object"], noise.inputs["Vector"])
+        fib = N.new("ShaderNodeTexWave")
+        fib.wave_type = "BANDS"
+        fib.inputs["Scale"].default_value = 55.0
+        fib.inputs["Distortion"].default_value = 6.0
+        L.new(tc.outputs["Object"], fib.inputs["Vector"])
+
+        def mix(fac, a, b, kind="RGBA"):
+            mx = N.new("ShaderNodeMix")
+            mx.data_type = kind
+            if kind == "RGBA":
+                ia, ib, io = mx.inputs[6], mx.inputs[7], mx.outputs[2]
+            else:
+                ia, ib, io = mx.inputs[2], mx.inputs[3], mx.outputs[0]
+            L.new(fac, mx.inputs[0]) if not isinstance(fac, float) else setattr(mx.inputs[0], "default_value", fac)
+            for sock, val in ((ia, a), (ib, b)):
+                if isinstance(val, (tuple, float)):
+                    sock.default_value = val
+                else:
+                    L.new(val, sock)
+            return io
+
+        c = MAT["chitin"]
+        plate_col = mix(noise.outputs["Fac"], rgb(c["plate"]), rgb(c["plate_hi"]))
+        chitin_col = mix(plates.outputs["Result"], rgb(c["seam"]), plate_col)
+        sinew_col = mix(fib.outputs["Fac"], rgb(c["sinew"]), rgb(c["sinew_hi"]))
+        geo = N.new("ShaderNodeNewGeometry")
+        wear = N.new("ShaderNodeMapRange")
+        wear.inputs["From Min"].default_value = c.get("wear_from", 0.52)
+        wear.inputs["From Max"].default_value = c.get("wear_to", 0.62)
+        L.new(geo.outputs["Pointiness"], wear.inputs["Value"])
+        if "edge" in c:
+            chitin_col = mix(wear.outputs["Result"], chitin_col, rgb(c["edge"]))
+        base = mix(sinew, chitin_col, sinew_col)
+        base = mix(joint, base, rgb(c["joint_tint"]))
+        L.new(base, bsdf.inputs["Base Color"])
+        rough = mix(plates.outputs["Result"], c.get("seam_rough", 0.75), c.get("plate_rough", 0.28), "FLOAT")
+        rough = mix(sinew, rough, c.get("sinew_rough", 0.55), "FLOAT")
+        L.new(rough, bsdf.inputs["Roughness"])
+        # bump: raised plates, fine pitting, sinew fibres
+        h1 = mix(sinew, plates.outputs["Result"], fib.outputs["Fac"], "FLOAT")
+        h = mix(0.15, h1, noise.outputs["Fac"], "FLOAT")
+        bump = N.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.55
+        bump.inputs["Distance"].default_value = 0.01
+        L.new(h, bump.inputs["Height"])
+        L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+        # glow: the joint mask, plus seams near the joints (veins), as an emission strength 0..1
+        seams = N.new("ShaderNodeMath")
+        seams.operation = "SUBTRACT"
+        seams.inputs[0].default_value = 1.0
+        L.new(plates.outputs["Result"], seams.inputs[1])
+        veins = N.new("ShaderNodeMath")
+        veins.operation = "MULTIPLY"
+        L.new(seams.outputs[0], veins.inputs[0])
+        L.new(joint, veins.inputs[1])
+        gsum = N.new("ShaderNodeMath")
+        gsum.operation = "MAXIMUM"
+        L.new(joint, gsum.inputs[0])
+        L.new(veins.outputs[0], gsum.inputs[1])
+        bsdf.inputs["Emission Color"].default_value = rgb(c["glow"])
+        L.new(gsum.outputs[0], bsdf.inputs["Emission Strength"])
+        return N
+
+
+    chitin = me.materials[slots["chitin"]]
+    nodes = build_bake_material(chitin)
+    size = SPEC.get("texture_size", 1024)
+    imgs = {}
+    for key, color in (("albedo", True), ("rough", False), ("normal", False), ("emit", True)):
+        im = bpy.data.images.new(f'{SPEC["name"]}_{key}', size, size, alpha=False)
+        im.colorspace_settings.name = "sRGB" if color else "Non-Color"
+        imgs[key] = im
+    # every material on the object needs an active image node while baking
+    dummy = bpy.data.images.new("dummy", 4, 4)
+    for m in me.materials:
+        if m != chitin:
+            n = m.node_tree.nodes.new("ShaderNodeTexImage")
+            n.image = dummy
+            m.node_tree.nodes.active = n
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 1
+    scene.cycles.use_denoising = False   # this Blender build has no denoiser, and the bake comes out empty if it asks for one
+    scene.render.bake.margin = 6
+    bpy.context.view_layer.objects.active = body
+    body.select_set(True)
+    tnode = nodes.new("ShaderNodeTexImage")
+    for key, btype, kw in (("albedo", "DIFFUSE", {"pass_filter": {"COLOR"}}), ("rough", "ROUGHNESS", {}),
+                           ("normal", "NORMAL", {}), ("emit", "EMIT", {})):
+        tnode.image = imgs[key]
+        nodes.active = tnode
+        bpy.ops.object.bake(type=btype, use_clear=True, **kw)
+        imgs[key].filepath_raw = os.path.join(WORK, f'{SPEC["name"]}_{key}.png')
+        imgs[key].file_format = "PNG"
+        imgs[key].save()
+
+    # swap in the export material: plain glTF-friendly PBR on the baked textures
+    nt = chitin.node_tree
     nt.nodes.clear()
-    N, L = nt.nodes, nt.links
+    N, Lk = nt.nodes, nt.links
     out = N.new("ShaderNodeOutputMaterial")
     bsdf = N.new("ShaderNodeBsdfPrincipled")
-    L.new(bsdf.outputs[0], out.inputs[0])
-    tc = N.new("ShaderNodeTexCoord")
-    attr = N.new("ShaderNodeAttribute")
-    attr.attribute_name = "masks"
-    sep = N.new("ShaderNodeSeparateColor")
-    L.new(attr.outputs["Color"], sep.inputs[0])
-    joint, sinew = sep.outputs[0], sep.outputs[1]
-    vor = N.new("ShaderNodeTexVoronoi")
-    vor.feature = "DISTANCE_TO_EDGE"
-    vor.inputs["Scale"].default_value = MAT["chitin"].get("cell_scale", 26.0)
-    L.new(tc.outputs["Object"], vor.inputs["Vector"])
-    plates = N.new("ShaderNodeMapRange")
-    plates.inputs["From Min"].default_value = 0.0
-    plates.inputs["From Max"].default_value = 0.07
-    L.new(vor.outputs["Distance"], plates.inputs["Value"])
-    noise = N.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 60.0
-    noise.inputs["Detail"].default_value = 6.0
-    L.new(tc.outputs["Object"], noise.inputs["Vector"])
-    fib = N.new("ShaderNodeTexWave")
-    fib.wave_type = "BANDS"
-    fib.inputs["Scale"].default_value = 55.0
-    fib.inputs["Distortion"].default_value = 6.0
-    L.new(tc.outputs["Object"], fib.inputs["Vector"])
-
-    def mix(fac, a, b, kind="RGBA"):
-        mx = N.new("ShaderNodeMix")
-        mx.data_type = kind
-        if kind == "RGBA":
-            ia, ib, io = mx.inputs[6], mx.inputs[7], mx.outputs[2]
-        else:
-            ia, ib, io = mx.inputs[2], mx.inputs[3], mx.outputs[0]
-        L.new(fac, mx.inputs[0]) if not isinstance(fac, float) else setattr(mx.inputs[0], "default_value", fac)
-        for sock, val in ((ia, a), (ib, b)):
-            if isinstance(val, (tuple, float)):
-                sock.default_value = val
-            else:
-                L.new(val, sock)
-        return io
-
-    c = MAT["chitin"]
-    plate_col = mix(noise.outputs["Fac"], rgb(c["plate"]), rgb(c["plate_hi"]))
-    chitin_col = mix(plates.outputs["Result"], rgb(c["seam"]), plate_col)
-    sinew_col = mix(fib.outputs["Fac"], rgb(c["sinew"]), rgb(c["sinew_hi"]))
-    geo = N.new("ShaderNodeNewGeometry")
-    wear = N.new("ShaderNodeMapRange")
-    wear.inputs["From Min"].default_value = c.get("wear_from", 0.52)
-    wear.inputs["From Max"].default_value = c.get("wear_to", 0.62)
-    L.new(geo.outputs["Pointiness"], wear.inputs["Value"])
-    if "edge" in c:
-        chitin_col = mix(wear.outputs["Result"], chitin_col, rgb(c["edge"]))
-    base = mix(sinew, chitin_col, sinew_col)
-    base = mix(joint, base, rgb(c["joint_tint"]))
-    L.new(base, bsdf.inputs["Base Color"])
-    rough = mix(plates.outputs["Result"], c.get("seam_rough", 0.75), c.get("plate_rough", 0.28), "FLOAT")
-    rough = mix(sinew, rough, c.get("sinew_rough", 0.55), "FLOAT")
-    L.new(rough, bsdf.inputs["Roughness"])
-    # bump: raised plates, fine pitting, sinew fibres
-    h1 = mix(sinew, plates.outputs["Result"], fib.outputs["Fac"], "FLOAT")
-    h = mix(0.15, h1, noise.outputs["Fac"], "FLOAT")
-    bump = N.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.55
-    bump.inputs["Distance"].default_value = 0.01
-    L.new(h, bump.inputs["Height"])
-    L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-    # glow: the joint mask, plus seams near the joints (veins), as an emission strength 0..1
-    seams = N.new("ShaderNodeMath")
-    seams.operation = "SUBTRACT"
-    seams.inputs[0].default_value = 1.0
-    L.new(plates.outputs["Result"], seams.inputs[1])
-    veins = N.new("ShaderNodeMath")
-    veins.operation = "MULTIPLY"
-    L.new(seams.outputs[0], veins.inputs[0])
-    L.new(joint, veins.inputs[1])
-    gsum = N.new("ShaderNodeMath")
-    gsum.operation = "MAXIMUM"
-    L.new(joint, gsum.inputs[0])
-    L.new(veins.outputs[0], gsum.inputs[1])
-    bsdf.inputs["Emission Color"].default_value = rgb(c["glow"])
-    L.new(gsum.outputs[0], bsdf.inputs["Emission Strength"])
-    return N
+    Lk.new(bsdf.outputs[0], out.inputs[0])
 
 
-chitin = me.materials[slots["chitin"]]
-nodes = build_bake_material(chitin)
-size = SPEC.get("texture_size", 1024)
-imgs = {}
-for key, color in (("albedo", True), ("rough", False), ("normal", False), ("emit", True)):
-    im = bpy.data.images.new(f'{SPEC["name"]}_{key}', size, size, alpha=False)
-    im.colorspace_settings.name = "sRGB" if color else "Non-Color"
-    imgs[key] = im
-# every material on the object needs an active image node while baking
-dummy = bpy.data.images.new("dummy", 4, 4)
-for m in me.materials:
-    if m != chitin:
-        n = m.node_tree.nodes.new("ShaderNodeTexImage")
-        n.image = dummy
-        m.node_tree.nodes.active = n
-scene.render.engine = "CYCLES"
-scene.cycles.device = "CPU"
-scene.cycles.samples = 1
-scene.cycles.use_denoising = False   # this Blender build has no denoiser, and the bake comes out empty if it asks for one
-scene.render.bake.margin = 6
-bpy.context.view_layer.objects.active = body
-body.select_set(True)
-tnode = nodes.new("ShaderNodeTexImage")
-for key, btype, kw in (("albedo", "DIFFUSE", {"pass_filter": {"COLOR"}}), ("rough", "ROUGHNESS", {}),
-                       ("normal", "NORMAL", {}), ("emit", "EMIT", {})):
-    tnode.image = imgs[key]
-    nodes.active = tnode
-    bpy.ops.object.bake(type=btype, use_clear=True, **kw)
-    imgs[key].filepath_raw = os.path.join(WORK, f'{SPEC["name"]}_{key}.png')
-    imgs[key].file_format = "PNG"
-    imgs[key].save()
-
-# swap in the export material: plain glTF-friendly PBR on the baked textures
-nt = chitin.node_tree
-nt.nodes.clear()
-N, Lk = nt.nodes, nt.links
-out = N.new("ShaderNodeOutputMaterial")
-bsdf = N.new("ShaderNodeBsdfPrincipled")
-Lk.new(bsdf.outputs[0], out.inputs[0])
+    def img_node(key):
+        n = N.new("ShaderNodeTexImage")
+        n.image = imgs[key]
+        return n
 
 
-def img_node(key):
-    n = N.new("ShaderNodeTexImage")
-    n.image = imgs[key]
-    return n
-
-
-Lk.new(img_node("albedo").outputs["Color"], bsdf.inputs["Base Color"])
-Lk.new(img_node("rough").outputs["Color"], bsdf.inputs["Roughness"])
-nmap = N.new("ShaderNodeNormalMap")
-Lk.new(img_node("normal").outputs["Color"], nmap.inputs["Color"])
-Lk.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
-Lk.new(img_node("emit").outputs["Color"], bsdf.inputs["Emission Color"])
-bsdf.inputs["Emission Strength"].default_value = MAT["chitin"].get("glow_strength", 5.0)
-bsdf.inputs["Metallic"].default_value = 0.0
-for mname, slot in slots.items():
-    if mname == "chitin":
-        continue
-    m = me.materials[slot]
-    md = MAT[mname]
-    m.node_tree.nodes.clear()
-    o = m.node_tree.nodes.new("ShaderNodeOutputMaterial")
-    b = m.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
-    m.node_tree.links.new(b.outputs[0], o.inputs[0])
-    b.inputs["Base Color"].default_value = rgb(md["color"])
-    b.inputs["Roughness"].default_value = md.get("rough", 0.15)
-    b.inputs["Emission Color"].default_value = rgb(md.get("glow", md["color"]))
-    b.inputs["Emission Strength"].default_value = md.get("glow_strength", 0.0)
-    if md.get("alpha", 1.0) < 1.0:   # glass: exported as an alpha-blended glTF material
-        b.inputs["Alpha"].default_value = md["alpha"]
-        m.blend_method = "BLEND"
+    Lk.new(img_node("albedo").outputs["Color"], bsdf.inputs["Base Color"])
+    Lk.new(img_node("rough").outputs["Color"], bsdf.inputs["Roughness"])
+    nmap = N.new("ShaderNodeNormalMap")
+    Lk.new(img_node("normal").outputs["Color"], nmap.inputs["Color"])
+    Lk.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    Lk.new(img_node("emit").outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = MAT["chitin"].get("glow_strength", 5.0)
+    bsdf.inputs["Metallic"].default_value = 0.0
+    for mname, slot in slots.items():
+        if mname == "chitin":
+            continue
+        m = me.materials[slot]
+        md = MAT[mname]
+        m.node_tree.nodes.clear()
+        o = m.node_tree.nodes.new("ShaderNodeOutputMaterial")
+        b = m.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
+        m.node_tree.links.new(b.outputs[0], o.inputs[0])
+        b.inputs["Base Color"].default_value = rgb(md["color"])
+        b.inputs["Roughness"].default_value = md.get("rough", 0.15)
+        b.inputs["Emission Color"].default_value = rgb(md.get("glow", md["color"]))
+        b.inputs["Emission Strength"].default_value = md.get("glow_strength", 0.0)
+        if md.get("alpha", 1.0) < 1.0:   # glass: exported as an alpha-blended glTF material
+            b.inputs["Alpha"].default_value = md["alpha"]
+            m.blend_method = "BLEND"
 
 # ------------------------------------------------------------------ 7. animation
 
@@ -692,7 +765,7 @@ bpy.ops.object.mode_set(mode="POSE")
 for pb in arm.pose.bones:
     pb.rotation_mode = "QUATERNION"
 rest_q = {pb.name: pb.bone.matrix_local.to_quaternion() for pb in arm.pose.bones}
-AX = {"pitch": PITCH_AXIS, "yaw": UP, "roll": FWD}
+AX = {"pitch": PITCH_AXIS, "yaw": UP, "roll": FWD, "turn": UP}
 
 
 def clear_pose():
@@ -703,14 +776,16 @@ def clear_pose():
 
 
 def apply_pose(pose):
-    """pose: bone -> {pitch, yaw, roll (degrees, armature space, about the bone's head), move [x,y,z]}."""
+    """pose: bone -> {pitch, yaw, roll (degrees, armature space, about the bone's head), move [x,y,z]}.
+    Applied yaw, then pitch, then roll; then `turn`, a second yaw about the up axis that sweeps a
+    limb already raised by pitch sideways (yaw on a hanging limb only twists it)."""
     for bname, p in pose.items():
         pb = arm.pose.bones.get(bname)
         if pb is None:
             report["warnings"].append(f"pose names a missing bone: {bname}")
             continue
         R = Quaternion()
-        for k in ("yaw", "pitch", "roll"):
+        for k in ("yaw", "pitch", "roll", "turn"):
             if p.get(k):
                 R = Quaternion(AX[k], math.radians(p[k])) @ R
         M = rest_q[bname]
@@ -731,7 +806,7 @@ def lerp_pose(a, b, t):
     for bn in set(a) | set(b):
         pa, pbb = a.get(bn, {}), b.get(bn, {})
         e = {}
-        for k in ("pitch", "yaw", "roll"):
+        for k in ("pitch", "yaw", "roll", "turn"):
             e[k] = pa.get(k, 0.0) + (pbb.get(k, 0.0) - pa.get(k, 0.0)) * t
         ma, mb = pa.get("move", [0, 0, 0]), pbb.get("move", [0, 0, 0])
         e["move"] = [ma[i] + (mb[i] - ma[i]) * t for i in range(3)]
@@ -848,7 +923,7 @@ def set_clip_pose(clip, t):
     pose = dict(lerp_pose(base, {}, 0.0)) if base else {}
     for bn, p in pose_at(clip, t).items():
         q = dict(pose.get(bn, {}))
-        for k in ("pitch", "yaw", "roll"):
+        for k in ("pitch", "yaw", "roll", "turn"):
             q[k] = q.get(k, 0.0) + p.get(k, 0.0)
         if "move" in p:
             q["move"] = p["move"]
@@ -983,7 +1058,10 @@ unweighted = sum(1 for v in me.vertices if not any(g.weight > 0.001 for g in v.g
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_animations=True,
                           export_animation_mode="NLA_TRACKS", export_yup=True, export_image_format="JPEG",
-                          export_image_quality=90, export_apply=False)
+                          export_image_quality=90, export_apply=False,
+                          # clips start at frame 1; without this each one opens with a 1/24 s hold.
+                          # On for slots-mode rigs only, so existing creatures re-forge byte-identical.
+                          export_anim_slide_to_zero=SURFACE == "slots")
 report.update({
     "tris": sum(len(p.vertices) - 2 for p in me.polygons), "verts": len(me.vertices),
     "bones": [[b.name, b.parent.name if b.parent else ""] for b in arm_data.bones],
