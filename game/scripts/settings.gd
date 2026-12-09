@@ -10,6 +10,8 @@ var invert_y := false
 var master_volume := 0.8
 var tier := "High"
 var fullscreen := false
+## "proposed": forged models awaiting the owner's approval; "stand-in": primitive shapes.
+var looks := "proposed"
 
 const ACTIONS := {
 	"move_forward": [KEY_W, JOY_AXIS_LEFT_Y, -1.0],
@@ -77,6 +79,8 @@ func load_settings() -> void:
 	var t: String = cfg.get_value("video", "tier", tier)
 	tier = t if t in TIERS else tier
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
+	var lk: String = cfg.get_value("video", "looks", looks)
+	looks = lk if lk in ["proposed", "stand-in"] else looks
 
 
 func save_settings() -> void:
@@ -86,6 +90,7 @@ func save_settings() -> void:
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("video", "tier", tier)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("video", "looks", looks)
 	cfg.save(PATH)
 
 

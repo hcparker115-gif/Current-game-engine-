@@ -1,0 +1,45 @@
+{
+ "name": "hero_sword",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "overall length",
+   "measured": 0.961,
+   "range": [
+    0.9299999999999999,
+    0.98
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the weapon budget",
+   "measured": 660,
+   "max": 3000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 660,
+ "nodes": [
+  "sword"
+ ],
+ "markers": [
+  "hand",
+  "tip"
+ ],
+ "size": [
+  0.048,
+  0.2,
+  0.961
+ ],
+ "materials": [
+  "brushed_steel",
+  "oak"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 17.1,
+ "glb_bytes": 24312
+}

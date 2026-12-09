@@ -1,0 +1,45 @@
+{
+ "name": "skeleton_sword",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "overall length",
+   "measured": 0.861,
+   "range": [
+    0.83,
+    0.88
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the weapon budget",
+   "measured": 816,
+   "max": 3000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 816,
+ "nodes": [
+  "sword"
+ ],
+ "markers": [
+  "hand",
+  "tip"
+ ],
+ "size": [
+  0.048,
+  0.16,
+  0.861
+ ],
+ "materials": [
+  "brushed_steel",
+  "oak"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.6,
+ "glb_bytes": 28856
+}

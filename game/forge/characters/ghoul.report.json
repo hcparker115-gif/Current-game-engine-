@@ -1,0 +1,323 @@
+{
+ "name": "ghoul",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "feet planted at rest",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "foot_L": 0.0044,
+     "foot_R": 0.0044
+    },
+    "slide": {
+     "foot_L": 0.0034,
+     "foot_R": 0.0034
+    }
+   },
+   "tolerance": 0.06,
+   "slide_tolerance": 0.3,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "rags move rigidly",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 80928,
+  "tris": 8000
+ },
+ "uv_metres": 1.8417,
+ "surface": "slots",
+ "tris": 9028,
+ "verts": 4558,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "pelvis",
+   "root"
+  ],
+  [
+   "spine_01",
+   "pelvis"
+  ],
+  [
+   "spine_02",
+   "spine_01"
+  ],
+  [
+   "chest",
+   "spine_02"
+  ],
+  [
+   "neck",
+   "chest"
+  ],
+  [
+   "head",
+   "neck"
+  ],
+  [
+   "jaw",
+   "head"
+  ],
+  [
+   "clavicle_L",
+   "chest"
+  ],
+  [
+   "upper_arm_L",
+   "clavicle_L"
+  ],
+  [
+   "forearm_L",
+   "upper_arm_L"
+  ],
+  [
+   "hand_L",
+   "forearm_L"
+  ],
+  [
+   "index_01_L",
+   "hand_L"
+  ],
+  [
+   "index_02_L",
+   "index_01_L"
+  ],
+  [
+   "index_03_L",
+   "index_02_L"
+  ],
+  [
+   "middle_01_L",
+   "hand_L"
+  ],
+  [
+   "middle_02_L",
+   "middle_01_L"
+  ],
+  [
+   "middle_03_L",
+   "middle_02_L"
+  ],
+  [
+   "ring_01_L",
+   "hand_L"
+  ],
+  [
+   "ring_02_L",
+   "ring_01_L"
+  ],
+  [
+   "ring_03_L",
+   "ring_02_L"
+  ],
+  [
+   "pinky_01_L",
+   "hand_L"
+  ],
+  [
+   "pinky_02_L",
+   "pinky_01_L"
+  ],
+  [
+   "pinky_03_L",
+   "pinky_02_L"
+  ],
+  [
+   "thumb_01_L",
+   "hand_L"
+  ],
+  [
+   "thumb_02_L",
+   "thumb_01_L"
+  ],
+  [
+   "clavicle_R",
+   "chest"
+  ],
+  [
+   "upper_arm_R",
+   "clavicle_R"
+  ],
+  [
+   "forearm_R",
+   "upper_arm_R"
+  ],
+  [
+   "hand_R",
+   "forearm_R"
+  ],
+  [
+   "index_01_R",
+   "hand_R"
+  ],
+  [
+   "index_02_R",
+   "index_01_R"
+  ],
+  [
+   "index_03_R",
+   "index_02_R"
+  ],
+  [
+   "middle_01_R",
+   "hand_R"
+  ],
+  [
+   "middle_02_R",
+   "middle_01_R"
+  ],
+  [
+   "middle_03_R",
+   "middle_02_R"
+  ],
+  [
+   "ring_01_R",
+   "hand_R"
+  ],
+  [
+   "ring_02_R",
+   "ring_01_R"
+  ],
+  [
+   "ring_03_R",
+   "ring_02_R"
+  ],
+  [
+   "pinky_01_R",
+   "hand_R"
+  ],
+  [
+   "pinky_02_R",
+   "pinky_01_R"
+  ],
+  [
+   "pinky_03_R",
+   "pinky_02_R"
+  ],
+  [
+   "thumb_01_R",
+   "hand_R"
+  ],
+  [
+   "thumb_02_R",
+   "thumb_01_R"
+  ],
+  [
+   "thigh_L",
+   "pelvis"
+  ],
+  [
+   "shin_L",
+   "thigh_L"
+  ],
+  [
+   "foot_L",
+   "shin_L"
+  ],
+  [
+   "toe_L",
+   "foot_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis"
+  ],
+  [
+   "shin_R",
+   "thigh_R"
+  ],
+  [
+   "foot_R",
+   "shin_R"
+  ],
+  [
+   "toe_R",
+   "foot_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "skin",
+  "bone",
+  "eye",
+  "woven_canvas",
+  "woven_canvas__wrap"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 39,
+   "length": 1.6,
+   "loop": true
+  },
+  "walk": {
+   "frames": 16,
+   "length": 0.62,
+   "loop": true
+  },
+  "attack": {
+   "frames": 26,
+   "length": 1.03,
+   "loop": false
+  },
+  "stagger": {
+   "frames": 14,
+   "length": 0.55,
+   "loop": false
+  },
+  "death": {
+   "frames": 32,
+   "length": 1.3,
+   "loop": false
+  }
+ },
+ "parts": {
+  "rag_front": 48,
+  "rag_back": 48,
+  "eye_L": 12,
+  "eye_R": 12,
+  "teeth": 14,
+  "vertebra_0": 12,
+  "vertebra_1": 12,
+  "vertebra_2": 12,
+  "vertebra_3": 12,
+  "vertebra_4": 12,
+  "vertebra_5": 12,
+  "vertebra_6": 12,
+  "vertebra_7": 12,
+  "spur_L": 7,
+  "spur_R": 7,
+  "wrap_fore_L": 52,
+  "wrap_fore_R": 52,
+  "wrap_fore2_L": 52,
+  "wrap_fore2_R": 52,
+  "wrap_shin_L": 52,
+  "wrap_shin_R": 52
+ },
+ "texture_size": 0,
+ "hands": 2,
+ "size": [
+  0.694,
+  1.528,
+  0.579
+ ],
+ "seconds": 4.4,
+ "glb_bytes": 716812
+}

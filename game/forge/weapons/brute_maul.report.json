@@ -1,0 +1,46 @@
+{
+ "name": "brute_maul",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "overall length (1.3-1.45 m)",
+   "measured": 1.45,
+   "range": [
+    1.3,
+    1.45
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the weapon budget",
+   "measured": 1032,
+   "max": 4000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 1032,
+ "nodes": [
+  "maul"
+ ],
+ "markers": [
+  "hand",
+  "head"
+ ],
+ "size": [
+  0.135,
+  0.38,
+  1.45
+ ],
+ "materials": [
+  "oak",
+  "limestone",
+  "brushed_steel"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.6,
+ "glb_bytes": 30036
+}

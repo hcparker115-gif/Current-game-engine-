@@ -86,6 +86,14 @@ func _build_standin() -> void:
 	# brushed steel for blades.
 	body = Node3D.new()
 	add_child(body)
+	if Settings.looks == "proposed" and Rig.available(kind):
+		# The forged creature (proposed, awaiting approval).
+		rig = Rig.new()
+		body.add_child(rig)
+		rig.build(kind)
+		arm = Node3D.new()
+		body.add_child(arm)
+		return
 	var h: float = spec.height
 	var r: float = spec.radius
 	var mat_body: Material
@@ -114,6 +122,16 @@ func _build_standin() -> void:
 	arm = Node3D.new()
 	arm.position = Vector3(r * 0.9, h * 0.7, 0.0)
 	body.add_child(arm)
+	if Settings.looks == "proposed" and kind != "ghoul":
+		# Forged weapons (proposed): the skeleton's old nicked sword, rust-darkened; the brute's
+		# headstone maul. Ghouls fight with their claws.
+		var w: Node3D
+		if kind == "skeleton":
+			w = Art.forged_prop("res://forge/weapons/skeleton_sword.glb", "weathered", Color(0.78, 0.66, 0.55))
+		else:
+			w = Art.forged_prop("res://forge/weapons/brute_maul.glb", "weathered")
+		arm.add_child(w)
+		return
 	var weapon := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	match kind:
@@ -146,8 +164,11 @@ func _physics_process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	if state == S.DEAD:
 		_dead_time += delta
-		body.rotation.x = lerpf(body.rotation.x, -PI * 0.5, minf(1.0, delta * 6.0))
-		body.position.y = lerpf(body.position.y, 0.2, minf(1.0, delta * 6.0))
+		if rig:
+			rig.play("death", 0.08)
+		else:
+			body.rotation.x = lerpf(body.rotation.x, -PI * 0.5, minf(1.0, delta * 6.0))
+			body.position.y = lerpf(body.position.y, 0.2, minf(1.0, delta * 6.0))
 		if _dead_time > 4.0:
 			body.position.y -= delta * 0.4            # sinks into the ground
 		if _dead_time > 6.0:
@@ -171,7 +192,7 @@ func _physics_process(delta: float) -> void:
 			_face(to, delta, 3.0)
 			var k := clampf(state_time / RISE_TIME, 0.0, 1.0)
 			body.position.y = -spec.height * (1.0 - k * k * (3.0 - 2.0 * k))
-			body.rotation.z = 0.12 * sin(state_time * 9.0) * (1.0 - k)
+			body.rotation.z = 0.0 if rig else 0.12 * sin(state_time * 9.0) * (1.0 - k)
 			if state_time >= RISE_TIME:
 				body.position.y = 0.0
 				body.rotation.z = 0.0
@@ -336,7 +357,32 @@ func _die() -> void:
 	killed.emit(self)
 
 
+var rig: Rig
+var _last_state_time := 0.0
+const WALK_METRES := {"skeleton": 1.5, "ghoul": 2.4, "brute": 1.6}   # ground per walk cycle
+
+
+func _animate() -> void:
+	var fresh := state_time < _last_state_time
+	_last_state_time = state_time
+	match state:
+		S.RISE: rig.play("rise" if rig.ap.has_animation("rise") else "idle", 0.0)
+		S.WINDUP: rig.play("attack", 0.08, 1.0, fresh)
+		S.STRIKE, S.RECOVER: pass                        # the attack clip carries on
+		S.STAGGER: rig.play("stagger", 0.04, 1.0, fresh)
+		_:
+			var v := Vector2(velocity.x, velocity.z).length()
+			if v > 0.3:
+				rig.play("walk", 0.2, clampf(v / WALK_METRES[kind], 0.5, 3.0))
+			else:
+				rig.play("idle", 0.25)
+	body.scale = Vector3.ONE * (1.04 if _flash > 0.0 else 1.0)
+
+
 func _pose() -> void:
+	if rig:
+		_animate()
+		return
 	# Wind-up raises the weapon; the strike brings it down; a stagger throws the arm back.
 	var a: Dictionary = spec.attack
 	var raise := 0.0

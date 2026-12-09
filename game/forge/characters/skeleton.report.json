@@ -1,0 +1,342 @@
+{
+ "name": "skeleton",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "feet planted at rest",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "foot_L": 0.005,
+     "foot_R": 0.0136
+    },
+    "slide": {
+     "foot_L": 0.0937,
+     "foot_R": 0.1336
+    }
+   },
+   "tolerance": 0.06,
+   "slide_tolerance": 0.3,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "hips drop into the chop",
+   "type": "drop",
+   "clip": "attack",
+   "t": 0.72,
+   "evidence": "deterministic",
+   "measured": 0.1792,
+   "min": 0.05,
+   "passed": true,
+   "detail": "pelvis lowered from rest"
+  },
+  {
+   "name": "ribs and gear move rigidly",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 72540,
+  "tris": 9000
+ },
+ "uv_metres": 2.8635,
+ "surface": "slots",
+ "tris": 11816,
+ "verts": 5970,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "pelvis",
+   "root"
+  ],
+  [
+   "spine_01",
+   "pelvis"
+  ],
+  [
+   "spine_02",
+   "spine_01"
+  ],
+  [
+   "chest",
+   "spine_02"
+  ],
+  [
+   "neck",
+   "chest"
+  ],
+  [
+   "head",
+   "neck"
+  ],
+  [
+   "jaw",
+   "head"
+  ],
+  [
+   "clavicle_L",
+   "chest"
+  ],
+  [
+   "upper_arm_L",
+   "clavicle_L"
+  ],
+  [
+   "forearm_L",
+   "upper_arm_L"
+  ],
+  [
+   "hand_L",
+   "forearm_L"
+  ],
+  [
+   "index_01_L",
+   "hand_L"
+  ],
+  [
+   "index_02_L",
+   "index_01_L"
+  ],
+  [
+   "index_03_L",
+   "index_02_L"
+  ],
+  [
+   "middle_01_L",
+   "hand_L"
+  ],
+  [
+   "middle_02_L",
+   "middle_01_L"
+  ],
+  [
+   "middle_03_L",
+   "middle_02_L"
+  ],
+  [
+   "ring_01_L",
+   "hand_L"
+  ],
+  [
+   "ring_02_L",
+   "ring_01_L"
+  ],
+  [
+   "ring_03_L",
+   "ring_02_L"
+  ],
+  [
+   "pinky_01_L",
+   "hand_L"
+  ],
+  [
+   "pinky_02_L",
+   "pinky_01_L"
+  ],
+  [
+   "pinky_03_L",
+   "pinky_02_L"
+  ],
+  [
+   "thumb_01_L",
+   "hand_L"
+  ],
+  [
+   "thumb_02_L",
+   "thumb_01_L"
+  ],
+  [
+   "clavicle_R",
+   "chest"
+  ],
+  [
+   "upper_arm_R",
+   "clavicle_R"
+  ],
+  [
+   "forearm_R",
+   "upper_arm_R"
+  ],
+  [
+   "hand_R",
+   "forearm_R"
+  ],
+  [
+   "index_01_R",
+   "hand_R"
+  ],
+  [
+   "index_02_R",
+   "index_01_R"
+  ],
+  [
+   "index_03_R",
+   "index_02_R"
+  ],
+  [
+   "middle_01_R",
+   "hand_R"
+  ],
+  [
+   "middle_02_R",
+   "middle_01_R"
+  ],
+  [
+   "middle_03_R",
+   "middle_02_R"
+  ],
+  [
+   "ring_01_R",
+   "hand_R"
+  ],
+  [
+   "ring_02_R",
+   "ring_01_R"
+  ],
+  [
+   "ring_03_R",
+   "ring_02_R"
+  ],
+  [
+   "pinky_01_R",
+   "hand_R"
+  ],
+  [
+   "pinky_02_R",
+   "pinky_01_R"
+  ],
+  [
+   "pinky_03_R",
+   "pinky_02_R"
+  ],
+  [
+   "thumb_01_R",
+   "hand_R"
+  ],
+  [
+   "thumb_02_R",
+   "thumb_01_R"
+  ],
+  [
+   "thigh_L",
+   "pelvis"
+  ],
+  [
+   "shin_L",
+   "thigh_L"
+  ],
+  [
+   "foot_L",
+   "shin_L"
+  ],
+  [
+   "toe_L",
+   "foot_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis"
+  ],
+  [
+   "shin_R",
+   "thigh_R"
+  ],
+  [
+   "foot_R",
+   "shin_R"
+  ],
+  [
+   "toe_R",
+   "foot_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "bone",
+  "brushed_steel__rust",
+  "leather",
+  "socket",
+  "woven_canvas",
+  "woven_canvas__shroud"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 54,
+   "length": 2.2,
+   "loop": true
+  },
+  "walk": {
+   "frames": 25,
+   "length": 1.0,
+   "loop": true
+  },
+  "attack": {
+   "frames": 35,
+   "length": 1.42,
+   "loop": false
+  },
+  "stagger": {
+   "frames": 18,
+   "length": 0.7,
+   "loop": false
+  },
+  "death": {
+   "frames": 35,
+   "length": 1.4,
+   "loop": false
+  }
+ },
+ "parts": {
+  "rib_1_L": 40,
+  "rib_1_R": 40,
+  "rib_2_L": 40,
+  "rib_2_R": 40,
+  "rib_3_L": 40,
+  "rib_3_R": 40,
+  "rib_4_L": 40,
+  "rib_4_R": 40,
+  "rib_5_L": 40,
+  "rib_5_R": 40,
+  "sternum": 12,
+  "clavicle_bar_L": 8,
+  "clavicle_bar_R": 8,
+  "socket_L": 42,
+  "socket_R": 42,
+  "nose_hole": 12,
+  "skirt_front_L": 48,
+  "skirt_front_R": 48,
+  "skirt_back_L": 48,
+  "skirt_back_R": 48,
+  "belt": 68,
+  "hood": 120,
+  "hood_top": 120,
+  "mantle": 204,
+  "breastplate": 64,
+  "pauldron_R": 80,
+  "pauldron2_R": 40,
+  "wrap_L": 52
+ },
+ "texture_size": 0,
+ "hands": 2,
+ "size": [
+  0.703,
+  1.868,
+  0.627
+ ],
+ "seconds": 3.9,
+ "glb_bytes": 931776
+}

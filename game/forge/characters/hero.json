@@ -1,0 +1,4113 @@
+{
+ "name": "hero",
+ "about": "Ashen Court hero (proposed, modern dark fantasy): helm, hood down, scarf, half-cape, layered shield-side pauldron, crossbody strap and pouches, split tabard.",
+ "seed": 11,
+ "voxel": 0.0075,
+ "smooth": 3,
+ "body_tris": 9000,
+ "surface": "slots",
+ "body_material": "woven_canvas",
+ "body_regions": [
+  {
+   "material": "skin",
+   "bones": [
+    "neck",
+    "head",
+    "jaw"
+   ]
+  },
+  {
+   "material": "leather",
+   "bones": [
+    "hand_*",
+    "index_*",
+    "middle_*",
+    "ring_*",
+    "pinky_*",
+    "thumb_*",
+    "shin_*",
+    "foot_*",
+    "toe_*"
+   ]
+  }
+ ],
+ "joints": {
+  "ground": [
+   0.0,
+   0.0,
+   0.0,
+   0.02
+  ],
+  "ground_fwd": [
+   0.0,
+   0.0,
+   0.25,
+   0.02
+  ],
+  "pelvis": [
+   0.0,
+   0.98,
+   0.0,
+   [
+    0.11,
+    0.08
+   ]
+  ],
+  "spine1": [
+   0.0,
+   1.1,
+   -0.01,
+   0.1
+  ],
+  "spine2": [
+   0.0,
+   1.24,
+   -0.02,
+   0.105
+  ],
+  "chest": [
+   0.0,
+   1.38,
+   -0.02,
+   0.11
+  ],
+  "neck_base": [
+   0.0,
+   1.53,
+   -0.02,
+   0.055
+  ],
+  "head_base": [
+   0.0,
+   1.62,
+   0.0,
+   0.055
+  ],
+  "head_top": [
+   0.0,
+   1.83,
+   0.01,
+   0.05
+  ],
+  "jaw_root": [
+   0.0,
+   1.645,
+   0.02,
+   0.04
+  ],
+  "jaw_tip": [
+   0.0,
+   1.595,
+   0.085,
+   0.03
+  ],
+  "clav_root_L": [
+   0.04,
+   1.47,
+   -0.02,
+   0.05
+  ],
+  "shoulder_L": [
+   0.2,
+   1.47,
+   -0.03,
+   0.05
+  ],
+  "elbow_L": [
+   0.24,
+   1.18,
+   -0.05,
+   0.04
+  ],
+  "wrist_L": [
+   0.265,
+   0.93,
+   -0.01,
+   0.031
+  ],
+  "palm_L": [
+   0.275,
+   0.845,
+   0.01,
+   [
+    0.038,
+    0.021
+   ]
+  ],
+  "hip_L": [
+   0.095,
+   0.93,
+   0.0,
+   0.07
+  ],
+  "knee_L": [
+   0.11,
+   0.52,
+   0.02,
+   0.048
+  ],
+  "ankle_L": [
+   0.12,
+   0.09,
+   -0.03,
+   0.036
+  ],
+  "heel_L": [
+   0.12,
+   0.04,
+   -0.065,
+   0.036
+  ],
+  "ball_L": [
+   0.125,
+   0.035,
+   0.085,
+   [
+    0.045,
+    0.024
+   ]
+  ],
+  "toe_L": [
+   0.125,
+   0.03,
+   0.145,
+   [
+    0.036,
+    0.019
+   ]
+  ],
+  "clav_root_R": [
+   -0.04,
+   1.47,
+   -0.02,
+   0.05
+  ],
+  "shoulder_R": [
+   -0.2,
+   1.47,
+   -0.03,
+   0.05
+  ],
+  "elbow_R": [
+   -0.24,
+   1.18,
+   -0.05,
+   0.04
+  ],
+  "wrist_R": [
+   -0.265,
+   0.93,
+   -0.01,
+   0.031
+  ],
+  "palm_R": [
+   -0.275,
+   0.845,
+   0.01,
+   [
+    0.038,
+    0.021
+   ]
+  ],
+  "hip_R": [
+   -0.095,
+   0.93,
+   0.0,
+   0.07
+  ],
+  "knee_R": [
+   -0.11,
+   0.52,
+   0.02,
+   0.048
+  ],
+  "ankle_R": [
+   -0.12,
+   0.09,
+   -0.03,
+   0.036
+  ],
+  "heel_R": [
+   -0.12,
+   0.04,
+   -0.065,
+   0.036
+  ],
+  "ball_R": [
+   -0.125,
+   0.035,
+   0.085,
+   [
+    0.045,
+    0.024
+   ]
+  ],
+  "toe_R": [
+   -0.125,
+   0.03,
+   0.145,
+   [
+    0.036,
+    0.019
+   ]
+  ]
+ },
+ "bones": [
+  [
+   "root",
+   "",
+   "ground",
+   "ground_fwd",
+   {
+    "skin": false,
+    "deform": false
+   }
+  ],
+  [
+   "pelvis",
+   "root",
+   "pelvis",
+   "spine1"
+  ],
+  [
+   "spine_01",
+   "pelvis",
+   "spine1",
+   "spine2"
+  ],
+  [
+   "spine_02",
+   "spine_01",
+   "spine2",
+   "chest"
+  ],
+  [
+   "chest",
+   "spine_02",
+   "chest",
+   "neck_base"
+  ],
+  [
+   "neck",
+   "chest",
+   "neck_base",
+   "head_base"
+  ],
+  [
+   "head",
+   "neck",
+   "head_base",
+   "head_top"
+  ],
+  [
+   "jaw",
+   "head",
+   "jaw_root",
+   "jaw_tip"
+  ],
+  [
+   "clavicle_L",
+   "chest",
+   "clav_root_L",
+   "shoulder_L"
+  ],
+  [
+   "upper_arm_L",
+   "clavicle_L",
+   "shoulder_L",
+   "elbow_L"
+  ],
+  [
+   "forearm_L",
+   "upper_arm_L",
+   "elbow_L",
+   "wrist_L"
+  ],
+  [
+   "hand_L",
+   "forearm_L",
+   "wrist_L",
+   "palm_L"
+  ],
+  [
+   "clavicle_R",
+   "chest",
+   "clav_root_R",
+   "shoulder_R"
+  ],
+  [
+   "upper_arm_R",
+   "clavicle_R",
+   "shoulder_R",
+   "elbow_R"
+  ],
+  [
+   "forearm_R",
+   "upper_arm_R",
+   "elbow_R",
+   "wrist_R"
+  ],
+  [
+   "hand_R",
+   "forearm_R",
+   "wrist_R",
+   "palm_R"
+  ],
+  [
+   "thigh_L",
+   "pelvis",
+   "hip_L",
+   "knee_L"
+  ],
+  [
+   "shin_L",
+   "thigh_L",
+   "knee_L",
+   "ankle_L"
+  ],
+  [
+   "foot_L",
+   "shin_L",
+   "ankle_L",
+   "ball_L"
+  ],
+  [
+   "toe_L",
+   "foot_L",
+   "ball_L",
+   "toe_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis",
+   "hip_R",
+   "knee_R"
+  ],
+  [
+   "shin_R",
+   "thigh_R",
+   "knee_R",
+   "ankle_R"
+  ],
+  [
+   "foot_R",
+   "shin_R",
+   "ankle_R",
+   "ball_R"
+  ],
+  [
+   "toe_R",
+   "foot_R",
+   "ball_R",
+   "toe_R"
+  ]
+ ],
+ "skin_edges": [
+  [
+   "pelvis",
+   "hip_L"
+  ],
+  [
+   "pelvis",
+   "hip_R"
+  ],
+  [
+   "chest",
+   "clav_root_L"
+  ],
+  [
+   "chest",
+   "clav_root_R"
+  ],
+  [
+   "jaw_root",
+   "head_base"
+  ],
+  [
+   "ankle_L",
+   "heel_L"
+  ],
+  [
+   "ankle_R",
+   "heel_R"
+  ]
+ ],
+ "digits": [
+  {
+   "hand": "hand_L",
+   "side": "L",
+   "palm_normal": [
+    -1,
+    0,
+    0
+   ],
+   "thumb_side": -1,
+   "curl": 62,
+   "radius": 0.012,
+   "spacing": 0.019,
+   "lengths": [
+    0.04,
+    0.028,
+    0.022
+   ],
+   "thumb_lengths": [
+    0.034,
+    0.026
+   ]
+  },
+  {
+   "hand": "hand_R",
+   "side": "R",
+   "palm_normal": [
+    1,
+    0,
+    0
+   ],
+   "thumb_side": 1,
+   "curl": 62,
+   "radius": 0.012,
+   "spacing": 0.019,
+   "lengths": [
+    0.04,
+    0.028,
+    0.022
+   ],
+   "thumb_lengths": [
+    0.034,
+    0.026
+   ]
+  }
+ ],
+ "masses": [
+  {
+   "at": [
+    0,
+    1.38,
+    0.03
+   ],
+   "radii": [
+    0.185,
+    0.13,
+    0.125
+   ]
+  },
+  {
+   "at": [
+    0,
+    1.4,
+    -0.06
+   ],
+   "radii": [
+    0.165,
+    0.12,
+    0.08
+   ]
+  },
+  {
+   "at": [
+    0,
+    1.2,
+    0.0
+   ],
+   "radii": [
+    0.16,
+    0.14,
+    0.12
+   ]
+  },
+  {
+   "at": [
+    0,
+    1.04,
+    -0.01
+   ],
+   "radii": [
+    0.15,
+    0.08,
+    0.1
+   ]
+  },
+  {
+   "at": [
+    0.065,
+    0.96,
+    -0.05
+   ],
+   "radii": [
+    0.07,
+    0.07,
+    0.06
+   ],
+   "mirror": true
+  },
+  {
+   "at": [
+    0,
+    1.73,
+    0.015
+   ],
+   "radii": [
+    0.085,
+    0.11,
+    0.1
+   ]
+  },
+  {
+   "at": [
+    0,
+    1.655,
+    0.05
+   ],
+   "radii": [
+    0.06,
+    0.06,
+    0.06
+   ]
+  },
+  {
+   "bone": "clavicle_L",
+   "t": 1.0,
+   "radii": [
+    0.065,
+    0.065,
+    0.07
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "upper_arm_L",
+   "t": 0.42,
+   "radii": [
+    0.05,
+    0.05,
+    0.14
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "forearm_L",
+   "t": 0.3,
+   "radii": [
+    0.045,
+    0.042,
+    0.12
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "thigh_L",
+   "t": 0.38,
+   "radii": [
+    0.08,
+    0.08,
+    0.2
+   ],
+   "shift": [
+    0,
+    0,
+    0.01
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "shin_L",
+   "t": 0.3,
+   "radii": [
+    0.055,
+    0.058,
+    0.13
+   ],
+   "shift": [
+    0,
+    0,
+    -0.02
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "shin_L",
+   "t": 0.82,
+   "radii": [
+    0.055,
+    0.055,
+    0.08
+   ],
+   "mirror": true
+  },
+  {
+   "bone": "foot_L",
+   "t": 0.45,
+   "radii": [
+    0.05,
+    0.035,
+    0.085
+   ],
+   "mirror": true
+  }
+ ],
+ "parts": [
+  {
+   "name": "helm",
+   "type": "core",
+   "bone": "head",
+   "material": "brushed_steel",
+   "at": [
+    0,
+    1.775,
+    -0.012
+   ],
+   "radius": [
+    0.12,
+    0.118,
+    0.128
+   ],
+   "subdiv": 3
+  },
+  {
+   "name": "helm_rim",
+   "type": "shell",
+   "bone": "head",
+   "material": "brushed_steel",
+   "from": [
+    0,
+    1.735,
+    -0.012
+   ],
+   "to": [
+    0,
+    1.758,
+    -0.012
+   ],
+   "ref": [
+    0,
+    0,
+    -1
+   ],
+   "radius": [
+    0.125,
+    0.123
+   ],
+   "angles": [
+    -180,
+    180
+   ],
+   "thickness": 0.012,
+   "segs": [
+    16,
+    1
+   ]
+  },
+  {
+   "name": "nasal",
+   "type": "plate",
+   "bone": "head",
+   "material": "brushed_steel",
+   "at": [
+    0,
+    1.7,
+    0.118
+   ],
+   "up": [
+    0,
+    1,
+    0.1
+   ],
+   "out": [
+    0,
+    0,
+    1
+   ],
+   "size": [
+    0.022,
+    0.07
+   ],
+   "outline": [
+    [
+     -0.5,
+     0.6
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     0.35,
+     -0.5
+    ],
+    [
+     -0.35,
+     -0.5
+    ]
+   ],
+   "thick": 0.008
+  },
+  {
+   "name": "cheek_L",
+   "type": "shell",
+   "bone": "head",
+   "material": "brushed_steel",
+   "from": [
+    0,
+    1.74,
+    -0.012
+   ],
+   "to": [
+    0,
+    1.62,
+    0.0
+   ],
+   "ref": [
+    1,
+    0,
+    0
+   ],
+   "radius": [
+    0.122,
+    0.096
+   ],
+   "angles": [
+    -40,
+    60
+   ],
+   "thickness": 0.01,
+   "segs": [
+    5,
+    2
+   ],
+   "mirror": true
+  },
+  {
+   "name": "vambrace_L",
+   "type": "shell",
+   "bone": "forearm_L",
+   "material": "brushed_steel",
+   "from": [
+    0.247,
+    1.1,
+    -0.04
+   ],
+   "to": [
+    0.263,
+    0.96,
+    -0.015
+   ],
+   "ref": [
+    1,
+    0,
+    0
+   ],
+   "radius": [
+    0.055,
+    0.045
+   ],
+   "angles": [
+    -150,
+    150
+   ],
+   "thickness": 0.008,
+   "segs": [
+    10,
+    2
+   ],
+   "mirror": true
+  },
+  {
+   "name": "belt",
+   "type": "shell",
+   "bone": "pelvis",
+   "material": "leather",
+   "from": [
+    0,
+    1.02,
+    0.0
+   ],
+   "to": [
+    0,
+    1.07,
+    -0.005
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "radius": [
+    0.165,
+    0.16
+   ],
+   "angles": [
+    -180,
+    180
+   ],
+   "thickness": 0.012,
+   "segs": [
+    18,
+    1
+   ]
+  },
+  {
+   "name": "buckle",
+   "type": "plate",
+   "bone": "pelvis",
+   "material": "brushed_steel",
+   "at": [
+    0,
+    1.045,
+    0.172
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "out": [
+    0,
+    0,
+    1
+   ],
+   "size": [
+    0.05,
+    0.045
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.01
+  },
+  {
+   "name": "flask",
+   "type": "core",
+   "bone": "pelvis",
+   "material": "flask_glass",
+   "at": [
+    -0.17,
+    0.95,
+    0.04
+   ],
+   "radius": [
+    0.035,
+    0.05,
+    0.035
+   ],
+   "subdiv": 2
+  },
+  {
+   "name": "hood",
+   "type": "shell",
+   "bone": "chest",
+   "material": "woven_canvas__cape",
+   "from": [
+    0,
+    1.46,
+    -0.06
+   ],
+   "to": [
+    0,
+    1.6,
+    -0.085
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "radius": [
+    0.16,
+    0.1
+   ],
+   "angles": [
+    105,
+    255
+   ],
+   "thickness": 0.016,
+   "segs": [
+    12,
+    3
+   ],
+   "jag": 0.0
+  },
+  {
+   "name": "scarf",
+   "type": "shell",
+   "bone": "chest",
+   "material": "woven_canvas__scarf",
+   "from": [
+    0,
+    1.455,
+    -0.015
+   ],
+   "to": [
+    0,
+    1.545,
+    -0.02
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "radius": [
+    0.14,
+    0.105
+   ],
+   "angles": [
+    -180,
+    180
+   ],
+   "thickness": 0.016,
+   "segs": [
+    16,
+    2
+   ],
+   "jag": 0.0
+  },
+  {
+   "name": "cape",
+   "type": "shell",
+   "bone": "chest",
+   "material": "woven_canvas__cape",
+   "from": [
+    0.06,
+    0.98,
+    -0.03
+   ],
+   "to": [
+    0.07,
+    1.52,
+    -0.03
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "radius": [
+    0.25,
+    0.185
+   ],
+   "angles": [
+    60,
+    175
+   ],
+   "thickness": 0.012,
+   "segs": [
+    9,
+    4
+   ],
+   "jag": 0.035
+  },
+  {
+   "name": "cape_clasp",
+   "type": "core",
+   "bone": "chest",
+   "material": "brushed_steel",
+   "at": [
+    0.1,
+    1.45,
+    0.115
+   ],
+   "radius": [
+    0.026,
+    0.026,
+    0.014
+   ],
+   "subdiv": 2
+  },
+  {
+   "name": "pauldron_L",
+   "type": "shell",
+   "bone": "clavicle_L",
+   "material": "brushed_steel",
+   "from": [
+    0.27,
+    1.38,
+    -0.03
+   ],
+   "to": [
+    0.12,
+    1.54,
+    -0.03
+   ],
+   "ref": [
+    0,
+    1,
+    0
+   ],
+   "radius": [
+    0.11,
+    0.095
+   ],
+   "angles": [
+    -120,
+    120
+   ],
+   "thickness": 0.013,
+   "segs": [
+    10,
+    3
+   ],
+   "jag": 0.0
+  },
+  {
+   "name": "pauldron2_L",
+   "type": "shell",
+   "bone": "upper_arm_L",
+   "material": "brushed_steel",
+   "from": [
+    0.235,
+    1.31,
+    -0.035
+   ],
+   "to": [
+    0.215,
+    1.41,
+    -0.03
+   ],
+   "ref": [
+    1,
+    0,
+    0
+   ],
+   "radius": [
+    0.09,
+    0.098
+   ],
+   "angles": [
+    -130,
+    130
+   ],
+   "thickness": 0.011,
+   "segs": [
+    10,
+    1
+   ],
+   "jag": 0.0
+  },
+  {
+   "name": "pauldron3_L",
+   "type": "shell",
+   "bone": "upper_arm_L",
+   "material": "brushed_steel",
+   "from": [
+    0.24,
+    1.24,
+    -0.04
+   ],
+   "to": [
+    0.225,
+    1.32,
+    -0.035
+   ],
+   "ref": [
+    1,
+    0,
+    0
+   ],
+   "radius": [
+    0.082,
+    0.09
+   ],
+   "angles": [
+    -125,
+    125
+   ],
+   "thickness": 0.01,
+   "segs": [
+    10,
+    1
+   ],
+   "jag": 0.0
+  },
+  {
+   "name": "pauldron_ridge",
+   "type": "plate",
+   "bone": "clavicle_L",
+   "material": "brushed_steel",
+   "at": [
+    0.2,
+    1.56,
+    -0.03
+   ],
+   "up": [
+    1,
+    -0.25,
+    0
+   ],
+   "out": [
+    0,
+    1,
+    0
+   ],
+   "size": [
+    0.018,
+    0.16
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.022
+  },
+  {
+   "name": "spaulder_R",
+   "type": "shell",
+   "bone": "clavicle_R",
+   "material": "leather",
+   "from": [
+    -0.26,
+    1.39,
+    -0.03
+   ],
+   "to": [
+    -0.13,
+    1.53,
+    -0.03
+   ],
+   "ref": [
+    0,
+    1,
+    0
+   ],
+   "radius": [
+    0.095,
+    0.085
+   ],
+   "angles": [
+    -110,
+    110
+   ],
+   "thickness": 0.012,
+   "segs": [
+    9,
+    2
+   ],
+   "jag": 0.0
+  },
+  {
+   "name": "strap_front",
+   "type": "plate",
+   "bone": "chest",
+   "material": "leather",
+   "at": [
+    0.0,
+    1.31,
+    0.135
+   ],
+   "up": [
+    0.55,
+    0.83,
+    0.0
+   ],
+   "out": [
+    0,
+    0,
+    1
+   ],
+   "size": [
+    0.045,
+    0.46
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.01
+  },
+  {
+   "name": "strap_back",
+   "type": "plate",
+   "bone": "chest",
+   "material": "leather",
+   "at": [
+    0.0,
+    1.31,
+    -0.115
+   ],
+   "up": [
+    0.55,
+    0.83,
+    0.0
+   ],
+   "out": [
+    0,
+    0,
+    -1
+   ],
+   "size": [
+    0.045,
+    0.46
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.01
+  },
+  {
+   "name": "pouch_chest",
+   "type": "plate",
+   "bone": "chest",
+   "material": "leather",
+   "at": [
+    -0.075,
+    1.21,
+    0.15
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "out": [
+    0,
+    0,
+    1
+   ],
+   "size": [
+    0.06,
+    0.07
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.035
+  },
+  {
+   "name": "pouch_hip",
+   "type": "plate",
+   "bone": "pelvis",
+   "material": "leather",
+   "at": [
+    -0.13,
+    0.97,
+    0.11
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "out": [
+    -0.5,
+    0,
+    1
+   ],
+   "size": [
+    0.07,
+    0.08
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.04
+  },
+  {
+   "name": "pouch_back",
+   "type": "plate",
+   "bone": "pelvis",
+   "material": "leather",
+   "at": [
+    0.07,
+    0.98,
+    -0.155
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "out": [
+    0,
+    0,
+    -1
+   ],
+   "size": [
+    0.08,
+    0.075
+   ],
+   "outline": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ]
+   ],
+   "thick": 0.045
+  },
+  {
+   "name": "tabard_front_L",
+   "type": "shell",
+   "bone": "thigh_L",
+   "material": "woven_canvas__tabard",
+   "from": [
+    0.0,
+    0.56,
+    0.06
+   ],
+   "to": [
+    0.0,
+    1.04,
+    0.0
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "radius": [
+    0.21,
+    0.168
+   ],
+   "angles": [
+    2,
+    40
+   ],
+   "thickness": 0.012,
+   "segs": [
+    4,
+    4
+   ],
+   "jag": 0.01,
+   "mirror": true
+  },
+  {
+   "name": "tabard_back_L",
+   "type": "shell",
+   "bone": "thigh_L",
+   "material": "woven_canvas__tabard",
+   "from": [
+    0.0,
+    0.58,
+    -0.07
+   ],
+   "to": [
+    0.0,
+    1.04,
+    0.0
+   ],
+   "ref": [
+    0,
+    0,
+    1
+   ],
+   "radius": [
+    0.21,
+    0.168
+   ],
+   "angles": [
+    140,
+    178
+   ],
+   "thickness": 0.012,
+   "segs": [
+    4,
+    4
+   ],
+   "jag": 0.01,
+   "mirror": true
+  },
+  {
+   "name": "knee_L",
+   "type": "core",
+   "bone": "shin_L",
+   "material": "brushed_steel",
+   "at": [
+    0.112,
+    0.53,
+    0.068
+   ],
+   "radius": [
+    0.05,
+    0.06,
+    0.03
+   ],
+   "subdiv": 2,
+   "mirror": true
+  },
+  {
+   "name": "cuff_L",
+   "type": "shell",
+   "bone": "forearm_L",
+   "material": "leather",
+   "from": [
+    0.265,
+    0.93,
+    -0.01
+   ],
+   "to": [
+    0.26175000000000004,
+    0.9625,
+    -0.015200000000000002
+   ],
+   "ref": [
+    1,
+    0,
+    0
+   ],
+   "radius": [
+    0.044,
+    0.054
+   ],
+   "angles": [
+    -180,
+    180
+   ],
+   "thickness": 0.012,
+   "segs": [
+    12,
+    1
+   ],
+   "jag": 0.0,
+   "mirror": true
+  }
+ ],
+ "materials": {
+  "woven_canvas": {
+   "color": "#7a6448",
+   "rough": 0.9
+  },
+  "leather": {
+   "color": "#4a3426",
+   "rough": 0.7
+  },
+  "skin": {
+   "color": "#b98a6e",
+   "rough": 0.6
+  },
+  "brushed_steel": {
+   "color": "#a7a9ab",
+   "rough": 0.35,
+   "metal": 1.0
+  },
+  "flask_glass": {
+   "color": "#8a2e24",
+   "rough": 0.15
+  },
+  "woven_canvas__cape": {
+   "color": "#2d2a2a",
+   "rough": 0.9
+  },
+  "woven_canvas__scarf": {
+   "color": "#5b3a2c",
+   "rough": 0.9
+  },
+  "woven_canvas__tabard": {
+   "color": "#3b3a44",
+   "rough": 0.9
+  }
+ },
+ "base_pose": {
+  "upper_arm_R": {
+   "pitch": 14,
+   "roll": -8
+  },
+  "forearm_R": {
+   "pitch": 50
+  },
+  "hand_R": {
+   "pitch": -38
+  },
+  "upper_arm_L": {
+   "pitch": 26,
+   "roll": 12
+  },
+  "forearm_L": {
+   "pitch": 70,
+   "yaw": -30
+  }
+ },
+ "feet": [
+  "foot_L",
+  "foot_R",
+  "toe_L",
+  "toe_R"
+ ],
+ "clips": {
+  "idle": {
+   "length": 2.6,
+   "loop": true,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 1.3,
+     "pose": {
+      "thigh_L": {
+       "pitch": 21.52,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -26.240000000000002
+      },
+      "foot_L": {
+       "pitch": 4.72
+      },
+      "thigh_R": {
+       "pitch": -1.2799999999999998,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -22.64
+      },
+      "foot_R": {
+       "pitch": 23.92
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0,
+       "pitch": 2.0
+      },
+      "head": {
+       "yaw": 6.0,
+       "pitch": -2.0
+      },
+      "spine_02": {
+       "pitch": 2.0
+      },
+      "upper_arm_R": {
+       "pitch": 2.0
+      }
+     }
+    },
+    {
+     "t": 2.6,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "run": {
+   "length": 0.72,
+   "loop": true,
+   "gait": {
+    "stride": 30,
+    "knee": 62,
+    "knee_base": 8,
+    "foot": 14,
+    "lean": -4,
+    "legs": [
+     {
+      "thigh": "thigh_L",
+      "shin": "shin_L",
+      "foot": "foot_L",
+      "phase": 0.0
+     },
+     {
+      "thigh": "thigh_R",
+      "shin": "shin_R",
+      "foot": "foot_R",
+      "phase": 0.5
+     }
+    ],
+    "arms": [
+     {
+      "bone": "upper_arm_R",
+      "amp": 12,
+      "phase": 0.0,
+      "base": 0
+     },
+     {
+      "bone": "upper_arm_L",
+      "amp": 12,
+      "phase": 0.5,
+      "base": 0
+     }
+    ],
+    "spine": [
+     {
+      "bone": "spine_01",
+      "yaw": 6,
+      "pitch": 0,
+      "bob": 1.5
+     },
+     {
+      "bone": "chest",
+      "yaw": -4.199999999999999
+     }
+    ],
+    "hold": {
+     "spine_01": {
+      "pitch": -8
+     },
+     "head": {
+      "pitch": 6
+     },
+     "forearm_R": {
+      "pitch": 10
+     }
+    }
+   }
+  },
+  "walk": {
+   "length": 1.0,
+   "loop": true,
+   "gait": {
+    "stride": 20,
+    "knee": 40,
+    "knee_base": 8,
+    "foot": 14,
+    "lean": 0.0,
+    "legs": [
+     {
+      "thigh": "thigh_L",
+      "shin": "shin_L",
+      "foot": "foot_L",
+      "phase": 0.0
+     },
+     {
+      "thigh": "thigh_R",
+      "shin": "shin_R",
+      "foot": "foot_R",
+      "phase": 0.5
+     }
+    ],
+    "arms": [
+     {
+      "bone": "upper_arm_R",
+      "amp": 8,
+      "phase": 0.0,
+      "base": 0
+     },
+     {
+      "bone": "upper_arm_L",
+      "amp": 8,
+      "phase": 0.5,
+      "base": 0
+     }
+    ],
+    "spine": [
+     {
+      "bone": "spine_01",
+      "yaw": 6,
+      "pitch": 0,
+      "bob": 1.5
+     },
+     {
+      "bone": "chest",
+      "yaw": -4.199999999999999
+     }
+    ],
+    "hold": {
+     "spine_01": {
+      "pitch": -3
+     }
+    }
+   }
+  },
+  "light1": {
+   "length": 0.53,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.13,
+     "pose": {
+      "thigh_L": {
+       "pitch": 32.800000000000004,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -43.2
+      },
+      "foot_L": {
+       "pitch": 10.400000000000002
+      },
+      "thigh_R": {
+       "pitch": 2.4000000000000004,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -38.400000000000006
+      },
+      "foot_R": {
+       "pitch": 36.0
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": -12.6,
+       "pitch": 0.0
+      },
+      "chest": {
+       "yaw": -15.400000000000002
+      },
+      "head": {
+       "yaw": 16.8
+      },
+      "upper_arm_R": {
+       "pitch": 61.0,
+       "roll": -32.0,
+       "turn": -50.0
+      },
+      "forearm_R": {
+       "pitch": 10.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -2.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.23,
+     "pose": {
+      "thigh_L": {
+       "pitch": 41.2,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -60.0
+      },
+      "foot_L": {
+       "pitch": 18.8
+      },
+      "thigh_R": {
+       "pitch": 10.8,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -55.2
+      },
+      "foot_R": {
+       "pitch": 44.400000000000006
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 1.8,
+       "pitch": -8.0
+      },
+      "chest": {
+       "yaw": 2.2
+      },
+      "head": {
+       "yaw": -2.4
+      },
+      "upper_arm_R": {
+       "pitch": 71.0,
+       "roll": 3.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -45.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -60.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.365,
+     "pose": {
+      "thigh_L": {
+       "pitch": 35.6,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -48.8
+      },
+      "foot_L": {
+       "pitch": 13.200000000000001
+      },
+      "thigh_R": {
+       "pitch": 5.2,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -44.0
+      },
+      "foot_R": {
+       "pitch": 38.800000000000004
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 11.700000000000001,
+       "pitch": -6.0
+      },
+      "chest": {
+       "yaw": 14.3
+      },
+      "head": {
+       "yaw": -15.6
+      },
+      "upper_arm_R": {
+       "pitch": 56.0,
+       "roll": 8.0,
+       "turn": 55.0
+      },
+      "forearm_R": {
+       "pitch": -40.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -42.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.53,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "light2": {
+   "length": 0.53,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.11,
+     "pose": {
+      "thigh_L": {
+       "pitch": 32.800000000000004,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -43.2
+      },
+      "foot_L": {
+       "pitch": 10.400000000000002
+      },
+      "thigh_R": {
+       "pitch": 2.4000000000000004,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -38.400000000000006
+      },
+      "foot_R": {
+       "pitch": 36.0
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 10.8,
+       "pitch": 0.0
+      },
+      "chest": {
+       "yaw": 13.200000000000001
+      },
+      "head": {
+       "yaw": -14.399999999999999
+      },
+      "upper_arm_R": {
+       "pitch": 61.0,
+       "roll": 8.0,
+       "turn": 55.0
+      },
+      "forearm_R": {
+       "pitch": 30.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -2.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.21,
+     "pose": {
+      "thigh_L": {
+       "pitch": 41.2,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -60.0
+      },
+      "foot_L": {
+       "pitch": 18.8
+      },
+      "thigh_R": {
+       "pitch": 10.8,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -55.2
+      },
+      "foot_R": {
+       "pitch": 44.400000000000006
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": -1.8,
+       "pitch": -8.0
+      },
+      "chest": {
+       "yaw": -2.2
+      },
+      "head": {
+       "yaw": 2.4
+      },
+      "upper_arm_R": {
+       "pitch": 71.0,
+       "roll": 3.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -45.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -60.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.354,
+     "pose": {
+      "thigh_L": {
+       "pitch": 35.6,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -48.8
+      },
+      "foot_L": {
+       "pitch": 13.200000000000001
+      },
+      "thigh_R": {
+       "pitch": 5.2,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -44.0
+      },
+      "foot_R": {
+       "pitch": 38.800000000000004
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": -10.8,
+       "pitch": -6.0
+      },
+      "chest": {
+       "yaw": -13.200000000000001
+      },
+      "head": {
+       "yaw": 14.399999999999999
+      },
+      "upper_arm_R": {
+       "pitch": 56.0,
+       "roll": -22.0,
+       "turn": -55.0
+      },
+      "forearm_R": {
+       "pitch": -40.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -42.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.53,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "light3": {
+   "length": 0.8,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.2,
+     "pose": {
+      "thigh_L": {
+       "pitch": 37.28,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -52.160000000000004
+      },
+      "foot_L": {
+       "pitch": 14.880000000000003
+      },
+      "thigh_R": {
+       "pitch": 6.880000000000002,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -47.36000000000001
+      },
+      "foot_R": {
+       "pitch": 40.480000000000004
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": -3.6,
+       "pitch": 8.0
+      },
+      "chest": {
+       "yaw": -4.4
+      },
+      "head": {
+       "yaw": 4.8,
+       "pitch": -6.0
+      },
+      "spine_02": {
+       "pitch": 6.0
+      },
+      "upper_arm_L": {
+       "pitch": 10.0
+      },
+      "upper_arm_R": {
+       "pitch": 151.0,
+       "roll": -34.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": 10.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": 18.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.32,
+     "pose": {
+      "thigh_L": {
+       "pitch": 52.400000000000006,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -82.4
+      },
+      "foot_L": {
+       "pitch": 30.0
+      },
+      "thigh_R": {
+       "pitch": 22.0,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -77.6
+      },
+      "foot_R": {
+       "pitch": 55.6
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 1.8,
+       "pitch": -22.0
+      },
+      "chest": {
+       "yaw": 2.2
+      },
+      "head": {
+       "yaw": -2.4,
+       "pitch": 16.0
+      },
+      "spine_02": {
+       "pitch": -8.0
+      },
+      "upper_arm_R": {
+       "pitch": 66.0,
+       "roll": 3.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -45.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -54.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.536,
+     "pose": {
+      "thigh_L": {
+       "pitch": 42.32000000000001,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -62.24
+      },
+      "foot_L": {
+       "pitch": 19.92
+      },
+      "thigh_R": {
+       "pitch": 11.920000000000002,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -57.440000000000005
+      },
+      "foot_R": {
+       "pitch": 45.52
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 0.9,
+       "pitch": -20.0
+      },
+      "chest": {
+       "yaw": 1.1
+      },
+      "head": {
+       "yaw": -1.2,
+       "pitch": 14.0
+      },
+      "spine_02": {
+       "pitch": -6.0
+      },
+      "upper_arm_R": {
+       "pitch": 26.0,
+       "roll": 3.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -40.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -42.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.8,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "heavy": {
+   "length": 1.11,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.42,
+     "pose": {
+      "thigh_L": {
+       "pitch": 39.52,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -56.64
+      },
+      "foot_L": {
+       "pitch": 17.120000000000005
+      },
+      "thigh_R": {
+       "pitch": 9.120000000000001,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -51.84
+      },
+      "foot_R": {
+       "pitch": 42.720000000000006
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": -15.3,
+       "pitch": 4.0
+      },
+      "chest": {
+       "yaw": -18.700000000000003
+      },
+      "head": {
+       "yaw": 20.4
+      },
+      "spine_02": {
+       "yaw": -10.0
+      },
+      "upper_arm_L": {
+       "pitch": 14.0,
+       "roll": 10.0
+      },
+      "upper_arm_R": {
+       "pitch": 136.0,
+       "roll": -47.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": 40.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": 18.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.56,
+     "pose": {
+      "thigh_L": {
+       "pitch": 58.00000000000001,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -93.60000000000001
+      },
+      "foot_L": {
+       "pitch": 35.60000000000001
+      },
+      "thigh_R": {
+       "pitch": 27.600000000000005,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -88.80000000000001
+      },
+      "foot_R": {
+       "pitch": 61.2
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 2.7,
+       "pitch": -24.0
+      },
+      "chest": {
+       "yaw": 3.3000000000000003
+      },
+      "head": {
+       "yaw": -3.5999999999999996,
+       "pitch": 18.0
+      },
+      "spine_02": {
+       "pitch": -10.0
+      },
+      "upper_arm_R": {
+       "pitch": 64.0,
+       "roll": 3.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -50.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -54.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.8075,
+     "pose": {
+      "thigh_L": {
+       "pitch": 45.68000000000001,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -68.96000000000001
+      },
+      "foot_L": {
+       "pitch": 23.28
+      },
+      "thigh_R": {
+       "pitch": 15.280000000000001,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -64.16
+      },
+      "foot_R": {
+       "pitch": 48.88
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 10.8,
+       "pitch": -22.0
+      },
+      "chest": {
+       "yaw": 13.200000000000001
+      },
+      "head": {
+       "yaw": -14.399999999999999,
+       "pitch": 16.0
+      },
+      "spine_02": {
+       "pitch": -8.0
+      },
+      "upper_arm_R": {
+       "pitch": 21.0,
+       "roll": 8.0,
+       "turn": 25.0
+      },
+      "forearm_R": {
+       "pitch": -40.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -37.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 1.11,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "riposte": {
+   "length": 0.62,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.1,
+     "pose": {
+      "thigh_L": {
+       "pitch": 38.400000000000006,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -54.400000000000006
+      },
+      "foot_L": {
+       "pitch": 16.0
+      },
+      "thigh_R": {
+       "pitch": 8.0,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -49.60000000000001
+      },
+      "foot_R": {
+       "pitch": 41.6
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": -9.0,
+       "pitch": 0.0
+      },
+      "chest": {
+       "yaw": -11.0
+      },
+      "head": {
+       "yaw": 12.0
+      },
+      "upper_arm_R": {
+       "pitch": 16.0,
+       "roll": -12.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": 50.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -22.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.22,
+     "pose": {
+      "thigh_L": {
+       "pitch": 55.2,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -88.0
+      },
+      "foot_L": {
+       "pitch": 32.8
+      },
+      "thigh_R": {
+       "pitch": 24.8,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -83.2
+      },
+      "foot_R": {
+       "pitch": 58.400000000000006
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 2.7,
+       "pitch": -16.0
+      },
+      "chest": {
+       "yaw": 3.3000000000000003
+      },
+      "head": {
+       "yaw": -3.5999999999999996,
+       "pitch": 12.0
+      },
+      "upper_arm_R": {
+       "pitch": 74.0,
+       "roll": 8.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -50.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -74.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.4,
+     "pose": {
+      "thigh_L": {
+       "pitch": 44.0,
+       "roll": 4.800000000000001
+      },
+      "shin_L": {
+       "pitch": -65.6
+      },
+      "foot_L": {
+       "pitch": 21.6
+      },
+      "thigh_R": {
+       "pitch": 13.600000000000001,
+       "roll": -4.0
+      },
+      "shin_R": {
+       "pitch": -60.800000000000004
+      },
+      "foot_R": {
+       "pitch": 47.2
+      },
+      "pelvis": {
+       "yaw": -8.0
+      },
+      "spine_01": {
+       "yaw": 1.8,
+       "pitch": -14.0
+      },
+      "chest": {
+       "yaw": 2.2
+      },
+      "head": {
+       "yaw": -2.4,
+       "pitch": 10.0
+      },
+      "upper_arm_R": {
+       "pitch": 61.0,
+       "roll": 8.0,
+       "turn": 0.0
+      },
+      "forearm_R": {
+       "pitch": -40.0,
+       "yaw": 0.0
+      },
+      "hand_R": {
+       "pitch": -67.0,
+       "roll": 0.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.62,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "block": {
+   "length": 1.0,
+   "loop": true,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 36.2,
+       "roll": 5.4
+      },
+      "shin_L": {
+       "pitch": -47.2
+      },
+      "foot_L": {
+       "pitch": 11.0
+      },
+      "thigh_R": {
+       "pitch": 2.0000000000000004,
+       "roll": -4.5
+      },
+      "shin_R": {
+       "pitch": -41.800000000000004
+      },
+      "foot_R": {
+       "pitch": 39.800000000000004
+      },
+      "pelvis": {
+       "yaw": -9.0
+      },
+      "spine_01": {
+       "pitch": -8.0
+      },
+      "chest": {
+       "yaw": -10.0
+      },
+      "head": {
+       "pitch": 6.0,
+       "yaw": 8.0
+      },
+      "upper_arm_L": {
+       "pitch": 34.0,
+       "roll": -4.0
+      },
+      "forearm_L": {
+       "pitch": -14.0,
+       "yaw": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 6.0,
+       "roll": -14.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      }
+     }
+    },
+    {
+     "t": 0.5,
+     "pose": {
+      "thigh_L": {
+       "pitch": 37.32,
+       "roll": 5.4
+      },
+      "shin_L": {
+       "pitch": -49.440000000000005
+      },
+      "foot_L": {
+       "pitch": 12.120000000000001
+      },
+      "thigh_R": {
+       "pitch": 3.1200000000000006,
+       "roll": -4.5
+      },
+      "shin_R": {
+       "pitch": -44.040000000000006
+      },
+      "foot_R": {
+       "pitch": 40.92
+      },
+      "pelvis": {
+       "yaw": -9.0
+      },
+      "spine_01": {
+       "pitch": -8.0
+      },
+      "chest": {
+       "yaw": -10.0
+      },
+      "head": {
+       "pitch": 6.0,
+       "yaw": 8.0
+      },
+      "upper_arm_L": {
+       "pitch": 34.0,
+       "roll": -4.0
+      },
+      "forearm_L": {
+       "pitch": -14.0,
+       "yaw": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 6.0,
+       "roll": -14.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      }
+     }
+    },
+    {
+     "t": 1.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 36.2,
+       "roll": 5.4
+      },
+      "shin_L": {
+       "pitch": -47.2
+      },
+      "foot_L": {
+       "pitch": 11.0
+      },
+      "thigh_R": {
+       "pitch": 2.0000000000000004,
+       "roll": -4.5
+      },
+      "shin_R": {
+       "pitch": -41.800000000000004
+      },
+      "foot_R": {
+       "pitch": 39.800000000000004
+      },
+      "pelvis": {
+       "yaw": -9.0
+      },
+      "spine_01": {
+       "pitch": -8.0
+      },
+      "chest": {
+       "yaw": -10.0
+      },
+      "head": {
+       "pitch": 6.0,
+       "yaw": 8.0
+      },
+      "upper_arm_L": {
+       "pitch": 34.0,
+       "roll": -4.0
+      },
+      "forearm_L": {
+       "pitch": -14.0,
+       "yaw": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 6.0,
+       "roll": -14.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      }
+     }
+    }
+   ]
+  },
+  "block_raise": {
+   "length": 0.18,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.18,
+     "pose": {
+      "thigh_L": {
+       "pitch": 36.2,
+       "roll": 5.4
+      },
+      "shin_L": {
+       "pitch": -47.2
+      },
+      "foot_L": {
+       "pitch": 11.0
+      },
+      "thigh_R": {
+       "pitch": 2.0000000000000004,
+       "roll": -4.5
+      },
+      "shin_R": {
+       "pitch": -41.800000000000004
+      },
+      "foot_R": {
+       "pitch": 39.800000000000004
+      },
+      "pelvis": {
+       "yaw": -9.0
+      },
+      "spine_01": {
+       "pitch": -8.0
+      },
+      "chest": {
+       "yaw": -10.0
+      },
+      "head": {
+       "pitch": 6.0,
+       "yaw": 8.0
+      },
+      "upper_arm_L": {
+       "pitch": 34.0,
+       "roll": -4.0
+      },
+      "forearm_L": {
+       "pitch": -14.0,
+       "yaw": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 6.0,
+       "roll": -14.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      }
+     },
+     "ease": "out"
+    }
+   ]
+  },
+  "roll": {
+   "length": 0.46,
+   "ground": "all",
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.069,
+     "pose": {
+      "thigh_L": {
+       "pitch": 44.800000000000004
+      },
+      "thigh_R": {
+       "pitch": 44.800000000000004
+      },
+      "shin_L": {
+       "pitch": -89.60000000000001
+      },
+      "shin_R": {
+       "pitch": -89.60000000000001
+      },
+      "foot_L": {
+       "pitch": 44.800000000000004
+      },
+      "foot_R": {
+       "pitch": 44.800000000000004
+      },
+      "spine_01": {
+       "pitch": -40.0
+      },
+      "spine_02": {
+       "pitch": -24.0
+      },
+      "chest": {
+       "pitch": -14.0
+      },
+      "neck": {
+       "pitch": -14.0
+      },
+      "head": {
+       "pitch": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 60.0,
+       "roll": 20.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      },
+      "upper_arm_L": {
+       "pitch": 60.0,
+       "roll": -10.0
+      },
+      "forearm_L": {
+       "pitch": 80.0
+      },
+      "pelvis": {
+       "pitch": -50.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.207,
+     "pose": {
+      "thigh_L": {
+       "pitch": 44.800000000000004
+      },
+      "thigh_R": {
+       "pitch": 44.800000000000004
+      },
+      "shin_L": {
+       "pitch": -89.60000000000001
+      },
+      "shin_R": {
+       "pitch": -89.60000000000001
+      },
+      "foot_L": {
+       "pitch": 44.800000000000004
+      },
+      "foot_R": {
+       "pitch": 44.800000000000004
+      },
+      "spine_01": {
+       "pitch": -40.0
+      },
+      "spine_02": {
+       "pitch": -24.0
+      },
+      "chest": {
+       "pitch": -14.0
+      },
+      "neck": {
+       "pitch": -14.0
+      },
+      "head": {
+       "pitch": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 60.0,
+       "roll": 20.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      },
+      "upper_arm_L": {
+       "pitch": 60.0,
+       "roll": -10.0
+      },
+      "forearm_L": {
+       "pitch": 80.0
+      },
+      "pelvis": {
+       "pitch": -180.0
+      }
+     },
+     "ease": "linear"
+    },
+    {
+     "t": 0.345,
+     "pose": {
+      "thigh_L": {
+       "pitch": 44.800000000000004
+      },
+      "thigh_R": {
+       "pitch": 44.800000000000004
+      },
+      "shin_L": {
+       "pitch": -89.60000000000001
+      },
+      "shin_R": {
+       "pitch": -89.60000000000001
+      },
+      "foot_L": {
+       "pitch": 44.800000000000004
+      },
+      "foot_R": {
+       "pitch": 44.800000000000004
+      },
+      "spine_01": {
+       "pitch": -40.0
+      },
+      "spine_02": {
+       "pitch": -24.0
+      },
+      "chest": {
+       "pitch": -14.0
+      },
+      "neck": {
+       "pitch": -14.0
+      },
+      "head": {
+       "pitch": -12.0
+      },
+      "upper_arm_R": {
+       "pitch": 60.0,
+       "roll": 20.0
+      },
+      "forearm_R": {
+       "pitch": 60.0
+      },
+      "upper_arm_L": {
+       "pitch": 60.0,
+       "roll": -10.0
+      },
+      "forearm_L": {
+       "pitch": 80.0
+      },
+      "pelvis": {
+       "pitch": -300.0
+      }
+     },
+     "ease": "linear"
+    },
+    {
+     "t": 0.46,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0,
+       "pitch": -360.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     },
+     "ease": "out"
+    }
+   ]
+  },
+  "hurt": {
+   "length": 0.35,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.08,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": 12.0,
+       "yaw": 8.0
+      },
+      "spine_02": {
+       "pitch": 8.0
+      },
+      "chest": {
+       "pitch": 6.0
+      },
+      "head": {
+       "pitch": -14.0,
+       "yaw": -10.0
+      },
+      "upper_arm_R": {
+       "pitch": -10.0,
+       "roll": -24.0
+      },
+      "upper_arm_L": {
+       "roll": 26.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.35,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "heal": {
+   "length": 0.9,
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.3,
+     "pose": {
+      "thigh_L": {
+       "pitch": 10.2,
+       "roll": 1.7999999999999998
+      },
+      "shin_L": {
+       "pitch": -12.0
+      },
+      "foot_L": {
+       "pitch": 1.7999999999999998
+      },
+      "thigh_R": {
+       "pitch": -1.2,
+       "roll": -1.5
+      },
+      "shin_R": {
+       "pitch": -10.2
+      },
+      "foot_R": {
+       "pitch": 11.4
+      },
+      "pelvis": {
+       "yaw": -3.0
+      },
+      "spine_02": {
+       "pitch": 6.0
+      },
+      "head": {
+       "pitch": -24.0
+      },
+      "neck": {
+       "pitch": -8.0
+      },
+      "upper_arm_L": {
+       "pitch": 80.0,
+       "roll": -22.0,
+       "yaw": -10.0
+      },
+      "forearm_L": {
+       "pitch": 104.0,
+       "yaw": -30.0
+      },
+      "upper_arm_R": {
+       "pitch": 4.0,
+       "roll": -6.0
+      },
+      "forearm_R": {
+       "pitch": 24.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.65,
+     "pose": {
+      "thigh_L": {
+       "pitch": 10.2,
+       "roll": 1.7999999999999998
+      },
+      "shin_L": {
+       "pitch": -12.0
+      },
+      "foot_L": {
+       "pitch": 1.7999999999999998
+      },
+      "thigh_R": {
+       "pitch": -1.2,
+       "roll": -1.5
+      },
+      "shin_R": {
+       "pitch": -10.2
+      },
+      "foot_R": {
+       "pitch": 11.4
+      },
+      "pelvis": {
+       "yaw": -3.0
+      },
+      "spine_02": {
+       "pitch": 6.0
+      },
+      "head": {
+       "pitch": -32.0
+      },
+      "neck": {
+       "pitch": -8.0
+      },
+      "upper_arm_L": {
+       "pitch": 80.0,
+       "roll": -22.0,
+       "yaw": -10.0
+      },
+      "forearm_L": {
+       "pitch": 104.0,
+       "yaw": -30.0
+      },
+      "upper_arm_R": {
+       "pitch": 4.0,
+       "roll": -6.0
+      },
+      "forearm_R": {
+       "pitch": 24.0
+      }
+     }
+    },
+    {
+     "t": 0.9,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    }
+   ]
+  },
+  "death": {
+   "length": 1.6,
+   "ground": "all",
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": {
+      "thigh_L": {
+       "pitch": 20.4,
+       "roll": 3.5999999999999996
+      },
+      "shin_L": {
+       "pitch": -24.0
+      },
+      "foot_L": {
+       "pitch": 3.5999999999999996
+      },
+      "thigh_R": {
+       "pitch": -2.4,
+       "roll": -3.0
+      },
+      "shin_R": {
+       "pitch": -20.4
+      },
+      "foot_R": {
+       "pitch": 22.8
+      },
+      "pelvis": {
+       "yaw": -6.0
+      },
+      "spine_01": {
+       "pitch": -4.0
+      },
+      "chest": {
+       "yaw": -6.0
+      },
+      "head": {
+       "yaw": 6.0
+      }
+     }
+    },
+    {
+     "t": 0.35,
+     "pose": {
+      "thigh_L": {
+       "pitch": 33.6
+      },
+      "thigh_R": {
+       "pitch": 33.6
+      },
+      "shin_L": {
+       "pitch": -67.2
+      },
+      "shin_R": {
+       "pitch": -67.2
+      },
+      "foot_L": {
+       "pitch": 33.6
+      },
+      "foot_R": {
+       "pitch": 33.6
+      },
+      "spine_01": {
+       "pitch": 14.0
+      },
+      "head": {
+       "pitch": -20.0
+      },
+      "upper_arm_R": {
+       "pitch": -10.0,
+       "roll": -30.0
+      },
+      "upper_arm_L": {
+       "roll": 30.0
+      }
+     },
+     "ease": "out"
+    },
+    {
+     "t": 0.9,
+     "pose": {
+      "thigh_L": {
+       "pitch": 50.4
+      },
+      "thigh_R": {
+       "pitch": 50.4
+      },
+      "shin_L": {
+       "pitch": -100.8
+      },
+      "shin_R": {
+       "pitch": -100.8
+      },
+      "foot_L": {
+       "pitch": 50.4
+      },
+      "foot_R": {
+       "pitch": 50.4
+      },
+      "pelvis": {
+       "pitch": -60.0,
+       "roll": 20.0
+      },
+      "spine_01": {
+       "pitch": -20.0
+      },
+      "head": {
+       "pitch": 10.0,
+       "yaw": 30.0
+      },
+      "upper_arm_R": {
+       "pitch": 40.0,
+       "roll": -40.0
+      },
+      "upper_arm_L": {
+       "pitch": 60.0,
+       "roll": 20.0
+      }
+     },
+     "ease": "in"
+    },
+    {
+     "t": 1.6,
+     "pose": {
+      "thigh_L": {
+       "pitch": 46.8
+      },
+      "thigh_R": {
+       "pitch": 16.8
+      },
+      "shin_L": {
+       "pitch": -83.6
+      },
+      "shin_R": {
+       "pitch": -33.6
+      },
+      "foot_L": {
+       "pitch": 16.8
+      },
+      "foot_R": {
+       "pitch": 16.8
+      },
+      "pelvis": {
+       "pitch": -88.0,
+       "roll": 30.0
+      },
+      "spine_01": {
+       "pitch": -6.0
+      },
+      "head": {
+       "pitch": 4.0,
+       "yaw": 50.0
+      },
+      "upper_arm_R": {
+       "pitch": 90.0,
+       "roll": -60.0
+      },
+      "upper_arm_L": {
+       "pitch": 100.0,
+       "roll": 30.0
+      }
+     },
+     "ease": "out"
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "feet planted in the guard",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "bones": [
+    "foot_L",
+    "foot_R"
+   ],
+   "tol": 0.06,
+   "slide": 0.3
+  },
+  {
+   "name": "sword arm clears the helm in the overhead",
+   "type": "clearance",
+   "clip": "light3",
+   "t": 0.2,
+   "a": [
+    "bone:forearm_R",
+    "bone:hand_R"
+   ],
+   "b": [
+    "part:helm",
+    "part:helm_rim"
+   ],
+   "min": 0.01
+  },
+  {
+   "name": "hips drop into the heavy",
+   "type": "drop",
+   "clip": "heavy",
+   "t": 0.56,
+   "bone": "pelvis",
+   "min": 0.06
+  },
+  {
+   "name": "steel parts move rigidly",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "parts": [
+    "part:*"
+   ]
+  }
+ ]
+}

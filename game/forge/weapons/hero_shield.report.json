@@ -1,0 +1,45 @@
+{
+ "name": "hero_shield",
+ "kind": "prop",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "diameter (0.6-0.65 m)",
+   "measured": 0.624,
+   "range": [
+    0.6,
+    0.65
+   ],
+   "passed": true
+  },
+  {
+   "name": "within the weapon budget",
+   "measured": 2368,
+   "max": 3000,
+   "passed": true
+  }
+ ],
+ "warnings": [],
+ "tris": 2368,
+ "nodes": [
+  "shield"
+ ],
+ "markers": [
+  "hand",
+  "face"
+ ],
+ "size": [
+  0.624,
+  0.624,
+  0.121
+ ],
+ "materials": [
+  "oak",
+  "brushed_steel"
+ ],
+ "bones": [],
+ "clips": {},
+ "unweighted_verts": 0,
+ "seconds": 0.6,
+ "glb_bytes": 71928
+}

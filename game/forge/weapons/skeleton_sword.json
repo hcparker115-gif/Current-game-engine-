@@ -1,0 +1,187 @@
+{
+ "kind": "prop",
+ "name": "skeleton_sword",
+ "about": "Ashen Court: a skeleton warrior's old sword, nicked along one edge. Same materials; worn condition in game. Proposed.",
+ "offset": [
+  0,
+  0,
+  0
+ ],
+ "bevel": 0.0009,
+ "root": "sword",
+ "materials": {
+  "brushed_steel": {
+   "color": "#8c8e91",
+   "metal": 1.0,
+   "rough": 0.35
+  },
+  "oak": {
+   "color": "#6b4f33",
+   "metal": 0.0,
+   "rough": 0.7
+  }
+ },
+ "nodes": {
+  "sword": {
+   "parts": [
+    {
+     "type": "profile",
+     "material": "brushed_steel",
+     "thickness": 0.0055,
+     "points": [
+      [
+       0.11,
+       0.023
+      ],
+      [
+       0.328,
+       0.02030690909090909
+      ],
+      [
+       0.34,
+       0.01430690909090909
+      ],
+      [
+       0.35200000000000004,
+       0.02030690909090909
+      ],
+      [
+       0.45799999999999996,
+       0.018784727272727272
+      ],
+      [
+       0.47,
+       0.014784727272727272
+      ],
+      [
+       0.482,
+       0.018784727272727272
+      ],
+      [
+       0.568,
+       0.017496727272727275
+      ],
+      [
+       0.58,
+       0.010496727272727276
+      ],
+      [
+       0.592,
+       0.017496727272727275
+      ],
+      [
+       0.66,
+       0.01656
+      ],
+      [
+       0.75,
+       0.0
+      ],
+      [
+       0.66,
+       -0.01656
+      ],
+      [
+       0.11,
+       -0.023
+      ]
+     ]
+    },
+    {
+     "type": "profile",
+     "material": "brushed_steel",
+     "thickness": 0.0085,
+     "points": [
+      [
+       0.11,
+       0.005
+      ],
+      [
+       0.642,
+       0.003
+      ],
+      [
+       0.642,
+       -0.003
+      ],
+      [
+       0.11,
+       -0.005
+      ]
+     ]
+    },
+    {
+     "type": "box",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0,
+      -0.1
+     ],
+     "size": [
+      0.028,
+      0.16,
+      0.022
+     ]
+    },
+    {
+     "type": "cylinder",
+     "material": "oak",
+     "at": [
+      0,
+      0,
+      -0.005
+     ],
+     "radius": 0.0155,
+     "radius2": 0.0135,
+     "length": 0.17,
+     "sides": 12
+    },
+    {
+     "type": "ball",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0,
+      0.092
+     ],
+     "radii": [
+      0.024,
+      0.026,
+      0.02
+     ],
+     "sides": 12,
+     "rings": 8
+    }
+   ]
+  }
+ },
+ "markers": {
+  "hand": [
+   0,
+   0,
+   0
+  ],
+  "tip": [
+   0,
+   0,
+   -0.75
+  ]
+ },
+ "checks": [
+  {
+   "name": "overall length",
+   "type": "size",
+   "axis": "z",
+   "range": [
+    0.83,
+    0.88
+   ]
+  },
+  {
+   "name": "within the weapon budget",
+   "type": "tris",
+   "max": 3000
+  }
+ ]
+}

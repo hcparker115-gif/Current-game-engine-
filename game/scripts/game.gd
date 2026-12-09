@@ -1,7 +1,12 @@
 # Ashen Court: hold the courtyard through six waves of the risen dead.
 # Builds the courtyard, the hero, the camera, the wave director and the HUD; runs the title, pause and
 # end screens; and the autoplay test mode:
-#   godot --path demos/ashen-court -- --autoplay [--seed N] [--shots DIR] [--out FILE] [--time-limit S]
+#   godot --path game -- --autoplay [--seed N] [--shots DIR] [--out FILE] [--time-limit S]
+#                        [--looks proposed|stand-in]
+# and the GPU check (for a machine with a real GPU; see tools/gpu_check/README.txt):
+#   AshenCourt --resolution 1920x1080 -- --gpu-check OUT_DIR
+#   renders the character and weapon sheets, plays one timed autoplay match capped at 60 fps with GPU
+#   timing on, and packs it all into OUT_DIR.zip.
 extends Node3D
 
 enum Mode { TITLE, PLAY, PAUSE, END }
@@ -29,10 +34,18 @@ var _elapsed := 0.0
 var _shot_times := [3.0, 12.0, 25.0, 45.0, 70.0]
 var _log := []
 var _frame_ms: Array[float] = []
+var _gpu_ms: Array[float] = []
+var _render_cpu_ms: Array[float] = []
+var _interval_ms: Array[float] = []
+var _last_tick := 0
+var _gpu_out := ""
+var _sheet_count := 0
 
 
 func _ready() -> void:
 	_parse_args()
+	if args.get("looks", "") in ["proposed", "stand-in"]:
+		Settings.looks = args["looks"]           # this run only; not saved
 	process_mode = Node.PROCESS_MODE_ALWAYS     # menus and the pause key work while the world is paused
 	courtyard = Courtyard.new()
 	courtyard.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -42,6 +55,8 @@ func _ready() -> void:
 	menu_layer.layer = 10
 	menu_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(menu_layer)
+	if args.has("gpu-check"):
+		await _gpu_check_begin()
 	if args.has("autoplay"):
 		seed(int(args.get("seed", "7")))
 		_start_run()
@@ -260,7 +275,16 @@ func _title() -> void:
 		_menu.queue_free()
 		_start_run())
 	_button(box, "Controls", _controls)
+	var looks_btn: Button
+	looks_btn = _button(box, _looks_label(), func():
+		Settings.looks = "stand-in" if Settings.looks == "proposed" else "proposed"
+		Settings.save_settings()
+		looks_btn.text = _looks_label())
 	_button(box, "Quit", func(): get_tree().quit())
+
+
+func _looks_label() -> String:
+	return "Models: proposed (awaiting approval)" if Settings.looks == "proposed" else "Models: stand-ins"
 
 
 func _controls() -> void:
@@ -337,6 +361,14 @@ func _end(won: bool) -> void:
 func _autoplay_step(delta: float) -> void:
 	_elapsed += delta
 	_frame_ms.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+	if _gpu_out != "":
+		var vp := get_viewport().get_viewport_rid()
+		_gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		_render_cpu_ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp))
+		var now := Time.get_ticks_usec()
+		if _last_tick > 0:
+			_interval_ms.append((now - _last_tick) / 1000.0)
+		_last_tick = now
 	if args.has("shots") and not _shot_times.is_empty() and _elapsed >= _shot_times[0]:
 		_shot_times.pop_front()
 		_save_shot("t%03d" % int(_elapsed))
@@ -376,8 +408,86 @@ func _finish(won: bool, reason := "") -> void:
 		"cpu_frame_ms_p50": snappedf(ms[ms.size() / 2], 0.01) if ms.size() > 0 else 0.0,
 		"cpu_frame_ms_p99": snappedf(ms[int(ms.size() * 0.99)], 0.01) if ms.size() > 0 else 0.0,
 	}
+	if _gpu_out != "":
+		result["gpu_check"] = _gpu_report()
 	print("AUTOPLAY RESULT ", JSON.stringify(result))
 	if args.has("out"):
 		var f := FileAccess.open(String(args.out), FileAccess.WRITE)
 		f.store_string(JSON.stringify(result, "  "))
+	if _gpu_out != "":
+		_gpu_check_pack(result)
 	get_tree().quit(0)
+
+
+# ------------------------------------------------------------------ GPU check
+
+func _gpu_check_begin() -> void:
+	_gpu_out = String(args["gpu-check"]) if args["gpu-check"] is String else \
+		OS.get_executable_path().get_base_dir().path_join("AC-GPU-001-results")
+	DirAccess.make_dir_recursive_absolute(_gpu_out)
+	print("GPU CHECK: writing to ", _gpu_out)
+	Engine.max_fps = 30                       # the stills: keep the GPU lightly loaded
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	_sheet_count = await GpuCheck.run(self, _gpu_out)
+	print("GPU CHECK: %d stills rendered" % _sheet_count)
+	Engine.max_fps = 60                       # the match: the game's target rate, no higher
+	args["autoplay"] = true
+	args["seed"] = args.get("seed", "23")
+	args["shots"] = _gpu_out.path_join("match")
+	args["out"] = _gpu_out.path_join("match_result.json")
+	args["time-limit"] = args.get("time-limit", "400")
+	_shot_times = [5.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0, 105.0, 120.0]
+
+
+func _gpu_report() -> Dictionary:
+	var pct := func(a: Array[float], q: float) -> float:
+		var b := a.duplicate()
+		b.sort()
+		return snappedf(b[clampi(int(b.size() * q), 0, b.size() - 1)], 0.01) if b.size() > 0 else 0.0
+	var vp_size := get_viewport().get_visible_rect().size
+	return {
+		"adapter": RenderingServer.get_video_adapter_name(),
+		"vendor": RenderingServer.get_video_adapter_vendor(),
+		"adapter_type": RenderingServer.get_video_adapter_type(),
+		"api": RenderingServer.get_video_adapter_api_version(),
+		"driver": OS.get_video_adapter_driver_info(),
+		"rendering_method": RenderingServer.get_current_rendering_method(),
+		"rendering_driver": RenderingServer.get_current_rendering_driver_name(),
+		"os": OS.get_name() + " " + OS.get_version(),
+		"cpu": OS.get_processor_name(),
+		"viewport": [int(vp_size.x), int(vp_size.y)],
+		"render_size": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y],
+		"screen_size": [DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y],
+		"window_mode": DisplayServer.window_get_mode(),
+		"vsync": DisplayServer.window_get_vsync_mode(),
+		"max_fps": Engine.max_fps,
+		"frames": _gpu_ms.size(),
+		"gpu_ms_p50": pct.call(_gpu_ms, 0.5), "gpu_ms_p95": pct.call(_gpu_ms, 0.95), "gpu_ms_p99": pct.call(_gpu_ms, 0.99),
+		"render_cpu_ms_p50": pct.call(_render_cpu_ms, 0.5), "render_cpu_ms_p99": pct.call(_render_cpu_ms, 0.99),
+		"frame_interval_ms_p50": pct.call(_interval_ms, 0.5), "frame_interval_ms_p99": pct.call(_interval_ms, 0.99),
+		"frames_over_16_7ms": _interval_ms.filter(func(x): return x > 16.7).size(),
+		"stills": _sheet_count,
+		"note": "gpu_ms is the GPU time to render each frame; the 60 fps target needs it under 16.7 ms. " +
+			"Frames are capped at 60 fps, so frame_interval sits near 16.7 ms when the GPU keeps up.",
+	}
+
+
+func _gpu_check_pack(result: Dictionary) -> void:
+	var rep := FileAccess.open(_gpu_out.path_join("report.json"), FileAccess.WRITE)
+	rep.store_string(JSON.stringify(result, "  "))
+	rep.close()
+	var zip := ZIPPacker.new()
+	var zpath := _gpu_out + ".zip"
+	if zip.open(zpath) != OK:
+		push_error("GPU CHECK: could not write " + zpath)
+		return
+	var files := 0
+	for sub in ["", "sheets", "match"]:
+		var d := _gpu_out.path_join(sub)
+		for fname in DirAccess.get_files_at(d):
+			zip.start_file((sub + "/" + fname).trim_prefix("/"))
+			zip.write_file(FileAccess.get_file_as_bytes(d.path_join(fname)))
+			zip.close_file()
+			files += 1
+	zip.close()
+	print("GPU CHECK DONE: %d files in %s" % [files, zpath])

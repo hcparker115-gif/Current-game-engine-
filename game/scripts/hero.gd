@@ -64,6 +64,16 @@ func _build_standin() -> void:
 	# from the style overlay (1.8 m, broad shoulders, sword ~1 m, round shield ~0.6 m).
 	body = Node3D.new()
 	add_child(body)
+	if Settings.looks == "proposed" and Rig.available("hero"):
+		# The forged hero (proposed, awaiting approval), sword and shield in hand.
+		rig = Rig.new()
+		body.add_child(rig)
+		rig.build("hero")
+		weapon_pivot = Node3D.new()
+		body.add_child(weapon_pivot)
+		shield = Node3D.new()
+		body.add_child(shield)
+		return
 	var torso := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.3
@@ -83,6 +93,17 @@ func _build_standin() -> void:
 	weapon_pivot = Node3D.new()
 	weapon_pivot.position = Vector3(0.32, 1.15, 0.0)
 	body.add_child(weapon_pivot)
+	if Settings.looks == "proposed":
+		# Forged weapons (proposed, awaiting approval) on the approved steel and oak.
+		weapon_pivot.add_child(Art.forged_prop("res://forge/weapons/hero_sword.glb"))
+		shield = Node3D.new()
+		var sh := Art.forged_prop("res://forge/weapons/hero_shield.glb", "weathered")
+		sh.rotation_degrees = Vector3(0, 0, 90)          # grip bar upright in the fist
+		sh.position.z = -0.045                            # hand at the grip, face forward
+		shield.add_child(sh)
+		shield.position = Vector3(-0.36, 1.05, -0.12)
+		body.add_child(shield)
+		return
 	var blade := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.06, 0.02, 0.95)
@@ -103,7 +124,7 @@ func _build_standin() -> void:
 	sm.bottom_radius = 0.3
 	sm.height = 0.05
 	(shield as MeshInstance3D).mesh = sm
-	shield.material_override = Art.plain_material("oak", "weathered")
+	(shield as MeshInstance3D).material_override = Art.plain_material("oak", "weathered")
 	shield.position = Vector3(-0.36, 1.05, -0.1)
 	shield.rotation_degrees = Vector3(90, 0, 70)
 	body.add_child(shield)
@@ -119,6 +140,8 @@ func _physics_process(delta: float) -> void:
 	if state == S.DEAD:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		if rig:
+			rig.play("death", 0.1)
 		_fall(delta)
 		move_and_slide()
 		return
@@ -387,7 +410,34 @@ func _regen(delta: float) -> void:
 
 # ------------------------------------------------------------------ stand-in posing
 
+var rig: Rig
+var _last_state_time := 0.0
+const RUN_METRES := 2.6           # ground one run cycle covers at clip speed
+
+
+func _animate() -> void:
+	var fresh := state_time < _last_state_time      # this state (or attack) just began
+	_last_state_time = state_time
+	match state:
+		S.ATTACK: rig.play(_attack_name, 0.05, 1.0, fresh)
+		S.DODGE: rig.play("roll", 0.04, 1.0, fresh)
+		S.HURT: rig.play("hurt", 0.03, 1.0, fresh)
+		S.HEAL: rig.play("heal", 0.1, 1.0, fresh)
+		S.DEAD: rig.play("death", 0.1)
+		_:
+			var v := Vector2(velocity.x, velocity.z).length()
+			if blocking:
+				rig.play("block", 0.08)
+			elif v > 0.5:
+				rig.play("run", 0.15, clampf(v / RUN_METRES, 0.7, 2.8))
+			else:
+				rig.play("idle", 0.2)
+
+
 func _pose() -> void:
+	if rig:
+		_animate()
+		return
 	# The stand-in shows the timing: the sword draws back in the wind-up, sweeps in the active phase and
 	# settles in recovery; the shield comes forward when raised; the body tips into a roll.
 	var swing := 0.0

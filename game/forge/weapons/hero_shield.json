@@ -1,0 +1,167 @@
+{
+ "kind": "prop",
+ "name": "hero_shield",
+ "about": "Ashen Court: the hero's round shield, 0.62 m. Oak face, steel rim and boss, oak grip behind. Faces -Z. Proposed.",
+ "offset": [
+  0,
+  0,
+  0
+ ],
+ "bevel": 0.0012,
+ "root": "shield",
+ "materials": {
+  "oak": {
+   "color": "#6b4f33",
+   "rough": 0.7
+  },
+  "brushed_steel": {
+   "color": "#8c8e91",
+   "metal": 1.0,
+   "rough": 0.35
+  }
+ },
+ "nodes": {
+  "shield": {
+   "parts": [
+    {
+     "type": "cylinder",
+     "material": "oak",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 0.3,
+     "length": 0.022,
+     "sides": 40
+    },
+    {
+     "type": "tube",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 0.312,
+     "inner": 0.293,
+     "length": 0.03,
+     "sides": 40
+    },
+    {
+     "type": "ball",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0,
+      -0.012
+     ],
+     "radii": [
+      0.075,
+      0.075,
+      0.05
+     ],
+     "sides": 16,
+     "rings": 8
+    },
+    {
+     "type": "box",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0.17,
+      -0.012
+     ],
+     "size": [
+      0.05,
+      0.012,
+      0.006
+     ]
+    },
+    {
+     "type": "box",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      -0.17,
+      -0.012
+     ],
+     "size": [
+      0.05,
+      0.012,
+      0.006
+     ]
+    },
+    {
+     "type": "cylinder",
+     "material": "oak",
+     "at": [
+      0,
+      0,
+      0.045
+     ],
+     "radius": 0.014,
+     "length": 0.13,
+     "axis": "y",
+     "sides": 10
+    },
+    {
+     "type": "box",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0.075,
+      0.028
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.035
+     ]
+    },
+    {
+     "type": "box",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      -0.075,
+      0.028
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.035
+     ]
+    }
+   ]
+  }
+ },
+ "markers": {
+  "hand": [
+   0,
+   0,
+   0.045
+  ],
+  "face": [
+   0,
+   0,
+   -0.04
+  ]
+ },
+ "checks": [
+  {
+   "name": "diameter (0.6-0.65 m)",
+   "type": "size",
+   "axis": "y",
+   "range": [
+    0.6,
+    0.65
+   ]
+  },
+  {
+   "name": "within the weapon budget",
+   "type": "tris",
+   "max": 3000
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "kind": "prop",
+ "name": "hero_sword",
+ "about": "Ashen Court: the hero's arming sword. Steel blade and guard, oak grip, steel pommel. Proposed.",
+ "offset": [
+  0,
+  0,
+  0
+ ],
+ "bevel": 0.0009,
+ "root": "sword",
+ "materials": {
+  "brushed_steel": {
+   "color": "#8c8e91",
+   "metal": 1.0,
+   "rough": 0.35
+  },
+  "oak": {
+   "color": "#6b4f33",
+   "metal": 0.0,
+   "rough": 0.7
+  }
+ },
+ "nodes": {
+  "sword": {
+   "parts": [
+    {
+     "type": "profile",
+     "material": "brushed_steel",
+     "thickness": 0.0055,
+     "points": [
+      [
+       0.11,
+       0.025
+      ],
+      [
+       0.74,
+       0.018
+      ],
+      [
+       0.85,
+       0.0
+      ],
+      [
+       0.74,
+       -0.018
+      ],
+      [
+       0.11,
+       -0.025
+      ]
+     ]
+    },
+    {
+     "type": "profile",
+     "material": "brushed_steel",
+     "thickness": 0.0085,
+     "points": [
+      [
+       0.11,
+       0.005
+      ],
+      [
+       0.718,
+       0.003
+      ],
+      [
+       0.718,
+       -0.003
+      ],
+      [
+       0.11,
+       -0.005
+      ]
+     ]
+    },
+    {
+     "type": "box",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0,
+      -0.1
+     ],
+     "size": [
+      0.028,
+      0.2,
+      0.022
+     ]
+    },
+    {
+     "type": "cylinder",
+     "material": "oak",
+     "at": [
+      0,
+      0,
+      -0.005
+     ],
+     "radius": 0.0155,
+     "radius2": 0.0135,
+     "length": 0.17,
+     "sides": 12
+    },
+    {
+     "type": "ball",
+     "material": "brushed_steel",
+     "at": [
+      0,
+      0,
+      0.092
+     ],
+     "radii": [
+      0.024,
+      0.026,
+      0.02
+     ],
+     "sides": 12,
+     "rings": 8
+    }
+   ]
+  }
+ },
+ "markers": {
+  "hand": [
+   0,
+   0,
+   0
+  ],
+  "tip": [
+   0,
+   0,
+   -0.85
+  ]
+ },
+ "checks": [
+  {
+   "name": "overall length",
+   "type": "size",
+   "axis": "z",
+   "range": [
+    0.9299999999999999,
+    0.98
+   ]
+  },
+  {
+   "name": "within the weapon budget",
+   "type": "tris",
+   "max": 3000
+  }
+ ]
+}

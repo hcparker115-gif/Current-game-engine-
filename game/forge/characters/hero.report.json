@@ -1,0 +1,404 @@
+{
+ "name": "hero",
+ "blender": "4.0.2",
+ "checks": [
+  {
+   "name": "feet planted in the guard",
+   "type": "feet_planted",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": {
+    "height": {
+     "foot_L": 0.005,
+     "foot_R": 0.02
+    },
+    "slide": {
+     "foot_L": 0.1382,
+     "foot_R": 0.1965
+    }
+   },
+   "tolerance": 0.06,
+   "slide_tolerance": 0.3,
+   "passed": true,
+   "detail": "each foot's lowest point above its rest height, and how far its ankle slid along the ground"
+  },
+  {
+   "name": "sword arm clears the helm in the overhead",
+   "type": "clearance",
+   "clip": "light3",
+   "t": 0.2,
+   "evidence": "deterministic",
+   "measured": 0.0073,
+   "min": 0.01,
+   "passed": false,
+   "detail": "closest distance between 178 and 230 vertices"
+  },
+  {
+   "name": "hips drop into the heavy",
+   "type": "drop",
+   "clip": "heavy",
+   "t": 0.56,
+   "evidence": "deterministic",
+   "measured": 0.3237,
+   "min": 0.06,
+   "passed": true,
+   "detail": "pelvis lowered from rest"
+  },
+  {
+   "name": "steel parts move rigidly",
+   "type": "rigid",
+   "clip": "idle",
+   "t": 0.0,
+   "evidence": "deterministic",
+   "measured": 0,
+   "passed": true,
+   "detail": "part vertices not bound 100% to exactly one bone"
+  }
+ ],
+ "warnings": [],
+ "body": {
+  "voxel_tris": 95428,
+  "tris": 9000
+ },
+ "uv_metres": 3.363,
+ "surface": "slots",
+ "tris": 12048,
+ "verts": 6090,
+ "bones": [
+  [
+   "root",
+   ""
+  ],
+  [
+   "pelvis",
+   "root"
+  ],
+  [
+   "spine_01",
+   "pelvis"
+  ],
+  [
+   "spine_02",
+   "spine_01"
+  ],
+  [
+   "chest",
+   "spine_02"
+  ],
+  [
+   "neck",
+   "chest"
+  ],
+  [
+   "head",
+   "neck"
+  ],
+  [
+   "jaw",
+   "head"
+  ],
+  [
+   "clavicle_L",
+   "chest"
+  ],
+  [
+   "upper_arm_L",
+   "clavicle_L"
+  ],
+  [
+   "forearm_L",
+   "upper_arm_L"
+  ],
+  [
+   "hand_L",
+   "forearm_L"
+  ],
+  [
+   "index_01_L",
+   "hand_L"
+  ],
+  [
+   "index_02_L",
+   "index_01_L"
+  ],
+  [
+   "index_03_L",
+   "index_02_L"
+  ],
+  [
+   "middle_01_L",
+   "hand_L"
+  ],
+  [
+   "middle_02_L",
+   "middle_01_L"
+  ],
+  [
+   "middle_03_L",
+   "middle_02_L"
+  ],
+  [
+   "ring_01_L",
+   "hand_L"
+  ],
+  [
+   "ring_02_L",
+   "ring_01_L"
+  ],
+  [
+   "ring_03_L",
+   "ring_02_L"
+  ],
+  [
+   "pinky_01_L",
+   "hand_L"
+  ],
+  [
+   "pinky_02_L",
+   "pinky_01_L"
+  ],
+  [
+   "pinky_03_L",
+   "pinky_02_L"
+  ],
+  [
+   "thumb_01_L",
+   "hand_L"
+  ],
+  [
+   "thumb_02_L",
+   "thumb_01_L"
+  ],
+  [
+   "clavicle_R",
+   "chest"
+  ],
+  [
+   "upper_arm_R",
+   "clavicle_R"
+  ],
+  [
+   "forearm_R",
+   "upper_arm_R"
+  ],
+  [
+   "hand_R",
+   "forearm_R"
+  ],
+  [
+   "index_01_R",
+   "hand_R"
+  ],
+  [
+   "index_02_R",
+   "index_01_R"
+  ],
+  [
+   "index_03_R",
+   "index_02_R"
+  ],
+  [
+   "middle_01_R",
+   "hand_R"
+  ],
+  [
+   "middle_02_R",
+   "middle_01_R"
+  ],
+  [
+   "middle_03_R",
+   "middle_02_R"
+  ],
+  [
+   "ring_01_R",
+   "hand_R"
+  ],
+  [
+   "ring_02_R",
+   "ring_01_R"
+  ],
+  [
+   "ring_03_R",
+   "ring_02_R"
+  ],
+  [
+   "pinky_01_R",
+   "hand_R"
+  ],
+  [
+   "pinky_02_R",
+   "pinky_01_R"
+  ],
+  [
+   "pinky_03_R",
+   "pinky_02_R"
+  ],
+  [
+   "thumb_01_R",
+   "hand_R"
+  ],
+  [
+   "thumb_02_R",
+   "thumb_01_R"
+  ],
+  [
+   "thigh_L",
+   "pelvis"
+  ],
+  [
+   "shin_L",
+   "thigh_L"
+  ],
+  [
+   "foot_L",
+   "shin_L"
+  ],
+  [
+   "toe_L",
+   "foot_L"
+  ],
+  [
+   "thigh_R",
+   "pelvis"
+  ],
+  [
+   "shin_R",
+   "thigh_R"
+  ],
+  [
+   "foot_R",
+   "shin_R"
+  ],
+  [
+   "toe_R",
+   "foot_R"
+  ]
+ ],
+ "unweighted_verts": 0,
+ "materials": [
+  "woven_canvas",
+  "brushed_steel",
+  "flask_glass",
+  "leather",
+  "skin",
+  "woven_canvas__cape",
+  "woven_canvas__scarf",
+  "woven_canvas__tabard"
+ ],
+ "clips": {
+  "idle": {
+   "frames": 63,
+   "length": 2.6,
+   "loop": true
+  },
+  "run": {
+   "frames": 18,
+   "length": 0.72,
+   "loop": true
+  },
+  "walk": {
+   "frames": 25,
+   "length": 1.0,
+   "loop": true
+  },
+  "light1": {
+   "frames": 14,
+   "length": 0.53,
+   "loop": false
+  },
+  "light2": {
+   "frames": 14,
+   "length": 0.53,
+   "loop": false
+  },
+  "light3": {
+   "frames": 20,
+   "length": 0.8,
+   "loop": false
+  },
+  "heavy": {
+   "frames": 28,
+   "length": 1.11,
+   "loop": false
+  },
+  "riposte": {
+   "frames": 16,
+   "length": 0.62,
+   "loop": false
+  },
+  "block": {
+   "frames": 25,
+   "length": 1.0,
+   "loop": true
+  },
+  "block_raise": {
+   "frames": 5,
+   "length": 0.18,
+   "loop": false
+  },
+  "roll": {
+   "frames": 12,
+   "length": 0.46,
+   "loop": false
+  },
+  "hurt": {
+   "frames": 9,
+   "length": 0.35,
+   "loop": false
+  },
+  "heal": {
+   "frames": 23,
+   "length": 0.9,
+   "loop": false
+  },
+  "death": {
+   "frames": 39,
+   "length": 1.6,
+   "loop": false
+  }
+ },
+ "parts": {
+  "helm": 162,
+  "helm_rim": 68,
+  "nasal": 8,
+  "cheek_L": 36,
+  "cheek_R": 36,
+  "vambrace_L": 66,
+  "vambrace_R": 66,
+  "belt": 76,
+  "buckle": 8,
+  "flask": 42,
+  "hood": 104,
+  "scarf": 102,
+  "cape": 100,
+  "cape_clasp": 42,
+  "pauldron_L": 88,
+  "pauldron2_L": 44,
+  "pauldron3_L": 44,
+  "pauldron_ridge": 8,
+  "spaulder_R": 60,
+  "strap_front": 8,
+  "strap_back": 8,
+  "pouch_chest": 8,
+  "pouch_hip": 8,
+  "pouch_back": 8,
+  "tabard_front_L": 50,
+  "tabard_front_R": 50,
+  "tabard_back_L": 50,
+  "tabard_back_R": 50,
+  "knee_L": 42,
+  "knee_R": 42,
+  "cuff_L": 52,
+  "cuff_R": 52
+ },
+ "texture_size": 0,
+ "hands": 2,
+ "size": [
+  0.778,
+  1.849,
+  0.803
+ ],
+ "seconds": 5.8,
+ "glb_bytes": 1325192
+}

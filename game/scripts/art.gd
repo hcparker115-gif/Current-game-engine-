@@ -5,6 +5,7 @@
 extends Node
 
 const ROOT := "res://content/approved/"
+const PROPOSED := "res://content/proposed/"   # proposed kit pieces (not approved): "proposed/kit/gate_4m"
 const SHADER := ROOT + "shaders/weathered_blend/weathered_blend.gdshader"
 const ANISOTROPY := -0.6          # brushed metal, across the grain (as the calibration board)
 const GRIME_MATERIAL := "materials/dry_soil"
@@ -39,7 +40,7 @@ func kit_material(piece: String, mname: String, wear: float, grime: float) -> Sh
 		mat.set_shader_parameter(cond + "_albedo", _map(mdir, cond, "base_color"))
 		mat.set_shader_parameter(cond + "_orm", _map(mdir, cond, "orm"))
 		mat.set_shader_parameter(cond + "_normal", _map(mdir, cond, "normal"))
-	mat.set_shader_parameter("wear_mask", load(ROOT + piece + "/wear_mask.png"))
+	mat.set_shader_parameter("wear_mask", load(_piece_dir(piece) + "/wear_mask.png"))
 	var tile: float = m.physical.dimensions_m[0]
 	mat.set_shader_parameter("uv_scale", Vector2(1.0 / tile, 1.0 / tile))
 	mat.set_shader_parameter("wear_amount", wear)
@@ -80,11 +81,21 @@ func plain_material(mname: String, cond := "clean", tint := Color.WHITE) -> ORMM
 	return mat
 
 
+## A kit piece's folder: "kit/wall_2m" is approved content, "proposed/kit/gate_4m" proposed content.
+func _piece_dir(piece: String) -> String:
+	return PROPOSED + piece.trim_prefix("proposed/") if piece.begins_with("proposed/") else ROOT + piece
+
+
+## Whether proposed kit piece `piece` ("proposed/kit/gate_4m") is in this build.
+func has_piece(piece: String) -> bool:
+	return ResourceLoader.exists(_piece_dir(piece) + "/%s.glb" % piece.get_file())
+
+
 ## An instance of an approved kit piece with every surface on the weathered blend.
 ## Surfaces are matched by the material name the glTF carries (limestone, oak, brushed_steel).
 func kit_piece(piece: String, wear: float, grime: float) -> Node3D:
 	if not _scenes.has(piece):
-		_scenes[piece] = load(ROOT + "%s/%s.glb" % [piece, piece.get_file()])
+		_scenes[piece] = load(_piece_dir(piece) + "/%s.glb" % piece.get_file())
 	var inst: Node3D = _scenes[piece].instantiate()
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = (mi as MeshInstance3D).mesh
@@ -92,4 +103,27 @@ func kit_piece(piece: String, wear: float, grime: float) -> Node3D:
 			var src := mesh.surface_get_material(s)
 			if src:
 				(mi as MeshInstance3D).set_surface_override_material(s, kit_material(piece, src.resource_name, wear, grime))
+	return inst
+
+
+## A forged prop (weapon, shield) with each surface on the approved material it is named after
+## ("brushed_steel", "oak", "limestone", ...), mapped triplanar in the prop's own space so the maps
+## stay put as it swings. cond: "clean" or "weathered"; tint multiplies the albedo (rust, soot).
+## `tint` is one Color for every slot, or a Dictionary of slot name -> Color (others stay white).
+## A slot named "<material>__<variant>" (woven_canvas__cape) gets the approved <material>, so one
+## model can wear an approved material in several tints.
+func forged_prop(path: String, cond := "clean", tint: Variant = Color.WHITE) -> Node3D:
+	if not _scenes.has(path):
+		_scenes[path] = load(path)
+	var inst: Node3D = _scenes[path].instantiate()
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			var src := mesh.surface_get_material(s)
+			if not src:
+				continue
+			var mname := src.resource_name.get_slice("__", 0)
+			if records.has("materials/" + mname):
+				var tc: Color = tint.get(src.resource_name, Color.WHITE) if tint is Dictionary else tint
+				(mi as MeshInstance3D).set_surface_override_material(s, plain_material(mname, cond, tc))
 	return inst
