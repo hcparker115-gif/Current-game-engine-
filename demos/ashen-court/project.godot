@@ -1,0 +1,48 @@
+; Engine configuration file.
+
+config_version=5
+
+[application]
+
+config/name="Ashen Court"
+config/description="A grounded-fantasy third-person hack-and-slash: hold an abandoned stone courtyard against the dead. A test bed for The Current's art department."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+Settings="*res://scripts/settings.gd"
+Art="*res://scripts/art.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="res://fonts/Inter-Regular.otf"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="hero"
+3d_physics/layer_3="enemies"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+textures/default_filters/anisotropic_filtering_level=3
+
+[navigation]
+
+3d/default_cell_size=0.1
+3d/default_cell_height=0.1

@@ -1,0 +1,77 @@
+{
+  "id": "grounded-fantasy",
+  "version": "0.1.0",
+  "status": "proposed",
+  "kind": "project overlay",
+  "parent": {"id": "neutral-calibration", "version": "0.2.0"},
+  "purpose": "The look of Ashen Court, a third-person fantasy hack-and-slash and test bed for The Current. It is grounded fantasy under the Natural Fidelity doctrine (AD-007): an old stone courtyard, worn wood and iron, and plausible light. The fantasy lives in shapes, age and story, not in glowing materials or heavy effects. It inherits every technical rule of neutral-calibration 0.2.0 and changes only what is listed here.",
+  "locked_from_parent": [
+    "conventions (units, axes, colour spaces, OpenGL normals, ORM packing, physical texture scale)",
+    "no baked light or shadow in base colour",
+    "roughness carries identity; no universal gloss or wet look",
+    "wear follows contact and exposure, per mesh, set per use and environment"
+  ],
+  "palette": {
+    "colour_space": "sRGB",
+    "note": "Material albedo comes from the approved materials. These are the scene's dominant tones, used for review, UI and any new material.",
+    "stone": ["#B9AE9A", "#9C9180", "#6E665A"],
+    "wood": ["#8A6A45", "#6B4F33", "#4A3624"],
+    "iron_and_steel": ["#5E5F61", "#8C8E91"],
+    "cloth_and_banners": ["#6E2A23", "#3E4A5A", "#B8A57E"],
+    "foliage_and_moss": ["#4F5A35", "#6B7348"],
+    "accent_light": "#FFB566 (torch and brazier flame, the only warm emitters)",
+    "ui": {"text": "#EDE6D6", "dim": "#9C9384", "health": "#A8362B", "stamina": "#C9A548", "focus": "#E8D9A8", "panel": "#15120EE0"}
+  },
+  "shape_language": {
+    "architecture": "heavy, load-bearing masonry; chunky blocks, deep joints, arches and lintels that read as structural; nothing thinner than it could be in stone",
+    "props": "hand-made: planked crates, iron bands, rope and canvas; bevels on every edge, no razor edges",
+    "characters": "readable silhouettes at 4, 12 and 40 m; each enemy type distinct by outline alone (lean skeleton, hunched ghoul, broad brute); the hero carries sword and shield",
+    "weapons": "real-world proportions; a longsword about 1.0 m, a round shield about 0.6 m; no oversized blades"
+  },
+  "proportions": "Humans 1.75–1.85 m. Doorways 2.1 m (approved kit). Enemies may vary: skeleton 1.8 m, ghoul 1.5 m hunched, brute 2.3 m.",
+  "materials": {
+    "approved_reuse": ["TC-MAT-000001 brushed steel", "TC-MAT-000002 limestone", "TC-MAT-000003 oak", "TC-MAT-000004 woven canvas", "TC-MAT-000005 dry soil"],
+    "roughness_policy": "stone and soil matte (0.75–0.95); old oak 0.6–0.85; iron 0.4–0.7 and worn, never mirror; cloth 0.85–1.0",
+    "metallic_policy": "binary: only bare metal is metallic; painted, rusted or dirty metal follows its coating",
+    "new_material_rule": "a new material needs its own record and owner approval, like the pilots"
+  },
+  "texel_density": "512 px/m for anything inside 4 m of the gameplay camera (the approved 2K tiles at 1 m), 256 px/m beyond 12 m through mips; characters 1024 px maps",
+  "weathering": {
+    "policy": "per use and environment (owner decision, 2026-12-08)",
+    "courtyard": "long abandoned and fought over: walls wear 0.8, floor 1.0, crates 0.9, grime toward dry soil 0.45. Edges chipped, ground band dusty, no moss or wet stains in this pilot"
+  },
+  "lighting": {
+    "time_of_day": "late afternoon, low warm sun (about 25 degrees), soft sky fill",
+    "sun": "directional, about 4800 K, shadows on, 4 cascades in High",
+    "sky": "procedural, neutral blue-grey, no stylised gradients",
+    "local_lights": "braziers and torches only where there is a flame; at most 4 shadowed local lights visible",
+    "exposure": "fixed (AgX, exposure 1) for review captures; the game may use a gentle auto exposure, recorded per build",
+    "gi": "SDFGI off by default; High tier may A/B it once measured"
+  },
+  "effects": {
+    "allowed": ["dust puffs from footfalls and hits", "small sparks on steel-on-steel", "ember particles over braziers", "short weapon trails, faint, under 0.15 s"],
+    "glow": "on only for flames, threshold high, intensity low",
+    "post": "no chromatic aberration, lens dirt, film grain or gameplay depth of field; mild vignette allowed only in menus",
+    "hit_feedback": "hit pause up to 60 ms, small camera shake, never full-screen flashes"
+  },
+  "camera": {
+    "gameplay": "third-person orbit behind the right shoulder, vertical FOV 60 degrees, distance 3.2–4.5 m, collision-aware",
+    "aspect": "16:9 reference; layouts work from 4:3 to 21:9"
+  },
+  "typography": "a serif display face for titles only; a clean sans for HUD and menus (the repository's Inter); no fantasy script fonts in gameplay UI",
+  "platform_budgets": {
+    "reference": "1080p, 60 fps (16.67 ms), High tier, measured on the owner's RTX 5070 Ti",
+    "draw_calls": "under 1500 in the courtyard",
+    "enemies_on_screen": "up to 12 in the pilot",
+    "character_triangles": "hero 20k, enemies 8–15k, LODs at 12 m and 30 m"
+  },
+  "negative_constraints": [
+    "no Sentinel Verse creatures, chitin or hard-light effects (no style mixing without owner approval)",
+    "no neon, saturated magic glows or rainbow effects",
+    "no oversized armour or weapons",
+    "no blood sprays or gore in the pilot; hits read through sparks, dust, stagger and sound",
+    "no universal wet or glossy surfaces",
+    "no text or logos baked into textures"
+  ],
+  "approved_reference_hashes": []
+}
