@@ -2,7 +2,7 @@
 # Builds the courtyard, the hero, the camera, the wave director and the HUD; runs the title, pause and
 # end screens; and the autoplay test mode:
 #   godot --path game -- --autoplay [--seed N] [--shots DIR] [--out FILE] [--time-limit S]
-#                        [--looks proposed|stand-in] [--hero-model warden|forged]
+#                        [--looks proposed|stand-in] [--hero-model warden|forged] [--foliage claude|gpt]
 # and the GPU check (for a machine with a real GPU; see tools/gpu_check/README.txt):
 #   AshenCourt --resolution 1920x1080 -- --gpu-check OUT_DIR
 #   renders the character and weapon sheets, plays one timed autoplay match capped at 60 fps with GPU
@@ -44,6 +44,8 @@ var _sheet_count := 0
 
 func _ready() -> void:
 	_parse_args()
+	if args.get("foliage", "") in ["claude", "gpt"]:
+		Settings.foliage = args["foliage"]       # this run only; not saved
 	if args.get("looks", "") in ["proposed", "stand-in"]:
 		Settings.looks = args["looks"]           # this run only; not saved
 	if args.get("hero-model", "") in ["warden", "forged"]:

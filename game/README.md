@@ -49,6 +49,26 @@ All of the timings and numbers are in one table, `scripts/moves.gd`.
   (`art/calibration/kit_gate`). It is proposed, not approved: `content/proposed/PROPOSED.json` pins
   its digest. With the stand-ins, the courtyard keeps the approved 18 m layout.
 - **Choosing the models for one run.** `--looks proposed|stand-in` sets them without saving.
+- **Foliage (proposed).** With the proposed looks the yard is planted with **GPT's foliage** (REQUEST-004
+  bake-off, provisional GPT-COURTYARD-001..005, `content/proposed/foliage_gpt`), chosen by the owner over
+  Claude's pilot. GPT's own scatter (`placement.json`) places it, less 21 plants that would stand inside
+  the furnishings. `--foliage claude` brings back Claude's pilot for a run. Claude's pilot scatters five
+  proposed species (TC-GEO-000007..11: grass tufts, dock, moss, ivy, leaf litter). It plants grass in the floor
+  joints, dock and moss at the foot of the walls, litter in the corners, ivy on the plain walls, and grass
+  outside the walls. All five use the proposed foliage-wind shader (TC-SHD-000002,
+  `content/proposed/shaders/foliage_wind`). The scatter is seeded (20261209) and keeps 5 m clear around
+  the centre, the gate lanes and the crates, so autoplay results don't change. On the Performance tier
+  it plants fewer. `tools/sync_proposed.py` copies the records from the engine and pins them in
+  `PROPOSED.json` (`--check` verifies them). `tests/foliage_board.tscn` renders the species and three
+  courtyard views.
+- **Furnishings (GPT's proposal, REQUEST-002).** With the proposed looks the yard also has GPT's
+  Blender-built well, two cold braziers flanking the north gate, and a wool standard
+  (`content/proposed/furnishings`). They have no TC- ID yet. `tools/sync_proposed.py` takes them from the
+  engine branch `art/courtyard-furnishings` at a fixed commit, and checks each file against GPT's own
+  hashes. Each has a cylinder collider, so the navmesh bakes around it like the crates. The braziers and
+  the standard stand hard against the wall: an earlier spot 0.57 m out let the autoplay bot wedge itself
+  behind a brazier. Autoplay over 10 seeds: 9 victories and 1 death, no time-outs. Without the props it
+  was 8 of the same 10.
 
 **Models (proposed, awaiting the owner).**
 

@@ -1,5 +1,5 @@
 {
-  "note": "PROPOSED art, not approved: used only when Settings.looks is 'proposed'. Copied by hand from the engine's art/calibration/kit_gate (record below); replace with a sync once the owner approves it.",
+  "note": "PROPOSED art, not approved: used only when Settings.looks is 'proposed'. Written by tools/sync_proposed.py from the engine's art records; do not edit.",
   "records": [
     {
       "id": "TC-GEO-000006",
@@ -11,6 +11,101 @@
       "files": {
         "kit/gate_4m/gate_4m.glb": "104170f0311626aa42a7142aca1167396ba0257cf1cdb620b6bb7d61bebbefd2",
         "kit/gate_4m/wear_mask.png": "5cf8b81f89595a3ad4a7a6145c7aca25345a18b50e6c4d1e5cf84f7971692fc5"
+      }
+    },
+    {
+      "id": "TC-GEO-000007",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage/grass_tuft",
+      "source_record": "art/calibration/foliage/grass_tuft/manifest.json",
+      "output_sha256": "1f8ccc9fb9047a5ebf901bb1e85b260611e82f96549ba5ccf6452fb00eecccf3",
+      "files": {
+        "foliage/grass_tuft/grass_tuft.glb": "515f5e2fc35c59a3fefe5fba3b5a28d90c044178b2dcb2541bc4d96069acfb43"
+      }
+    },
+    {
+      "id": "TC-GEO-000008",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage/dock_rosette",
+      "source_record": "art/calibration/foliage/dock_rosette/manifest.json",
+      "output_sha256": "82692a9c6653a2a056f9e2ff0a9d5b127bac635f1648065944084dd7609b019d",
+      "files": {
+        "foliage/dock_rosette/dock_rosette.glb": "e9ae07ab236b41ee1c623250bb7ba7230119d1319455827adef86a98a6ec0f86"
+      }
+    },
+    {
+      "id": "TC-GEO-000009",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage/moss_patch",
+      "source_record": "art/calibration/foliage/moss_patch/manifest.json",
+      "output_sha256": "a0570350de7f73551b474829cde5d7d385546782c53cf8f609bca9e7bae70fd5",
+      "files": {
+        "foliage/moss_patch/moss_patch.glb": "29ded56915d03c49cb056b41087b5182ae8ab2de67e279bd64d21d73b90d3b5f"
+      }
+    },
+    {
+      "id": "TC-GEO-000010",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage/ivy_strip",
+      "source_record": "art/calibration/foliage/ivy_strip/manifest.json",
+      "output_sha256": "74bfd133de10089cb867356479b95aeb2eef75c91084de56af228e2bd582b7be",
+      "files": {
+        "foliage/ivy_strip/ivy_strip.glb": "76c8a8a2f526261e57a9a1497bccc9f90196297948a800828dfd0fb159a7e3d4"
+      }
+    },
+    {
+      "id": "TC-GEO-000011",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage/leaf_litter",
+      "source_record": "art/calibration/foliage/leaf_litter/manifest.json",
+      "output_sha256": "d0fa3d12d2f9cee4184443a16710eabcdf6f7f1fe9a7b7308b32c49b16b99afd",
+      "files": {
+        "foliage/leaf_litter/leaf_litter.glb": "dc92d2e3691cc2b9bf2484992c63eaece03f1601fb703289e7262324227d72a7"
+      }
+    },
+    {
+      "id": "TC-SHD-000002",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "shaders/foliage_wind",
+      "source_record": "art/calibration/shaders/foliage_wind/manifest.json",
+      "output_sha256": "6404ffdc454c1c3c1469c4ba9398316526d4ce8ffe1fde5525e246d8c2df5627",
+      "files": {
+        "shaders/foliage_wind/foliage_wind.gdshader": "be1a07b29a7d99ce4acd13f052e9889141321ab5302bb28127f708525610bf74"
+      }
+    },
+    {
+      "id": "GPT courtyard-furnishings (REQUEST-002, no TC- ID yet)",
+      "version": null,
+      "status": "proposed",
+      "dir": "furnishings",
+      "source_record": "art/courtyard-furnishings@8a70c98a9f6b1a8fe2550a7c176189db8354c199:art/proposals/courtyard-furnishings/manifest.json",
+      "output_sha256": null,
+      "files": {
+        "furnishings/well.glb": "45b05caa8a47dfcb657518e1e2a552ae68ac1d350983ac8d9a714db7b3250238",
+        "furnishings/brazier.glb": "9bafcdc76d13cd6f5a9370205aa2c690511b1c16a494a75daed82ae4251b4162",
+        "furnishings/banner.glb": "51f15a9b5e16411dc26d6156130c354a62948aae7605577c5eb27db1bb5d3062"
+      }
+    },
+    {
+      "id": "GPT courtyard foliage bake-off (REQUEST-004, GPT-COURTYARD-001..005)",
+      "version": null,
+      "status": "proposed",
+      "dir": "foliage_gpt",
+      "source_record": "art/request-004-gpt-courtyard@ffe72abac8809395ea1a4e57c9b335801ddb380f:art/calibration/courtyard_gpt/manifest.json",
+      "output_sha256": null,
+      "files": {
+        "foliage_gpt/grass/grass.glb": "340d976b412cd253cf39c5054efb7f20a1899666ed4378c53ba86d61d36a9bd3",
+        "foliage_gpt/dock/dock.glb": "a4c164dab2a8d24b7d84579ae16a2b1e1f79618af7abbf84867992646ca27aec",
+        "foliage_gpt/moss/moss.glb": "8bbcd62fddc297e31fe1084999f72428d32ab13a214b28f5da821d30ac489742",
+        "foliage_gpt/ivy/ivy.glb": "61264c3f7cca138120c1992b4c039cc4d6823fbdd0c667dc7d5ee94ae4adb983",
+        "foliage_gpt/litter/litter.glb": "3764c850bcca9cee3196aac623ada0ec4383883f700deb8401ead0ee7836e9d7",
+        "foliage_gpt/placement.json": "ca61d0dc07591e155ee43caf4b2f71ff6c8a7aafea2dbb5332506640cbaad75d"
       }
     }
   ]

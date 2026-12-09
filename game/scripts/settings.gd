@@ -12,6 +12,9 @@ var tier := "High"
 var fullscreen := false
 ## "proposed": forged models awaiting the owner's approval; "stand-in": primitive shapes.
 var looks := "proposed"
+## Whose foliage the proposed looks plant: "gpt" (GPT's REQUEST-004 entry, chosen by the owner on
+## 2026-12-09) or "claude" (the pilot, TC-GEO-000007..11). --foliage sets it per run; not saved.
+var foliage := "gpt"
 ## Which proposed hero: "warden" (GPT's textured Courtyard Warden, content/combatants/hero.glb) or
 ## "forged" (the forged, skinned hero, forge/characters/hero.glb). Enemies always use the forged rigs.
 ## Not saved; --hero-model sets it per run.
