@@ -1,0 +1,119 @@
+# Ashen Court
+
+A third-person fantasy hack-and-slash, built with The Current on Godot 4.7. It is the first test bed
+for the art department's rule set: every surface in the courtyard comes from an **approved** asset
+record, and the look follows the proposed *grounded-fantasy* style overlay
+(`engine/art/styles/grounded-fantasy/0.1.0.json`, child of neutral-calibration 0.2.0).
+
+The dead rise at dusk. Hold an abandoned stone courtyard through six waves of skeleton warriors,
+ghouls and grave brutes that come in through its four gates.
+
+## Playing
+
+| Action | Mouse and keyboard | Gamepad |
+|---|---|---|
+| Move | WASD | left stick |
+| Camera | mouse | right stick |
+| Light attack (three-hit combo) | left click | X |
+| Heavy attack | right click | Y |
+| Block (raise it just before a blow lands to **parry**) | Q | LB |
+| Dodge roll (brief invulnerability) | Space | B |
+| Sprint | Shift | L3 |
+| Lock on / off | middle click or Tab | R3 |
+| Drink a flask | R | D-pad up |
+| Pause | Esc | Start |
+
+- Attacks, rolls, sprinting and blocking spend **stamina**; it refills after a short pause.
+- Every enemy blow has a visible wind-up. Roll through it, block it, or parry it. A parry staggers
+  the attacker and opens a **riposte** (your next attack, 70 damage).
+- Enemies have **poise**: enough damage in a short window staggers them. The heavy attack and the
+  third light hit break poise fastest.
+- At most two enemies strike at once; the rest circle and wait their turn.
+- You carry three healing flasks. Clearing a wave restores one.
+
+All of the timings and numbers are in one table, `scripts/moves.gd`.
+
+![The courtyard](screenshots/courtyard.png)
+![Wave 2](screenshots/fight.png)
+
+**Gates and brutes.** The approved doorway's clear opening is 0.84 m: 1.0 m between the jambs, less
+the oak frame. Skeletons and ghouls fit through it; the navmesh is baked on 0.1 m cells with a 0.3 m
+agent radius so that its paths do too. Grave brutes are 1.2 m wide and cannot fit, so they claw up
+out of the ground inside the courtyard instead. A wider gate piece would be a new kit asset and need
+the owner's approval.
+
+## Art: approved assets only
+
+The courtyard is built in code (`scripts/courtyard.gd`) from the approved AD-009 kit (wall, doorway,
+floor, crate). Every kit surface uses the approved weathered-blend shader (TC-SHD-000001), which blends
+the approved materials (limestone, oak, brushed steel) by each piece's baked wear mask. Wear is set
+per use, as the overlay asks: walls 0.8, floor 1.0, crates 0.9, and dry-soil grime 0.45. The ground
+outside the walls is the approved dry soil.
+
+The approved files are **not** duplicated in Git. `tools/sync_approved.py` copies each approved
+record's runtime files and import settings from the engine's `art/` (the `engine/` submodule at the
+repository root) into `content/approved/`, and writes `content/approved/LOCK.json`, which pins every
+file by its SHA-256 hash. Only the lock is committed.
+
+```bash
+python3 tools/sync_approved.py           # copy approved files from ../engine, write LOCK.json
+python3 tools/sync_approved.py --check   # verify the copied files against the lock and the records
+```
+
+The tool refuses any record that is not approved.
+
+**Stand-ins.** The hero, the three enemy types and the weapons are still primitive stand-ins, built
+only from approved materials (canvas for cloth, limestone for bone, oak, brushed steel). Their timings
+are the real ones. Forged characters will be proposed as asset records for the owner's approval before
+they replace the stand-ins.
+
+## Tests
+
+```bash
+cd game
+godot --headless --import --path .
+godot --headless --fixed-fps 60 --path . -- --autoplay --seed 7 --out result.json
+```
+
+`--autoplay` hands the hero to a bot (`scripts/bot.gd`) that drives the same controller interface as
+the player. The bot locks on, reads wind-ups, blocks, parries, rolls, attacks and heals. The run ends
+on victory, death or `--time-limit` (seconds of game time). The result JSON records:
+
+- the outcome and waves reached;
+- kills and score;
+- what the bot did;
+- frame times.
+
+Other flags:
+
+- `--shots DIR` saves screenshots (it needs a renderer, so run it under xvfb rather than headless);
+- `--verbose` prints every enemy's state every 5 s.
+
+Results on 2026-12-09 (headless, fixed 60 fps, 900 s limit). The bot is a fair player, not a good
+one, so a human who rolls and parries well should do better:
+
+| Seed | Result | Wave reached | Kills | Game time |
+|---|---|---|---|---|
+| 7 | victory | 6 | 32 | 125 s |
+| 11 | death | 4 | 17 | 72 s |
+| 23 | victory | 6 | 32 | 127 s |
+| 31 | death | 1 | 1 | 19 s (it blocked with too little stamina and its guard broke) |
+| 47 | victory | 6 | 32 | 138 s |
+
+Seed 23 gives the same result in the exported Linux build. Runs are deterministic per seed.
+
+`tests/courtyard_shot.gd` renders the empty courtyard from four fixed cameras for art review.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `scripts/moves.gd` | the rules as data: hero moveset, enemy types, waves |
+| `scripts/hero.gd` | hero states: free, attack, dodge, hurt, heal, dead; block, parry, stamina |
+| `scripts/camera_rig.gd` | over-the-shoulder spring-arm camera, lock-on, player controller |
+| `scripts/enemy.gd` | one script for all enemy types: pathing, attack tokens, wind-ups, poise |
+| `scripts/director.gd` | waves, gates, attack tokens, score |
+| `scripts/hud.gd` | bars, flasks, lock-on marker, banners (overlay UI palette, no screen flashes) |
+| `scripts/game.gd` | title, pause and end screens, hit pause and shake, autoplay |
+| `scripts/art.gd` | loads approved assets from the lock and builds their materials |
+| `scripts/courtyard.gd` | the courtyard, lighting, navmesh |

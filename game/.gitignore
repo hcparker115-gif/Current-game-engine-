@@ -1,0 +1,5 @@
+# Approved art is copied from The Current's art records (the engine/ submodule) by
+# tools/sync_approved.py, byte for byte, and pinned by LOCK.json. Only the lock is committed.
+content/approved/*
+!content/approved/LOCK.json
+.godot/

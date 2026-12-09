@@ -1,0 +1,5 @@
+[submodule "engine"]
+	path = engine
+	url = https://github.com/hcparker115-gif/current-game-engine-.git
+	branch = 3d-testing
+	shallow = true
