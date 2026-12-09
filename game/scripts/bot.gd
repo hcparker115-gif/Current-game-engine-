@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		_move = Vector3.ZERO
 		return
 	# Only the dead already inside the walls; the rest are still finding a gate.
-	var lim := Courtyard.HALF - 0.3
+	var lim := Courtyard.half - 0.3
 	var enemies: Array = []
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.alive() and absf(e.global_position.x) < lim and absf(e.global_position.z) < lim:

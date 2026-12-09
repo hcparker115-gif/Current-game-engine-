@@ -36,11 +36,19 @@ All of the timings and numbers are in one table, `scripts/moves.gd`.
 ![The courtyard](screenshots/courtyard.png)
 ![Wave 2](screenshots/fight.png)
 
-**Gates and brutes.** The approved doorway's clear opening is 0.84 m: 1.0 m between the jambs, less
-the oak frame. Skeletons and ghouls fit through it; the navmesh is baked on 0.1 m cells with a 0.3 m
-agent radius so that its paths do too. Grave brutes are 1.2 m wide and cannot fit, so they claw up
-out of the ground inside the courtyard instead. A wider gate piece would be a new kit asset and need
-the owner's approval.
+**Gates and brutes.**
+
+- **The approved doorway.** Its clear opening is 0.84 m: 1.0 m between the jambs, less the oak frame.
+  Skeletons and ghouls fit through it. The navmesh is baked on 0.1 m cells with a 0.3 m agent radius,
+  so that its paths fit through it too.
+- **Brutes with the stand-in models.** Grave brutes are 1.2 m wide and can't fit through the doorway,
+  so they claw up out of the ground inside the courtyard instead.
+- **With the proposed models (the default).** The courtyard is 20 m across, with the proposed 4 m gate
+  (TC-GEO-000006, `content/proposed/kit/gate_4m`; 2.4 m clear) in the middle of each side, and the
+  brutes walk in through the gates like the rest. The gate is a kit extension built in the engine
+  (`art/calibration/kit_gate`). It is proposed, not approved: `content/proposed/PROPOSED.json` pins
+  its digest. With the stand-ins, the courtyard keeps the approved 18 m layout.
+- **Choosing the models for one run.** `--looks proposed|stand-in` sets them without saving.
 
 ## Art: approved assets only
 

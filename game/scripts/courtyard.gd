@@ -1,15 +1,18 @@
 # The Ashen Court: an abandoned stone courtyard built in code from the approved AD-009 kit.
 # 18 x 18 m inside, walled on a 2 m chain, with a doorway in the middle of each side (the gates the
-# dead come through). Crate stacks give cover. Wear and grime follow the style overlay's courtyard
+# dead come through). With the proposed looks it is 20 x 20 m with the proposed 4 m wide gate
+# (TC-GEO-000006) in the middle of each side instead, wide enough for the brutes to walk in. Crate stacks give cover. Wear and grime follow the style overlay's courtyard
 # settings: long abandoned, walls 0.8, floor 1.0, crates 0.9, grime 0.45.
 class_name Courtyard
 extends Node3D
 
-const HALF := 9.0                 # courtyard half-size (m); walls chain every 2 m from -9 to 9
+const GATE_PIECE := "proposed/kit/gate_4m"
+static var half := 9.0            # courtyard half-size (m); walls chain every 2 m from -half to half
+static var gate_radius := 0.35    # widest body the gates (and their navmesh) admit
+static var wide_gates := false
 const SEG := 2.0
-const WEAR := {"kit/wall_2m": 0.8, "kit/doorway_2m": 0.8, "kit/floor_2m": 1.0, "kit/crate_0_6m": 0.9}
+const WEAR := {"kit/wall_2m": 0.8, "kit/doorway_2m": 0.8, "kit/floor_2m": 1.0, "kit/crate_0_6m": 0.9, GATE_PIECE: 0.8}
 const GRIME := 0.45
-const GATE_RADIUS := 0.35        # widest body the doorways (and their navmesh) admit
 const GATE_LAYER := 8             # physics layer 4: blocks the hero only (enemies walk the gates)
 
 ## Gate centres (world), facing into the courtyard: where waves enter.
@@ -22,6 +25,10 @@ var rise_points: Array[Vector3] = [Vector3(-4.5, 0, -1.5), Vector3(4.0, 0, 1.0),
 
 
 func build() -> void:
+	wide_gates = Settings.looks == "proposed" and Art.has_piece(GATE_PIECE)
+	half = 10.0 if wide_gates else 9.0
+	# doorway_2m's clear opening is 0.84 m: skeletons and ghouls. gate_4m's is 2.4 m: brutes too.
+	gate_radius = 0.7 if wide_gates else 0.35
 	nav_region = NavigationRegion3D.new()
 	nav_region.name = "Navigation"
 	add_child(nav_region)
@@ -41,28 +48,36 @@ func _piece(piece: String, pos: Vector3, yaw_deg: float, parent: Node = null) ->
 
 
 func _floor() -> void:
-	var x := -HALF
-	while x < HALF - 0.01:
-		var z := -HALF
-		while z < HALF - 0.01:
+	var x := -half
+	while x < half - 0.01:
+		var z := -half
+		while z < half - 0.01:
 			_piece("kit/floor_2m", Vector3(x, 0, z), 0.0)
 			z += SEG
 		x += SEG
 
 
-## One side of the wall: n segments of 2 m, the middle one a doorway.
-## A wall piece spans local +X 0..2 m with its front on +Z; each side is turned so its front faces in.
+## One side of the wall: n segments of 2 m, the middle one a doorway (or, with wide gates, the middle
+## two replaced by one 4 m gate). A piece spans local +X 0..w m with its front on +Z; each side is
+## turned so its front faces in.
 func _walls() -> void:
-	var n := int(2 * HALF / SEG)
-	var mid := n / 2
-	for i in n:
-		var a := -HALF + i * SEG
-		var piece := "kit/doorway_2m" if i == mid else "kit/wall_2m"
-		_piece(piece, Vector3(a, 0, -HALF), 0.0)                 # north, front +Z
-		_piece(piece, Vector3(a + SEG, 0, HALF), 180.0)          # south, front -Z
-		_piece(piece, Vector3(HALF, 0, a), -90.0)                # east, front -X
-		_piece(piece, Vector3(-HALF, 0, a + SEG), 90.0)          # west, front +X
-	for d in [[Vector3(0, 0, -HALF), 0.0], [Vector3(0, 0, HALF), 180.0], [Vector3(HALF, 0, 0), -90.0], [Vector3(-HALF, 0, 0), 90.0]]:
+	var n := int(2 * half / SEG)
+	var i := 0
+	while i < n:
+		var a := -half + i * SEG
+		var piece := "kit/wall_2m"
+		var w := SEG
+		if wide_gates and i == n / 2 - 1:
+			piece = GATE_PIECE
+			w = 2 * SEG
+		elif not wide_gates and i == n / 2:
+			piece = "kit/doorway_2m"
+		_piece(piece, Vector3(a, 0, -half), 0.0)                 # north, front +Z
+		_piece(piece, Vector3(a + w, 0, half), 180.0)            # south, front -Z
+		_piece(piece, Vector3(half, 0, a), -90.0)                # east, front -X
+		_piece(piece, Vector3(-half, 0, a + w), 90.0)            # west, front +X
+		i += int(w / SEG)
+	for d in [[Vector3(0, 0, -half), 0.0], [Vector3(0, 0, half), 180.0], [Vector3(half, 0, 0), -90.0], [Vector3(-half, 0, 0), 90.0]]:
 		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(d[1])), d[0])
 		gates.append(xf)
 		spawn_points.append(xf * Vector3(0, 0, -4.0))           # 4 m outside, behind the doorway
@@ -76,9 +91,9 @@ func _gate_barrier(xf: Transform3D) -> void:
 	body.collision_mask = 0
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.2, 2.4, 0.4)
+	box.size = Vector3(2.6, 2.6, 0.4) if wide_gates else Vector3(1.2, 2.4, 0.4)
 	shape.shape = box
-	shape.position = Vector3(0, 1.2, 0)
+	shape.position = Vector3(0, box.size.y / 2, 0)
 	body.add_child(shape)
 	body.transform = xf
 	add_child(body)
@@ -159,7 +174,8 @@ func _bake_navigation() -> void:
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
 	# The approved doorway's clear opening is 0.84 m (1.0 m less the oak frame), so the gates admit
-	# bodies up to 0.35 m radius: skeletons and ghouls. Brutes are too broad and rise inside instead.
+	# bodies up to 0.35 m radius: skeletons and ghouls. Brutes are too broad and rise inside instead,
+	# unless the proposed 4 m gates are in (2.4 m clear), when they walk in like the rest.
 	# Recast rounds the radius up to whole cells, so 0.3 m on 0.1 m cells leaves a 0.24 m corridor
 	# down the middle of the opening for the paths (the bodies themselves fit the 0.84 m gap).
 	nm.agent_radius = 0.3

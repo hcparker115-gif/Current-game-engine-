@@ -1,0 +1,17 @@
+{
+  "note": "PROPOSED art, not approved: used only when Settings.looks is 'proposed'. Copied by hand from the engine's art/calibration/kit_gate (record below); replace with a sync once the owner approves it.",
+  "records": [
+    {
+      "id": "TC-GEO-000006",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "kit/gate_4m",
+      "source_record": "art/calibration/kit_gate/gate_4m/manifest.json",
+      "output_sha256": "d37f85fa699996c08887f085ab893d370865d517a48ab327c1f3b33e9f7eb659",
+      "files": {
+        "kit/gate_4m/gate_4m.glb": "104170f0311626aa42a7142aca1167396ba0257cf1cdb620b6bb7d61bebbefd2",
+        "kit/gate_4m/wear_mask.png": "5cf8b81f89595a3ad4a7a6145c7aca25345a18b50e6c4d1e5cf84f7971692fc5"
+      }
+    }
+  ]
+}

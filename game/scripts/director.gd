@@ -62,6 +62,11 @@ func _next_wave() -> void:
 		for i in group[1]:
 			_queue.append(group[0])
 	_queue.shuffle()
+	if Courtyard.wide_gates:
+		# Through the wide gates the brutes walk in with the rest; they come last, after the press
+		# of their wave, as rising once gave the hero a moment before each one.
+		var brutes := _queue.filter(func(k): return k == "brute")
+		_queue = _queue.filter(func(k): return k != "brute") + brutes
 	_spawn_timer = 0.0
 	wave_started.emit(wave, Moves.WAVES.size())
 
@@ -70,7 +75,7 @@ func _spawn(kind: String) -> void:
 	var e := Enemy.new()
 	e.setup(kind, hero, self)
 	var p: Vector3
-	var rise: bool = Moves.ENEMIES[kind].radius > Courtyard.GATE_RADIUS
+	var rise: bool = Moves.ENEMIES[kind].radius > Courtyard.gate_radius
 	if rise:
 		# Too broad for the gates: rises from the rise point farthest from the hero.
 		var best := -1.0
