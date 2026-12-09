@@ -345,6 +345,10 @@ def dress(f, kind, h, w, lean):
 
 
 def make(kind):
+    if kind == "hero":
+        from build_warden import make as make_warden
+        make_warden()
+        return
     f = Figure()
     hero, bones, ghoul, brute = [kind == k for k in ("hero","skeleton","ghoul","brute")]
     h, width, lean = {"hero": (1.80,.235,0), "skeleton": (1.80,.197,-.015),

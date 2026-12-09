@@ -23,11 +23,13 @@ func assemble(role: String) -> void:
 	var scene: PackedScene = load("res://content/combatants/%s.glb" % role)
 	var model := scene.instantiate()
 	add_child(model)
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		for surface in part.mesh.get_surface_count():
-			var slot: String = part.mesh.surface_get_material(surface).resource_name
-			var recipe: Array = SLOTS[slot]
-			part.set_surface_override_material(surface, Art.plain_material(recipe[0], recipe[1], recipe[2]))
+	# The portrait Warden carries its UV-mapped PBR textures inside its GLB.
+	if role != "hero":
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for surface in part.mesh.get_surface_count():
+				var slot: String = part.mesh.surface_get_material(surface).resource_name
+				var recipe: Array = SLOTS[slot]
+				part.set_surface_override_material(surface, Art.plain_material(recipe[0], recipe[1], recipe[2]))
 	weapon = model.find_child("Weapon", true, false)
 	left_leg = model.find_child("LeftLeg", true, false)
 	right_leg = model.find_child("RightLeg", true, false)

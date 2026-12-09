@@ -72,7 +72,9 @@ meshes are proposed artwork pending owner review.
 
 [Compare the previous and current character models under matching studio lighting](screenshots/combatants-comparison.jpg).
 
-The source is `tools/build_combatants.py` (Python with NumPy). Run it to regenerate the GLBs.
+The current playable warden is based on the courtyard portrait. [Download the standalone GLB](content/combatants/hero.glb) or [inspect its studio views](screenshots/warden-model.jpg). Its metal, mail, wool, leather and timber surfaces carry embedded PBR textures. The combat and stride code drives five rigid mesh groups. The comparison above documents the preceding design pass.
+
+The roster source is `tools/build_combatants.py`; the portrait warden generator is `tools/build_warden.py` (Python with NumPy and Pillow). Run it to regenerate the GLBs.
 The weapon and hip pivots drive the existing attacks and a movement-speed-driven stride.
 
 ## Tests
