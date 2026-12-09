@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.3",
+  "id": "GPT-COURTYARD-003",
+  "version": "0.1.0",
+  "status": "proposed",
+  "category": "mesh",
+  "tags": [
+    "courtyard",
+    "foliage",
+    "moss",
+    "request-004"
+  ],
+  "style": {
+    "id": "grounded-fantasy",
+    "version": "0.1.0",
+    "sha256": "f45a73e6311e19babb5297cac728d8ac7823edc88f48fc4ac21cda23bbe8dda4"
+  },
+  "source": {
+    "uri": "art/calibration/courtyard_gpt/plants_blender.py",
+    "sha256": "8b09c178229425307ed4ead48af473a9a99f6aaf217261a9c9b8bb5b553c514c",
+    "recipe_uri": "art/calibration/courtyard_gpt/plants_blender.py",
+    "recipe_sha256": "8b09c178229425307ed4ead48af473a9a99f6aaf217261a9c9b8bb5b553c514c",
+    "license": "GPL-3.0-or-later (script); CC0-1.0 (original meshes)",
+    "provenance": "Original independent shape generation and vertex pigmentation in Blender 4.3.2."
+  },
+  "dependencies": [],
+  "variants": [
+    {
+      "name": "moss_v0 through moss_v2 in one GLB",
+      "tier": "performance",
+      "platform": "any",
+      "uri": "art/calibration/courtyard_gpt/moss/moss.glb",
+      "sha256": "8bbcd62fddc297e31fe1084999f72428d32ab13a214b28f5da821d30ac489742",
+      "bytes": 99024,
+      "resident_bytes": null
+    }
+  ],
+  "physical": {
+    "dimensions_m": [
+      0.4219397008419037,
+      0.05545058846473694,
+      0.2639128565788269
+    ],
+    "pivot": "Base of plant, +Y up. Ivy backs onto z=0 facing +Z.",
+    "maps": []
+  },
+  "tests": [
+    {
+      "id": "geometry-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/courtyard_gpt/geometry.json",
+      "reason": "Decoded glTF triangle and colour checks, placement vertex exclusions."
+    },
+    {
+      "id": "godot-import",
+      "state": "pass",
+      "reason": "Godot 4.7.2 headless instantiated all three named meshes with one coloured surface each."
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pending",
+      "reason": "Hardware frame time and draw calls pending."
+    },
+    {
+      "id": "owner-review",
+      "state": "pending",
+      "reason": "Awaiting selection and exact digest approval."
+    }
+  ],
+  "validation": {
+    "state": "pending",
+    "report_uri": "art/calibration/courtyard_gpt/geometry.json"
+  },
+  "approval": null
+}

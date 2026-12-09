@@ -1,0 +1,17 @@
+{
+  "grass_v0": 204,
+  "grass_v1": 240,
+  "grass_v2": 252,
+  "dock_v0": 192,
+  "dock_v1": 192,
+  "dock_v2": 192,
+  "moss_v0": 276,
+  "moss_v1": 322,
+  "moss_v2": 345,
+  "ivy_v0": 1793,
+  "ivy_v1": 2087,
+  "ivy_v2": 2381,
+  "litter_v0": 324,
+  "litter_v1": 396,
+  "litter_v2": 468
+}
