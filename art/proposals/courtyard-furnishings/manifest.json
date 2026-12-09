@@ -1,0 +1,26 @@
+{
+  "status": "proposed",
+  "request": "REQUEST-002",
+  "units": "metres",
+  "source": "courtyard-furnishings.blend",
+  "assets": [
+    {
+      "file": "banner.glb",
+      "triangles": 4442,
+      "materials": 6,
+      "sha256": "51f15a9b5e16411dc26d6156130c354a62948aae7605577c5eb27db1bb5d3062"
+    },
+    {
+      "file": "brazier.glb",
+      "triangles": 2928,
+      "materials": 3,
+      "sha256": "9bafcdc76d13cd6f5a9370205aa2c690511b1c16a494a75daed82ae4251b4162"
+    },
+    {
+      "file": "well.glb",
+      "triangles": 4932,
+      "materials": 7,
+      "sha256": "45b05caa8a47dfcb657518e1e2a552ae68ac1d350983ac8d9a714db7b3250238"
+    }
+  ]
+}
