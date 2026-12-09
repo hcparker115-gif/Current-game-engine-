@@ -39,7 +39,8 @@ var _since_spend := 10.0
 var _invulnerable := 0.0
 var _healed := false
 
-var body: Node3D                  # visual root (stand-in now); turned to `yaw`
+const CombatantModel := preload("res://scripts/combatant_model.gd")
+var body: CombatantModel                  # visual root; turned to `yaw`
 var weapon_pivot: Node3D          # swings with attacks
 var shield: Node3D
 
@@ -56,57 +57,15 @@ func _ready() -> void:
 	shape.shape = cap
 	shape.position.y = 0.9
 	add_child(shape)
-	_build_standin()
+	_build_model()
 
 
-func _build_standin() -> void:
-	# Stand-in until the forged hero is approved: approved materials on primitive shapes, proportions
-	# from the style overlay (1.8 m, broad shoulders, sword ~1 m, round shield ~0.6 m).
-	body = Node3D.new()
+func _build_model() -> void:
+	body = CombatantModel.new()
 	add_child(body)
-	var torso := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.3
-	cap.height = 1.5
-	torso.mesh = cap
-	torso.position.y = 0.8
-	torso.material_override = Art.plain_material("woven_canvas", "weathered", Color(0.55, 0.42, 0.3))
-	body.add_child(torso)
-	var head := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 0.15
-	sph.height = 0.3
-	head.mesh = sph
-	head.position.y = 1.65
-	head.material_override = Art.plain_material("brushed_steel", "weathered")
-	body.add_child(head)
-	weapon_pivot = Node3D.new()
-	weapon_pivot.position = Vector3(0.32, 1.15, 0.0)
-	body.add_child(weapon_pivot)
-	var blade := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.06, 0.02, 0.95)
-	blade.mesh = bm
-	blade.position = Vector3(0.0, 0.0, -0.6)
-	blade.material_override = Art.plain_material("brushed_steel", "clean")
-	weapon_pivot.add_child(blade)
-	var grip := MeshInstance3D.new()
-	var gm := BoxMesh.new()
-	gm.size = Vector3(0.04, 0.04, 0.2)
-	grip.mesh = gm
-	grip.position = Vector3(0.0, 0.0, -0.05)
-	grip.material_override = Art.plain_material("oak", "weathered")
-	weapon_pivot.add_child(grip)
-	shield = MeshInstance3D.new()
-	var sm := CylinderMesh.new()
-	sm.top_radius = 0.3
-	sm.bottom_radius = 0.3
-	sm.height = 0.05
-	(shield as MeshInstance3D).mesh = sm
-	shield.material_override = Art.plain_material("oak", "weathered")
-	shield.position = Vector3(-0.36, 1.05, -0.1)
-	shield.rotation_degrees = Vector3(90, 0, 70)
-	body.add_child(shield)
+	body.assemble("hero")
+	weapon_pivot = body.weapon
+	shield = body.shield_anchor
 
 
 # ------------------------------------------------------------------ per frame
@@ -133,6 +92,7 @@ func _physics_process(delta: float) -> void:
 	_fall(delta)
 	move_and_slide()
 	body.rotation.y = lerp_angle(body.rotation.y, yaw, minf(1.0, delta * 20.0))
+	body.step(Vector2(velocity.x, velocity.z).length(), delta)
 	_pose()
 
 
@@ -388,7 +348,7 @@ func _regen(delta: float) -> void:
 # ------------------------------------------------------------------ stand-in posing
 
 func _pose() -> void:
-	# The stand-in shows the timing: the sword draws back in the wind-up, sweeps in the active phase and
+	# The weapon pivot shows the timing: the sword draws back in the wind-up, sweeps in the active phase and
 	# settles in recovery; the shield comes forward when raised; the body tips into a roll.
 	var swing := 0.0
 	if state == S.ATTACK:
@@ -404,8 +364,7 @@ func _pose() -> void:
 			swing = lerpf(-1.4, 0.0, clampf((t - a.windup - a.active) / a.recovery, 0.0, 1.0))
 	weapon_pivot.rotation.y = swing
 	weapon_pivot.rotation.x = -0.35 if state == S.ATTACK else 0.4
-	shield.position.z = -0.35 if blocking else -0.1
-	shield.position.x = -0.15 if blocking else -0.36
+	shield.position = body.shield_rest + (Vector3(0.07, 0.09, -0.10) if blocking else Vector3.ZERO)
 	if state == S.DODGE:
 		body.rotation.x = -TAU * clampf(state_time / Moves.DODGE.time, 0.0, 1.0)
 		body.position.y = -0.4 * sin(PI * clampf(state_time / Moves.DODGE.time, 0.0, 1.0))
