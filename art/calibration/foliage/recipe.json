@@ -1,0 +1,174 @@
+{
+ "recipe_format": "current-foliage-recipe/0.1",
+ "status": "proposed",
+ "version": "0.1.0",
+ "note": "Courtyard foliage pilot for Ashen Court, after RESPONSE-002's planting schedule (sizes, sRGB colour endpoints in neutral daylight, transmission, wind, density ceilings). Built by art/tools/forge_foliage.py. Geometry, not alpha cards: every blade and leaf is a few triangles with per-vertex colour, so there is no alpha overdraw and no texture to author. IDs TC-GEO-000007..000011 and TC-SHD-000002 are a PROPOSED reservation (concept-art/proposals/RESERVATION-004-foliage-pilot.md).",
+ "units": "1 Blender unit = 1 m; Godot +Y up",
+ "style": {
+  "id": "grounded-fantasy",
+  "version": "0.1.0"
+ },
+ "vertex_color": {
+  "rgb": "albedo, linear (decoded from the sRGB endpoints); roots and leaf undersides darkened for self-shadowing",
+  "a": "wind weight: 0 where the plant is anchored, rising to 1 at the freest tips; the foliage shader scales its sway by it"
+ },
+ "variants": 3,
+ "seed": 20261209,
+ "species": {
+  "grass_tuft": {
+   "id": "TC-GEO-000007",
+   "name": "Grass tuft",
+   "height_m": [
+    0.07,
+    0.28
+   ],
+   "blades": [
+    22,
+    38
+   ],
+   "base_radius_m": [
+    0.025,
+    0.06
+   ],
+   "blade_width_m": [
+    0.005,
+    0.009
+   ],
+   "segments": 3,
+   "albedo_srgb": [
+    "#7c7549",
+    "#b9a56b"
+   ],
+   "transmission": 0.24,
+   "wind": "gentle",
+   "density_per_100m2": {
+    "high": 150,
+    "medium": 55
+   },
+   "placement": "crossed blade clusters at open flagstone joints, thicker at wall bases"
+  },
+  "dock_rosette": {
+   "id": "TC-GEO-000008",
+   "name": "Dock rosette",
+   "height_m": [
+    0.05,
+    0.18
+   ],
+   "leaves": [
+    5,
+    8
+   ],
+   "leaf_length_m": [
+    0.06,
+    0.17
+   ],
+   "leaf_width_ratio": 0.5,
+   "albedo_srgb": [
+    "#55613d",
+    "#909059"
+   ],
+   "transmission": 0.18,
+   "wind": "gentle tips",
+   "density_per_100m2": {
+    "high": 36,
+    "medium": 12
+   },
+   "placement": "low leaves at the wall foot"
+  },
+  "moss_patch": {
+   "id": "TC-GEO-000009",
+   "name": "Moss patch",
+   "spread_m": [
+    0.12,
+    0.35
+   ],
+   "thickness_m": [
+    0.008,
+    0.022
+   ],
+   "rings": 6,
+   "sectors": 20,
+   "albedo_srgb": [
+    "#52603a",
+    "#858451"
+   ],
+   "transmission": 0.0,
+   "wind": "still",
+   "density_per_100m2": {
+    "high": 32,
+    "medium": 12
+   },
+   "placement": "opaque patch along shaded mortar and wall bases; drapes over the 0 m ground plane"
+  },
+  "ivy_strip": {
+   "id": "TC-GEO-000010",
+   "name": "Ivy strip",
+   "span_m": [
+    0.4,
+    2.0
+   ],
+   "height_m": [
+    0.6,
+    2.2
+   ],
+   "leaf_size_m": [
+    0.05,
+    0.09
+   ],
+   "leaves_per_m": [
+    110,
+    150
+   ],
+   "stand_off_m": [
+    0.008,
+    0.03
+   ],
+   "albedo_srgb": [
+    "#405139",
+    "#81794c"
+   ],
+   "stem_srgb": "#4a3a2a",
+   "transmission": 0.2,
+   "wind": "tips",
+   "density_per_100m2": {
+    "high": 14,
+    "medium": 6
+   },
+   "placement": "on the 2 m wall grid; pivot at the wall face's foot, spanning +X 0..span, +Y 0..height, leaves on +Z (the wall's front)"
+  },
+  "leaf_litter": {
+   "id": "TC-GEO-000011",
+   "name": "Fallen oak leaves",
+   "spread_m": [
+    0.08,
+    0.4
+   ],
+   "leaves": [
+    12,
+    26
+   ],
+   "leaf_size_m": [
+    0.04,
+    0.08
+   ],
+   "albedo_srgb": [
+    "#74513a",
+    "#aa7950"
+   ],
+   "transmission": 0.08,
+   "wind": "still",
+   "density_per_100m2": {
+    "high": 80,
+    "medium": 32
+   },
+   "placement": "low clumps in lee corners"
+  }
+ },
+ "budget_triangles": {
+  "grass_tuft": 260,
+  "dock_rosette": 200,
+  "moss_patch": 480,
+  "ivy_strip": 4000,
+  "leaf_litter": 520
+ }
+}

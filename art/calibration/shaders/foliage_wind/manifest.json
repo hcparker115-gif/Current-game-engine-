@@ -1,0 +1,68 @@
+{
+  "schema_version": "0.3",
+  "id": "TC-SHD-000002",
+  "version": "0.1.0",
+  "status": "proposed",
+  "category": "shader",
+  "tags": [
+    "pilot",
+    "foliage",
+    "ad-013",
+    "wind",
+    "request-002"
+  ],
+  "style": {
+    "id": "grounded-fantasy",
+    "version": "0.1.0",
+    "sha256": null
+  },
+  "source": {
+    "uri": "art/calibration/shaders/foliage_wind/foliage_wind.gdshader",
+    "sha256": "be1a07b29a7d99ce4acd13f052e9889141321ab5302bb28127f708525610bf74",
+    "recipe_uri": "art/calibration/foliage/recipe.json",
+    "recipe_sha256": "c1b0e7206693f5ebf5083c9c1181a1d4cedefa48cbe6eb7068fc1d986cd11339",
+    "license": "MIT",
+    "provenance": "Hand-written Godot spatial shader after RESPONSE-002's foliage record: vertex-colour albedo, wind sway weighted by vertex alpha with a per-instance phase (0.5 Hz, 2-5 cm tips), stock BACKLIGHT translucency per species, two-sided lighting, dithered distance fade.",
+    "tools": [
+      {
+        "name": "Godot",
+        "version": "4.7.1"
+      }
+    ]
+  },
+  "dependencies": [],
+  "variants": [
+    {
+      "name": "Godot spatial shader (Forward+, Mobile)",
+      "tier": "high",
+      "platform": "any",
+      "uri": "art/calibration/shaders/foliage_wind/foliage_wind.gdshader",
+      "sha256": "be1a07b29a7d99ce4acd13f052e9889141321ab5302bb28127f708525610bf74",
+      "bytes": 2444,
+      "resident_bytes": null
+    }
+  ],
+  "physical": null,
+  "tests": [
+    {
+      "id": "godot-compile",
+      "state": "pending",
+      "reason": "Ashen Court tests/foliage_board.tscn"
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pending",
+      "reason": "wind, backlight, fade and overdraw on the owner's GPU (REQUEST-003 stage C)"
+    },
+    {
+      "id": "owner-review",
+      "state": "pending",
+      "reason": "against RESPONSE-002's courtyard-plants and woodland panels"
+    }
+  ],
+  "validation": {
+    "state": "pending",
+    "report_uri": null
+  },
+  "approval": null
+}

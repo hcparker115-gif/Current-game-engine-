@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.3",
+  "id": "TC-GEO-000008",
+  "version": "0.1.0",
+  "status": "proposed",
+  "category": "mesh",
+  "tags": [
+    "pilot",
+    "foliage",
+    "ad-011",
+    "procedural",
+    "request-002",
+    "dock_rosette"
+  ],
+  "style": {
+    "id": "grounded-fantasy",
+    "version": "0.1.0",
+    "sha256": null
+  },
+  "source": {
+    "uri": "art/calibration/foliage/recipe.json",
+    "sha256": "c1b0e7206693f5ebf5083c9c1181a1d4cedefa48cbe6eb7068fc1d986cd11339",
+    "recipe_uri": "art/calibration/foliage/recipe.json",
+    "recipe_sha256": "c1b0e7206693f5ebf5083c9c1181a1d4cedefa48cbe6eb7068fc1d986cd11339",
+    "license": "MIT",
+    "provenance": "Procedural: built by art/tools/forge_foliage.py (Blender 4.0.2, from_pydata) from the foliage recipe, after RESPONSE-002's planting schedule; geometry with vertex colour, no textures, scans or third-party meshes.",
+    "tools": [
+      {
+        "name": "Blender",
+        "version": "4.0.2"
+      },
+      {
+        "name": "forge_foliage.py",
+        "uri": "art/tools/forge_foliage.py",
+        "sha256": "e542e1c9f9070e9f41125f4a2cbef706fa38015be30b41087ff952639768ad09"
+      },
+      {
+        "name": "forge_foliage_blender.py",
+        "uri": "art/tools/forge_foliage_blender.py",
+        "sha256": "1c7bf5231a86f9ad875a9a0133f0a31557f2f1a1c432e3e7bdd4883ae529ebbc"
+      },
+      {
+        "name": "git",
+        "version": "f8d20f9ebcf0c76dcbb25287fd5c2571cc7529e6"
+      }
+    ]
+  },
+  "dependencies": [],
+  "variants": [
+    {
+      "name": "runtime glTF (3 variants: dock_rosette_v0..; vertex colour RGB albedo, A wind weight)",
+      "tier": "high",
+      "platform": "any",
+      "uri": "art/calibration/foliage/dock_rosette/dock_rosette.glb",
+      "sha256": "e9ae07ab236b41ee1c623250bb7ba7230119d1319455827adef86a98a6ec0f86",
+      "bytes": 19692,
+      "resident_bytes": null
+    }
+  ],
+  "physical": {
+    "dimensions_m": [
+      0.218,
+      0.071,
+      0.268
+    ],
+    "pivot": "low leaves at the wall foot. Pivot at the plant's root on the ground (ivy: the wall face's foot); Godot +Y up.",
+    "maps": []
+  },
+  "tests": [
+    {
+      "id": "geometry-checks",
+      "state": "pass",
+      "report_uri": "art/calibration/foliage/foliage_report.json",
+      "reason": "19 checks: finite, no degenerates, triangle budget, size, wind anchoring, albedo range, vertex colour exported; 160/140/120 triangles"
+    },
+    {
+      "id": "godot-import",
+      "state": "pending",
+      "reason": "imported and rendered with the foliage shader (TC-SHD-000002) in Ashen Court's tests/foliage_board.tscn"
+    },
+    {
+      "id": "board-render-gpu",
+      "state": "pending",
+      "reason": "wind, backlight and density on the owner's GPU (REQUEST-003 stage C)"
+    },
+    {
+      "id": "owner-review",
+      "state": "pending",
+      "reason": "silhouette, colour and density against RESPONSE-002's courtyard-plants panel"
+    }
+  ],
+  "validation": {
+    "state": "pending",
+    "report_uri": null
+  },
+  "approval": null
+}
