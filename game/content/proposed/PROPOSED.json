@@ -80,11 +80,66 @@
       }
     },
     {
+      "id": "GPT-COURTYARD-001",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage_gpt/grass",
+      "source_record": "art/calibration/courtyard_gpt/grass/manifest.json",
+      "output_sha256": "7932b6349845e5285161758b994896a159af56f3a31380d751c96a7e3a69c9b7",
+      "files": {
+        "foliage_gpt/grass/grass.glb": "340d976b412cd253cf39c5054efb7f20a1899666ed4378c53ba86d61d36a9bd3"
+      }
+    },
+    {
+      "id": "GPT-COURTYARD-002",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage_gpt/dock",
+      "source_record": "art/calibration/courtyard_gpt/dock/manifest.json",
+      "output_sha256": "ef5eb20934dc922d2e5fa7b974a0e31cbdad960c8f6e3c430737d1bd3d83928e",
+      "files": {
+        "foliage_gpt/dock/dock.glb": "a4c164dab2a8d24b7d84579ae16a2b1e1f79618af7abbf84867992646ca27aec"
+      }
+    },
+    {
+      "id": "GPT-COURTYARD-003",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage_gpt/moss",
+      "source_record": "art/calibration/courtyard_gpt/moss/manifest.json",
+      "output_sha256": "b91731ed548acb3d2a520810e4471e3ae53a7a41d82a0db0b6f35be1b47e3c4b",
+      "files": {
+        "foliage_gpt/moss/moss.glb": "8bbcd62fddc297e31fe1084999f72428d32ab13a214b28f5da821d30ac489742"
+      }
+    },
+    {
+      "id": "GPT-COURTYARD-004",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage_gpt/ivy",
+      "source_record": "art/calibration/courtyard_gpt/ivy/manifest.json",
+      "output_sha256": "7d6ef17ffd0290b5239c0347e468f694cd3742a1524aab44e6b5e0a8f022aeeb",
+      "files": {
+        "foliage_gpt/ivy/ivy.glb": "61264c3f7cca138120c1992b4c039cc4d6823fbdd0c667dc7d5ee94ae4adb983"
+      }
+    },
+    {
+      "id": "GPT-COURTYARD-005",
+      "version": "0.1.0",
+      "status": "proposed",
+      "dir": "foliage_gpt/litter",
+      "source_record": "art/calibration/courtyard_gpt/litter/manifest.json",
+      "output_sha256": "187662b93ea99a26e97103c844d1b503b6e31e7ab65b5f0a8be5be75b870519c",
+      "files": {
+        "foliage_gpt/litter/litter.glb": "3764c850bcca9cee3196aac623ada0ec4383883f700deb8401ead0ee7836e9d7"
+      }
+    },
+    {
       "id": "GPT courtyard-furnishings (REQUEST-002, no TC- ID yet)",
       "version": null,
       "status": "proposed",
       "dir": "furnishings",
-      "source_record": "art/courtyard-furnishings@8a70c98a9f6b1a8fe2550a7c176189db8354c199:art/proposals/courtyard-furnishings/manifest.json",
+      "source_record": "art/proposals/courtyard-furnishings/manifest.json",
       "output_sha256": null,
       "files": {
         "furnishings/well.glb": "45b05caa8a47dfcb657518e1e2a552ae68ac1d350983ac8d9a714db7b3250238",
@@ -93,18 +148,13 @@
       }
     },
     {
-      "id": "GPT courtyard foliage bake-off (REQUEST-004, GPT-COURTYARD-001..005)",
+      "id": "GPT courtyard foliage scatter (REQUEST-004)",
       "version": null,
       "status": "proposed",
       "dir": "foliage_gpt",
-      "source_record": "art/request-004-gpt-courtyard@ffe72abac8809395ea1a4e57c9b335801ddb380f:art/calibration/courtyard_gpt/manifest.json",
+      "source_record": null,
       "output_sha256": null,
       "files": {
-        "foliage_gpt/grass/grass.glb": "340d976b412cd253cf39c5054efb7f20a1899666ed4378c53ba86d61d36a9bd3",
-        "foliage_gpt/dock/dock.glb": "a4c164dab2a8d24b7d84579ae16a2b1e1f79618af7abbf84867992646ca27aec",
-        "foliage_gpt/moss/moss.glb": "8bbcd62fddc297e31fe1084999f72428d32ab13a214b28f5da821d30ac489742",
-        "foliage_gpt/ivy/ivy.glb": "61264c3f7cca138120c1992b4c039cc4d6823fbdd0c667dc7d5ee94ae4adb983",
-        "foliage_gpt/litter/litter.glb": "3764c850bcca9cee3196aac623ada0ec4383883f700deb8401ead0ee7836e9d7",
         "foliage_gpt/placement.json": "ca61d0dc07591e155ee43caf4b2f71ff6c8a7aafea2dbb5332506640cbaad75d"
       }
     }

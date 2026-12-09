@@ -63,9 +63,9 @@ All of the timings and numbers are in one table, `scripts/moves.gd`.
   courtyard views.
 - **Furnishings (GPT's proposal, REQUEST-002).** With the proposed looks the yard also has GPT's
   Blender-built well, two cold braziers flanking the north gate, and a wool standard
-  (`content/proposed/furnishings`). They have no TC- ID yet. `tools/sync_proposed.py` takes them from the
-  engine branch `art/courtyard-furnishings` at a fixed commit, and checks each file against GPT's own
-  hashes. Each has a cylinder collider, so the navmesh bakes around it like the crates. The braziers and
+  (`content/proposed/furnishings`). They have no TC- ID yet. `tools/sync_proposed.py` copies them from the
+  engine's `art/proposals/courtyard-furnishings` and checks each file against GPT's own hashes. Like
+  GPT's foliage (`art/calibration/courtyard_gpt`), they are merged into the engine's 3d-testing. Each has a cylinder collider, so the navmesh bakes around it like the crates. The braziers and
   the standard stand hard against the wall: an earlier spot 0.57 m out let the autoplay bot wedge itself
   behind a brazier. Autoplay over 10 seeds: 9 victories and 1 death, no time-outs. Without the props it
   was 8 of the same 10.

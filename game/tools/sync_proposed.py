@@ -7,7 +7,9 @@
 
 Proposed records are used only with Settings.looks "proposed". Each record's runtime files (a mesh's
 glTF and maps, a shader's source) are copied to content/proposed/<path under art/calibration>,
-except that the wide gate goes to kit/gate_4m as the game names it. PROPOSED.json pins each record's
+except that the wide gate goes to kit/gate_4m as the game names it. GPT's furnishings, which have no
+record yet, are checked against GPT's own manifest.json. Everything is read from the engine checkout
+(the engine/ submodule on 3d-testing), so nothing depends on GPT's art branches. PROPOSED.json pins each record's
 ID, version, status, output digest and file hashes. Once the owner approves a record it moves to
 sync_approved.py's list instead.
 """
@@ -30,17 +32,23 @@ RECORDS = {
     "shaders/foliage_wind": "shaders/foliage_wind",
 }
 
-# GPT's proposals that are not records yet (no TC- ID, no v0.3 manifest): taken from an engine branch at an
-# exact commit, each file checked against the sha256 in GPT's own manifest.json there.
-GIT_RECORDS = [
-    {"id": "GPT courtyard-furnishings (REQUEST-002, no TC- ID yet)", "branch": "art/courtyard-furnishings",
-     "commit": "8a70c98a9f6b1a8fe2550a7c176189db8354c199", "path": "art/proposals/courtyard-furnishings",
+# REQUEST-004 bake-off: GPT's foliage entry, the game's choice. These are v0.3 records with provisional
+# IDs GPT-COURTYARD-001..005, merged into the engine's 3d-testing.
+RECORDS.update({
+    "courtyard_gpt/grass": "foliage_gpt/grass",
+    "courtyard_gpt/dock": "foliage_gpt/dock",
+    "courtyard_gpt/moss": "foliage_gpt/moss",
+    "courtyard_gpt/ivy": "foliage_gpt/ivy",
+    "courtyard_gpt/litter": "foliage_gpt/litter",
+})
+# GPT's scatter for that entry: not a record file, pinned by its hash in PROPOSED.json
+EXTRA_FILES = {"art/calibration/courtyard_gpt/placement.json": "foliage_gpt/placement.json"}
+
+# GPT's proposals that are not records yet: no v0.3 manifest, only GPT's own manifest.json, which lists
+# each export with its sha256. Each file is checked against that list.
+LISTED = [
+    {"id": "GPT courtyard-furnishings (REQUEST-002, no TC- ID yet)", "path": "art/proposals/courtyard-furnishings",
      "dir": "furnishings", "files": ["well.glb", "brazier.glb", "banner.glb"]},
-    # REQUEST-004 bake-off: GPT's independent foliage entry (provisional GPT-COURTYARD-001..005)
-    {"id": "GPT courtyard foliage bake-off (REQUEST-004, GPT-COURTYARD-001..005)", "branch": "art/request-004-gpt-courtyard",
-     "commit": "ffe72abac8809395ea1a4e57c9b335801ddb380f", "path": "art/calibration/courtyard_gpt",
-     "dir": "foliage_gpt", "files": ["grass/grass.glb", "dock/dock.glb", "moss/moss.glb", "ivy/ivy.glb",
-                                     "litter/litter.glb", "placement.json"]},
 ]
 
 
@@ -62,48 +70,20 @@ def digest(manifest_path):
     return out.split()[0]
 
 
-def git_fetch(g):
-    """Make sure the engine checkout has GPT's commit (the submodule clones only its own branch)."""
-    try:
-        subprocess.check_call(["git", "-C", REPO, "cat-file", "-e", g["commit"] + "^{commit}"], stderr=subprocess.DEVNULL)
-    except subprocess.CalledProcessError:
-        subprocess.check_call(["git", "-C", REPO, "fetch", "-q", "origin", g["branch"]])
-
-
-def git_blob(ref, path):
-    return subprocess.check_output(["git", "-C", REPO, "show", "%s:%s" % (ref, path)], stderr=subprocess.DEVNULL)
-
-
-def git_record(g):
-    git_fetch(g)
-    # expected hashes: a furnishings-style manifest.json listing "assets", or a v0.3 record beside each glb;
-    # files neither names (placement.json) are pinned by the commit alone
-    want, status = {}, "proposed"
-    for name in g["files"]:
-        d = os.path.dirname(name)
-        try:
-            man = json.loads(git_blob(g["commit"], "/".join(x for x in (g["path"], d, "manifest.json") if x)))
-        except subprocess.CalledProcessError:
-            continue
-        status = man.get("status", status)
-        for a in man.get("assets", []):
-            want[os.path.join(d, a["file"])] = a["sha256"]
-        for v in man.get("variants", []):
-            want[os.path.relpath(v["uri"], g["path"])] = v["sha256"]
+def listed_record(g):
+    man = json.load(open(os.path.join(REPO, g["path"], "manifest.json")))
+    want = {a["file"]: a["sha256"] for a in man["assets"]}
     files = {}
     for name in g["files"]:
-        data = git_blob(g["commit"], "%s/%s" % (g["path"], name))
-        h = hashlib.sha256(data).hexdigest()
-        if name in want and h != want[name] or (name.endswith(".glb") and name not in want):
+        src = os.path.join(REPO, g["path"], name)
+        if sha(src) != want.get(name):
             raise SystemExit("PROPOSED FAIL: %s %s does not match GPT's manifest" % (g["id"], name))
         dst = os.path.join(DEST, g["dir"], name)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        with open(dst, "wb") as f:
-            f.write(data)
-        files[os.path.relpath(dst, DEST)] = h
-    return {"id": g["id"], "version": None, "status": status, "dir": g["dir"],
-            "source_record": "%s@%s:%s/manifest.json" % (g["branch"], g["commit"], g["path"]),
-            "output_sha256": None, "files": files}
+        shutil.copyfile(src, dst)
+        files[os.path.relpath(dst, DEST)] = sha(dst)
+    return {"id": g["id"], "version": None, "status": man["status"], "dir": g["dir"],
+            "source_record": "%s/manifest.json" % g["path"], "output_sha256": None, "files": files}
 
 
 def main(argv):
@@ -131,8 +111,15 @@ def main(argv):
             files[os.path.relpath(dst, DEST)] = sha(dst)
         records.append({"id": m["id"], "version": m["version"], "status": m["status"], "dir": dst_dir,
                         "source_record": "art/calibration/%s/manifest.json" % src_dir, "output_sha256": digest(mp), "files": files})
-    for g in GIT_RECORDS:
-        records.append(git_record(g))
+    for g in LISTED:
+        records.append(listed_record(g))
+    extra = {}
+    for src, rel in EXTRA_FILES.items():
+        dst = os.path.join(DEST, rel)
+        shutil.copyfile(os.path.join(REPO, src), dst)
+        extra[rel] = sha(dst)
+    records.append({"id": "GPT courtyard foliage scatter (REQUEST-004)", "version": None, "status": "proposed",
+                    "dir": "foliage_gpt", "source_record": None, "output_sha256": None, "files": extra})
     with open(INDEX, "w") as f:
         json.dump({"note": "PROPOSED art, not approved: used only when Settings.looks is 'proposed'. Written by "
                            "tools/sync_proposed.py from the engine's art records; do not edit.",
